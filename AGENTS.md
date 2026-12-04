@@ -109,7 +109,7 @@ The log is a deliverable read by the reviewers, so it must contain only meaningf
 - `index.html`: generated presentation of all designs. Never edit by hand.
 - `tools/build_site.py`: builds `index.html` and validates the section structure.
 - `vendor/mermaid/`: pinned Mermaid 12.4.1 build (MIT licence) so diagrams render offline.
-- `docs/ai-prompt-log.md`: the AI prompt log.
+- `docs/ai-prompt-log.md`: the AI prompt log, also rendered as the last page of `index.html`.
 - `docs/adr/`: architecture decision records (created when the first decision is recorded).
 - `.claude/skills/`: reusable procedures for the architecture function (listed in `CLAUDE.md`).
 
