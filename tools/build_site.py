@@ -2,11 +2,11 @@
 # requires-python = ">=3.12"
 # dependencies = ["markdown-it-py"]
 # ///
-"""Build index.html from challenges/*/solution-design.md and examples/*.md.
+"""Build index.html from challenges/*/solution-design.md, examples/*.md, and the AI prompt log.
 
 The Markdown files are the single source of the design. This script checks that
 each design follows the fixed section structure, renders it, and writes one page
-with a sidebar per challenge. Worked examples are free-form and appear last. Mermaid diagrams are rendered in the browser by
+with a sidebar per challenge. Worked examples and the prompt log are free-form and appear last. Mermaid diagrams are rendered in the browser by
 the vendored library, so the page works offline from a double-click.
 
 Run from the repository root: uv run "tools\\build_site.py"
@@ -23,6 +23,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent.parent
 CHALLENGES_DIR = ROOT / "challenges"
 EXAMPLES_DIR = ROOT / "examples"
+PROMPT_LOG = ROOT / "docs" / "ai-prompt-log.md"
 OUTPUT = ROOT / "index.html"
 PLACEHOLDER = "_Not yet written._"
 
@@ -66,10 +67,21 @@ def render_fence(self, tokens, idx, options, env):
     return self.fence(tokens, idx, options, env)
 
 
+def render_link(self, tokens, idx, options, env):
+    # Relative links are written relative to the source file; index.html sits at the root.
+    token = tokens[idx]
+    href = token.attrGet("href") or ""
+    if href and not re.match(r"^([a-z]+:|#|/)", href, re.IGNORECASE):
+        target = (env["base"] / href).resolve()
+        token.attrSet("href", target.relative_to(ROOT).as_posix())
+    return self.renderToken(tokens, idx, options, env)
+
+
 def make_parser() -> MarkdownIt:
     md = MarkdownIt("commonmark").enable("table")
     md.add_render_rule("heading_open", render_heading)
     md.add_render_rule("fence", render_fence)
+    md.add_render_rule("link_open", render_link)
     return md
 
 
@@ -88,7 +100,7 @@ def load_design(md: MarkdownIt, path: Path, key: str, fixed_sections: bool = Tru
         key=key,
         title=titles[0],
         sections=sections,
-        body_html=md.render(text, {"key": key}),
+        body_html=md.render(text, {"key": key, "base": path.parent}),
         unwritten=text.count(PLACEHOLDER),
     )
 
@@ -179,6 +191,8 @@ def main() -> int:
         # Example keys must not contain "-": the page script splits anchors on it.
         examples = sorted(EXAMPLES_DIR.glob("*.md")) if EXAMPLES_DIR.is_dir() else []
         designs += [load_design(md, p, f"x{i:02d}", fixed_sections=False) for i, p in enumerate(examples, 1)]
+        if PROMPT_LOG.is_file():
+            designs.append(load_design(md, PROMPT_LOG, "log", fixed_sections=False))
     except ValueError as err:
         print(f"Build failed: {err}", file=sys.stderr)
         return 1

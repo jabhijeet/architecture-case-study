@@ -14,7 +14,7 @@ Log a prompt only if it shaped the design, the PoC, a decision, or the presentat
 ## Steps
 
 1. Open `docs/ai-prompt-log.md` and find the highest `PROMPT-NNN` id. The new id is that number plus one, zero-padded to three digits.
-2. Append a new entry at the end of the file using exactly the template below. Do not reorder or rewrite earlier entries; the log is append-only. If an earlier entry is wrong, add a new entry that corrects it and reference the old id.
+2. Add the new entry at the end of the matching phase section (Setup and Standards, Solution Design, Proof of Concept, Demonstration), using exactly the template below, and add its row to the **At a Glance** table. If the author made a decision in it, add it to **Decisions kept with the author**. Do not rewrite earlier entries; if one is wrong, add a new entry that corrects it and reference the old id. Ask, design decision, and rationale never name a real company or the setting in which the case study is assessed; the readers are the India Head and the Global Head of Architecture.
 3. Fill every field. If a field does not apply, write "Not applicable" and say why in one clause.
 
 ## Template
