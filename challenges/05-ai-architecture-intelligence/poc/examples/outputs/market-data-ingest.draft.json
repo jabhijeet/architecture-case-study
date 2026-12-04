@@ -1,0 +1,95 @@
+{
+  "id": "DRAFT-0003",
+  "documentName": "market-data-ingest",
+  "documentSha256": "bbe73e8142e05334db2f25f33921b3815c7fe4e3b3558d26010e7c0180f88c33",
+  "createdAt": "2026-12-04T13:14:18.519101500Z",
+  "provenance": {
+    "mode": "recorded",
+    "model": "recorded-response",
+    "promptVersion": "manifest-extract@1.0.0"
+  },
+  "fields": [
+    {
+      "field": "hosting.model",
+      "allowedValues": "one of: on-premises, private-cloud, public-cloud",
+      "proposedValue": "public-cloud",
+      "citation": "Runs on public cloud",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "hosting.region",
+      "allowedValues": "a region code such as eu-central or eu-west",
+      "proposedValue": "us-east",
+      "citation": "in the us-east region",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.classification",
+      "allowedValues": "one of: public, internal, confidential, strictly-confidential",
+      "proposedValue": "confidential",
+      "citation": "our confidential market feeds contract",
+      "confidence": "MEDIUM",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.personal_data",
+      "allowedValues": "true or false",
+      "proposedValue": "false",
+      "citation": "No personal data is processed",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "dependencies.third_parties",
+      "allowedValues": "comma-separated vendor IDs such as VND-017, or none",
+      "proposedValue": "VND-017, VND-042",
+      "citation": "Feeds come from VND-017 and VND-042",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.criticality",
+      "allowedValues": "one of: standard, important, critical",
+      "proposedValue": "standard",
+      "citation": "This is a standard service",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.rto_hours",
+      "allowedValues": "a whole number of hours, 1 or more",
+      "proposedValue": "24",
+      "citation": "a recovery time objective of 24 hours",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    }
+  ],
+  "discarded": [],
+  "openQuestions": [
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for security.encryption_at_rest (true or false). Without it, the tollgate returns insufficient-information for rules that need it."
+    },
+    {
+      "source": "VENDOR_REGISTER_CHECK",
+      "text": "Vendor VND-042 is named in the document but is not in the vendor register. Confirm the ID or start onboarding; rule TPR-003 cannot pass until it is registered."
+    }
+  ],
+  "finalized": false
+}

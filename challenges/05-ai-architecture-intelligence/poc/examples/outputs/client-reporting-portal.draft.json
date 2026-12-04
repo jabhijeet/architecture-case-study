@@ -1,0 +1,99 @@
+{
+  "id": "DRAFT-0002",
+  "documentName": "client-reporting-portal",
+  "documentSha256": "648b02a79621788435ed415f46e9dd556a4b18eea6af25a5daac37f82ad7bd21",
+  "createdAt": "2026-12-04T13:14:18.506086900Z",
+  "provenance": {
+    "mode": "recorded",
+    "model": "recorded-response",
+    "promptVersion": "manifest-extract@1.0.0"
+  },
+  "fields": [
+    {
+      "field": "hosting.model",
+      "allowedValues": "one of: on-premises, private-cloud, public-cloud",
+      "proposedValue": "private-cloud",
+      "citation": "deployed to the private cloud platform",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "hosting.region",
+      "allowedValues": "a region code such as eu-central or eu-west",
+      "proposedValue": "eu-west",
+      "citation": "in the eu-west region",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.classification",
+      "allowedValues": "one of: public, internal, confidential, strictly-confidential",
+      "proposedValue": "confidential",
+      "citation": "Reports are classified confidential",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.personal_data",
+      "allowedValues": "true or false",
+      "proposedValue": "true",
+      "citation": "so it processes personal data",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "dependencies.third_parties",
+      "allowedValues": "comma-separated vendor IDs such as VND-017, or none",
+      "proposedValue": "none",
+      "citation": "The portal has no external vendors",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.criticality",
+      "allowedValues": "one of: standard, important, critical",
+      "proposedValue": "important",
+      "citation": "an important business service",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.rto_hours",
+      "allowedValues": "a whole number of hours, 1 or more",
+      "proposedValue": "2",
+      "citation": "must recover within 2 hours",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    }
+  ],
+  "discarded": [
+    {
+      "fieldKey": "security.encryption_at_rest",
+      "value": "true",
+      "citation": "All client data is encrypted at rest",
+      "reason": "UNSUPPORTED_CITATION",
+      "explanation": "Quoted text does not appear in the document"
+    }
+  ],
+  "openQuestions": [
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for security.encryption_at_rest (true or false). Without it, the tollgate returns insufficient-information for rules that need it."
+    }
+  ],
+  "finalized": false
+}

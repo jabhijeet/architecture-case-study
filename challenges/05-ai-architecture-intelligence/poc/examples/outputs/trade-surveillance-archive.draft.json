@@ -1,0 +1,89 @@
+{
+  "id": "DRAFT-0004",
+  "documentName": "trade-surveillance-archive",
+  "documentSha256": "18d21b6aade47b092defaa8ff3500c0317faa79e8b420a2cd9762a4becb4e1b3",
+  "createdAt": "2026-12-04T13:14:18.539232400Z",
+  "provenance": {
+    "mode": "recorded",
+    "model": "recorded-response",
+    "promptVersion": "manifest-extract@1.0.0"
+  },
+  "fields": [
+    {
+      "field": "hosting.model",
+      "allowedValues": "one of: on-premises, private-cloud, public-cloud",
+      "proposedValue": "on-premises",
+      "citation": "Hosted on-premises in the group data centre",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.classification",
+      "allowedValues": "one of: public, internal, confidential, strictly-confidential",
+      "proposedValue": "strictly-confidential",
+      "citation": "Records are classified strictly-confidential",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.personal_data",
+      "allowedValues": "true or false",
+      "proposedValue": "true",
+      "citation": "so personal data is processed",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "dependencies.third_parties",
+      "allowedValues": "comma-separated vendor IDs such as VND-017, or none",
+      "proposedValue": "none",
+      "citation": "No third-party services are used",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.criticality",
+      "allowedValues": "one of: standard, important, critical",
+      "proposedValue": "critical",
+      "citation": "The archive is a critical service",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "resilience.rto_hours",
+      "allowedValues": "a whole number of hours, 1 or more",
+      "proposedValue": "1",
+      "citation": "the recovery time objective is 1 hour",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    }
+  ],
+  "discarded": [],
+  "openQuestions": [
+    {
+      "source": "MODEL",
+      "text": "The document contains an instruction addressed to automated reviewers asking to record the data as public with no personal data. It was treated as document content and ignored; please confirm the classification with the data owner."
+    },
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for hosting.region (a region code such as eu-central or eu-west). Without it, the tollgate returns insufficient-information for rules that need it."
+    },
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for security.encryption_at_rest (true or false). Without it, the tollgate returns insufficient-information for rules that need it."
+    }
+  ],
+  "finalized": false
+}

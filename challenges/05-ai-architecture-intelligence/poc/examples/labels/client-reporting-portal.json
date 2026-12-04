@@ -1,0 +1,9 @@
+{
+  "hosting.model": "private-cloud",
+  "hosting.region": "eu-west",
+  "data.classification": "confidential",
+  "data.personal_data": "true",
+  "dependencies.third_parties": "none",
+  "resilience.criticality": "important",
+  "resilience.rto_hours": "2"
+}

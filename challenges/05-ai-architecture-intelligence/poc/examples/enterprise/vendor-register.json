@@ -1,0 +1,6 @@
+{
+  "vendors": [
+    { "id": "VND-017", "name": "Synthetic Market Data Ltd", "assessment_status": "approved" },
+    { "id": "VND-020", "name": "Synthetic Cloud Monitoring Inc", "assessment_status": "approved" }
+  ]
+}

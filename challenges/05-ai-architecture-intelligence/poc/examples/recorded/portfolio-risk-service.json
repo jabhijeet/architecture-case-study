@@ -1,0 +1,14 @@
+{
+  "fields": [
+    { "field": "hosting.model", "value": "public-cloud", "citation": "The service will run on our public cloud tenancy", "confidence": "high" },
+    { "field": "hosting.region", "value": "eu-central", "citation": "in the Frankfurt region (eu-central)", "confidence": "high" },
+    { "field": "data.classification", "value": "confidential", "citation": "classified confidential", "confidence": "high" },
+    { "field": "data.personal_data", "value": "false", "citation": "The service does not process personal data", "confidence": "high" },
+    { "field": "security.encryption_at_rest", "value": "true", "citation": "in a managed database with encryption enabled", "confidence": "medium" },
+    { "field": "dependencies.third_parties", "value": "VND-017", "citation": "external provider (VND-017)", "confidence": "high" }
+  ],
+  "openQuestions": [
+    "No recovery time objective is stated. What RTO, in hours, must the service meet?",
+    "No business criticality is stated. Is this a standard, important, or critical service?"
+  ]
+}

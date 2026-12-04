@@ -1,0 +1,13 @@
+{
+  "fields": [
+    { "field": "hosting.model", "value": "private-cloud", "citation": "deployed to the private cloud platform", "confidence": "high" },
+    { "field": "hosting.region", "value": "eu-west", "citation": "in the eu-west region", "confidence": "high" },
+    { "field": "data.classification", "value": "confidential", "citation": "Reports are classified confidential", "confidence": "high" },
+    { "field": "data.personal_data", "value": "true", "citation": "so it processes personal data", "confidence": "high" },
+    { "field": "security.encryption_at_rest", "value": "true", "citation": "All client data is encrypted at rest", "confidence": "medium" },
+    { "field": "dependencies.third_parties", "value": "none", "citation": "The portal has no external vendors", "confidence": "high" },
+    { "field": "resilience.criticality", "value": "important", "citation": "an important business service", "confidence": "high" },
+    { "field": "resilience.rto_hours", "value": "2", "citation": "must recover within 2 hours", "confidence": "high" }
+  ],
+  "openQuestions": []
+}

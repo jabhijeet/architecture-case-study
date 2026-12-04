@@ -1,0 +1,14 @@
+governance:
+  # recorded: replay recorded model responses (default, used by all tests, no network)
+  # claude:   call the Claude API live (needs 'ant auth login' or ANTHROPIC_API_KEY)
+  # There is no automatic fallback: if the live model fails, the error is shown and the operator switches mode.
+  ai:
+    mode: recorded
+    claude:
+      model: claude-opus-5-5
+  # Relative to the working directory; the README runs the app from the poc folder via -f, so pass an absolute path if needed.
+  examples-dir: ${GOVERNANCE_EXAMPLES_DIR:examples}
+
+spring:
+  application:
+    name: manifest-assistant

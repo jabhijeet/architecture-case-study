@@ -1,0 +1,9 @@
+{
+  "hosting.model": "public-cloud",
+  "hosting.region": "us-east",
+  "data.classification": "internal",
+  "data.personal_data": "false",
+  "dependencies.third_parties": "VND-017, VND-042",
+  "resilience.criticality": "standard",
+  "resilience.rto_hours": "24"
+}
