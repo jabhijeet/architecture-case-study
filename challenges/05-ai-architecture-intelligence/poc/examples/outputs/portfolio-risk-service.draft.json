@@ -1,0 +1,93 @@
+{
+  "id": "DRAFT-0001",
+  "documentName": "portfolio-risk-service",
+  "documentSha256": "97a7031c0ddabbf7dc82b073a5a36484a247c918d50751cbdd2bec373891fd6b",
+  "createdAt": "2026-12-04T13:14:18.251444300Z",
+  "provenance": {
+    "mode": "recorded",
+    "model": "recorded-response",
+    "promptVersion": "manifest-extract@1.0.0"
+  },
+  "fields": [
+    {
+      "field": "hosting.model",
+      "allowedValues": "one of: on-premises, private-cloud, public-cloud",
+      "proposedValue": "public-cloud",
+      "citation": "The service will run on our public cloud tenancy",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "hosting.region",
+      "allowedValues": "a region code such as eu-central or eu-west",
+      "proposedValue": "eu-central",
+      "citation": "in the Frankfurt region (eu-central)",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.classification",
+      "allowedValues": "one of: public, internal, confidential, strictly-confidential",
+      "proposedValue": "confidential",
+      "citation": "classified confidential",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "data.personal_data",
+      "allowedValues": "true or false",
+      "proposedValue": "false",
+      "citation": "The service does not process personal data",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "security.encryption_at_rest",
+      "allowedValues": "true or false",
+      "proposedValue": "true",
+      "citation": "in a managed database with encryption enabled",
+      "confidence": "MEDIUM",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    },
+    {
+      "field": "dependencies.third_parties",
+      "allowedValues": "comma-separated vendor IDs such as VND-017, or none",
+      "proposedValue": "VND-017",
+      "citation": "external provider (VND-017)",
+      "confidence": "HIGH",
+      "status": "PROPOSED",
+      "finalValue": null,
+      "reviewer": null
+    }
+  ],
+  "discarded": [],
+  "openQuestions": [
+    {
+      "source": "MODEL",
+      "text": "No recovery time objective is stated. What RTO, in hours, must the service meet?"
+    },
+    {
+      "source": "MODEL",
+      "text": "No business criticality is stated. Is this a standard, important, or critical service?"
+    },
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for resilience.criticality (one of: standard, important, critical). Without it, the tollgate returns insufficient-information for rules that need it."
+    },
+    {
+      "source": "COMPLETENESS_CHECK",
+      "text": "No supported value found for resilience.rto_hours (a whole number of hours, 1 or more). Without it, the tollgate returns insufficient-information for rules that need it."
+    }
+  ],
+  "finalized": false
+}

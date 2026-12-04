@@ -1,0 +1,3532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering-Led Architecture Governance: Case Study</title>
+<style>
+  :root { --ink: #1d2433; --muted: #5b6478; --line: #d9dde5; --accent: #1f5fa8; --bg: #f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); display: flex; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; width: 300px; flex-shrink: 0;
+         background: var(--bg); border-right: 1px solid var(--line); padding: 24px 16px; }
+  nav h1 { font-size: 15px; margin: 0 0 16px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav a { color: var(--ink); text-decoration: none; display: block; padding: 4px 8px; border-radius: 4px; }
+  nav a:hover, nav a:focus-visible { background: #e8ecf3; outline: none; }
+  .challenge-link { font-weight: 600; margin-top: 6px; }
+  .sections { display: none; padding-left: 12px; font-size: 14px; }
+  li.active > .challenge-link { color: var(--accent); }
+  li.active > .sections { display: block; }
+  main { flex: 1; min-width: 0; padding: 32px 48px 96px; max-width: 1000px; }
+  main h1 { font-size: 30px; margin-top: 0; }
+  main h2 { border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-top: 40px; }
+  blockquote { margin: 0; padding: 8px 16px; border-left: 4px solid var(--accent); background: var(--bg); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+  pre:not(.mermaid) { background: var(--bg); border: 1px solid var(--line); padding: 12px; overflow-x: auto; }
+  pre.mermaid { text-align: center; background: none; }
+  em { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav aria-label="Challenges">
+  <h1>Case Study</h1>
+  <ul><li data-challenge="c00"><a class="challenge-link" href="#c00">Overview: Engineering-Led Architecture Governance</a><ul class="sections"><li><a href="#c00-executive-summary">Executive Summary</a></li><li><a href="#c00-challenge">Challenge</a></li><li><a href="#c00-solution-summary">Solution Summary</a></li><li><a href="#c00-solution-design">Solution Design</a></li><li><a href="#c00-trade-offs">Trade-offs</a></li><li><a href="#c00-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c00-success-metrics">Success Metrics</a></li><li><a href="#c00-path-to-implementation">Path to Implementation</a></li><li><a href="#c00-what-if-something-fails">What If Something Fails</a></li><li><a href="#c00-conclusion">Conclusion</a></li></ul></li><li data-challenge="c01"><a class="challenge-link" href="#c01">Challenge 1: End-to-End Workflow</a><ul class="sections"><li><a href="#c01-executive-summary">Executive Summary</a></li><li><a href="#c01-challenge">Challenge</a></li><li><a href="#c01-solution-summary">Solution Summary</a></li><li><a href="#c01-solution-design">Solution Design</a></li><li><a href="#c01-trade-offs">Trade-offs</a></li><li><a href="#c01-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c01-success-metrics">Success Metrics</a></li><li><a href="#c01-path-to-implementation">Path to Implementation</a></li><li><a href="#c01-what-if-something-fails">What If Something Fails</a></li><li><a href="#c01-conclusion">Conclusion</a></li></ul></li><li data-challenge="c02"><a class="challenge-link" href="#c02">Challenge 2: Architecture and Governance as Code</a><ul class="sections"><li><a href="#c02-executive-summary">Executive Summary</a></li><li><a href="#c02-challenge">Challenge</a></li><li><a href="#c02-solution-summary">Solution Summary</a></li><li><a href="#c02-solution-design">Solution Design</a></li><li><a href="#c02-trade-offs">Trade-offs</a></li><li><a href="#c02-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c02-success-metrics">Success Metrics</a></li><li><a href="#c02-path-to-implementation">Path to Implementation</a></li><li><a href="#c02-what-if-something-fails">What If Something Fails</a></li><li><a href="#c02-conclusion">Conclusion</a></li></ul></li><li data-challenge="c03"><a class="challenge-link" href="#c03">Challenge 3: Automated Tollgate Checks</a><ul class="sections"><li><a href="#c03-executive-summary">Executive Summary</a></li><li><a href="#c03-challenge">Challenge</a></li><li><a href="#c03-solution-summary">Solution Summary</a></li><li><a href="#c03-solution-design">Solution Design</a></li><li><a href="#c03-trade-offs">Trade-offs</a></li><li><a href="#c03-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c03-success-metrics">Success Metrics</a></li><li><a href="#c03-path-to-implementation">Path to Implementation</a></li><li><a href="#c03-what-if-something-fails">What If Something Fails</a></li><li><a href="#c03-conclusion">Conclusion</a></li></ul></li><li data-challenge="c04"><a class="challenge-link" href="#c04">Challenge 4: Evidence and Manual Review</a><ul class="sections"><li><a href="#c04-executive-summary">Executive Summary</a></li><li><a href="#c04-challenge">Challenge</a></li><li><a href="#c04-solution-summary">Solution Summary</a></li><li><a href="#c04-solution-design">Solution Design</a></li><li><a href="#c04-trade-offs">Trade-offs</a></li><li><a href="#c04-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c04-success-metrics">Success Metrics</a></li><li><a href="#c04-path-to-implementation">Path to Implementation</a></li><li><a href="#c04-what-if-something-fails">What If Something Fails</a></li><li><a href="#c04-conclusion">Conclusion</a></li></ul></li><li data-challenge="c05"><a class="challenge-link" href="#c05">Challenge 5: AI and Architecture Intelligence</a><ul class="sections"><li><a href="#c05-executive-summary">Executive Summary</a></li><li><a href="#c05-challenge">Challenge</a></li><li><a href="#c05-solution-summary">Solution Summary</a></li><li><a href="#c05-solution-design">Solution Design</a></li><li><a href="#c05-trade-offs">Trade-offs</a></li><li><a href="#c05-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c05-success-metrics">Success Metrics</a></li><li><a href="#c05-path-to-implementation">Path to Implementation</a></li><li><a href="#c05-what-if-something-fails">What If Something Fails</a></li><li><a href="#c05-conclusion">Conclusion</a></li></ul></li><li data-challenge="c06"><a class="challenge-link" href="#c06">Challenge 6: Architecture Transition Paths (Bonus)</a><ul class="sections"><li><a href="#c06-executive-summary">Executive Summary</a></li><li><a href="#c06-challenge">Challenge</a></li><li><a href="#c06-solution-summary">Solution Summary</a></li><li><a href="#c06-solution-design">Solution Design</a></li><li><a href="#c06-trade-offs">Trade-offs</a></li><li><a href="#c06-risk-and-mitigation">Risk and Mitigation</a></li><li><a href="#c06-success-metrics">Success Metrics</a></li><li><a href="#c06-path-to-implementation">Path to Implementation</a></li><li><a href="#c06-what-if-something-fails">What If Something Fails</a></li><li><a href="#c06-conclusion">Conclusion</a></li></ul></li><li data-challenge="x01"><a class="challenge-link" href="#x01">Worked Example: Trade Store Through Challenges 1 to 5</a><ul class="sections"><li><a href="#x01-the-project-in-one-paragraph">The Project in One Paragraph</a></li><li><a href="#x01-what-the-repository-already-gives-governance">What the Repository Already Gives Governance</a></li><li><a href="#x01-step-1-challenge-5-the-ai-drafts-the-manifest">Step 1, Challenge 5: The AI Drafts the Manifest</a></li><li><a href="#x01-step-2-challenge-1-the-confirmed-manifest">Step 2, Challenge 1: The Confirmed Manifest</a></li><li><a href="#x01-step-3-challenge-2-the-rules-that-apply">Step 3, Challenge 2: The Rules That Apply</a></li><li><a href="#x01-step-4-challenge-3-the-design-gate-result">Step 4, Challenge 3: The Design Gate Result</a></li><li><a href="#x01-step-5-challenge-4-the-evidence-record">Step 5, Challenge 4: The Evidence Record</a></li><li><a href="#x01-changes-on-the-architecture-side">Changes on the Architecture Side</a></li><li><a href="#x01-changes-on-the-engineering-side">Changes on the Engineering Side</a></li><li><a href="#x01-what-this-example-does-not-show">What This Example Does Not Show</a></li></ul></li></ul>
+</nav>
+<main>
+<article class="challenge" id="c00">
+<h1 id="c00-overview-engineering-led-architecture-governance">Overview: Engineering-Led Architecture Governance</h1>
+<h2 id="c00-executive-summary">Executive Summary</h2>
+<p>Architecture governance today relies on documents, meetings, and individual judgement: it slows delivery, varies by reviewer, and is hard to evidence. We propose one connected system in which standards become owned, versioned rules; every delivery pipeline checks them automatically at a Design and a Release gate; every result and human decision is stored as tamper-evident evidence; AI improves the quality of the inputs under human confirmation; and the same rules check migration plans. Routine compliant change flows in minutes, experts spend their time on genuine risk, and every decision can be traced for audit. The India architecture team engineers and runs the platform, while global architecture and the control functions keep ownership of the standards. The main risk, control functions not taking ownership of their rules, is contained by starting with willing owners and having the India team do the engineering for them.</p>
+<p><strong>Ask.</strong> Approve the three-month Prove phase: two volunteer delivery teams in advisory mode, a named rule owner in each control function for the first rules, and an internal audit walkthrough of the pilot evidence as the exit test. With that evidence, the panel decides at month three whether the Release gate starts blocking.</p>
+<h2 id="c00-challenge">Challenge</h2>
+<blockquote>
+<p>The organization aims to make architecture more engineering-led, automated, and evidence-based while maintaining effective technology, data, security, risk, and regulatory controls.</p>
+<p>Conceptual design (required for all challenges): Describe how you would address each challenge and how the proposed approaches fit together. For each challenge, explain the approach, required inputs, expected outputs, and key assumptions or limitations.</p>
+</blockquote>
+<p>The overview must show how the six designs fit together as one system, with a shared data model and operating model.</p>
+<h2 id="c00-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>One pipeline, four stages</strong>: rules (Challenge 2) are applied by checks (Challenge 3) at two tollgates in the delivery workflow (Challenge 1), producing evidence and human decisions (Challenge 4).</li>
+<li><strong>One shared data model</strong>: rule ID and version, solution ID, check run, evidence, exception, and decision IDs link every artefact.</li>
+<li><strong>AI on the inputs, not the decisions</strong> (Challenge 5): drafts manifests with citations; humans confirm.</li>
+<li><strong>Same rules for change at portfolio scale</strong> (Challenge 6): every intermediate migration state is checked like a release.</li>
+<li><strong>Fail-safe throughout</strong>: missing information or broken automation never produces a pass.</li>
+</ul>
+<h2 id="c00-solution-design">Solution Design</h2>
+<h3 id="c00-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    C2[Challenge 2&lt;br/&gt;Rules as code&lt;br/&gt;SEC-001 v1.2.0] --&gt; C3[Challenge 3&lt;br/&gt;Tollgate check&lt;br/&gt;4 outcomes]
+    M[Solution manifest] --&gt; C3
+    C5[Challenge 5&lt;br/&gt;AI drafts manifest,&lt;br/&gt;human confirms] --&gt; M
+    C3 --&gt; C4[Challenge 4&lt;br/&gt;Evidence, exceptions,&lt;br/&gt;decisions]
+    C1[Challenge 1&lt;br/&gt;Design and Release gates&lt;br/&gt;in every pipeline] -.frames.-&gt; C3
+    C4 --&gt; C6[Challenge 6&lt;br/&gt;Transition paths reuse&lt;br/&gt;rules and checks]
+    C2 --&gt; C6
+    C4 -. history .-&gt; C5
+</pre>
+<p><strong>Shared data model</strong></p>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Key</th>
+<th>Created in</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule</td>
+<td><code>rule_id</code> + <code>version</code></td>
+<td>Challenge 2</td>
+<td>3, 4, 6</td>
+</tr>
+<tr>
+<td>Rule bundle</td>
+<td><code>governance-rules@x.y.z</code></td>
+<td>Challenge 2</td>
+<td>1, 3, 4</td>
+</tr>
+<tr>
+<td>Solution manifest</td>
+<td><code>solution.id</code> + commit</td>
+<td>Challenge 1 (drafted by 5)</td>
+<td>3, 6</td>
+</tr>
+<tr>
+<td>Check run and results</td>
+<td><code>check_run_id</code></td>
+<td>Challenge 3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Evidence record</td>
+<td><code>evidence_id</code></td>
+<td>Challenge 4</td>
+<td>Audit, metrics, 5</td>
+</tr>
+<tr>
+<td>Exception and decision</td>
+<td><code>exception_id</code>, <code>decision_id</code></td>
+<td>Challenge 4</td>
+<td>3 (next run)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Operating model</strong></p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global architecture and control functions</td>
+<td>Own standards and rules; approve rule changes and exceptions</td>
+</tr>
+<tr>
+<td>India architecture team</td>
+<td>Engineer and run the platform (rules repository, pipeline step, evidence repository, AI assistant); onboard teams; propose rule changes</td>
+</tr>
+<tr>
+<td>Architecture Review Board (global and India members)</td>
+<td>Decide high-risk solutions, escalations, and repeated exceptions</td>
+</tr>
+<tr>
+<td>Delivery teams</td>
+<td>Keep manifests accurate; fix or request exceptions</td>
+</tr>
+<tr>
+<td>Second line and internal audit</td>
+<td>Assurance sampling; accept the evidence format</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cross-cutting considerations</strong></p>
+<ul>
+<li><strong>Interfaces</strong>: JSON and YAML with published schemas; the check runs as a container in any pipeline; enterprise sources read through APIs (mocked).</li>
+<li><strong>Security</strong>: centrally owned pipeline step; signed, hash-chained, append-only evidence; least-privilege service identities.</li>
+<li><strong>Data</strong>: governance metadata only, no client data; AI runs in an enterprise-approved environment.</li>
+<li><strong>AI</strong>: assists inputs and reviews, never decides; evaluated, monitored, and switchable off.</li>
+</ul>
+<h3 id="c00-inputs">Inputs</h3>
+<p>Standards and decisions from global architecture and control functions; solution design documents and manifests from delivery teams; enterprise sources (inventory, vendor register, scans); current and target architecture data for migrations. All examples in this case study are synthetic.</p>
+<h3 id="c00-outputs">Outputs</h3>
+<p>Versioned rule bundles; tollgate decisions with four outcomes; linked evidence, exception, and decision records; AI-drafted manifests with citations; rule-checked migration plans. One example solution, SOL-0042, and four rules (SEC-001, DATA-002, TPR-003, RES-004) run through all challenges.</p>
+<h3 id="c00-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong>: teams deliver through pipelines; control functions will own rules; enterprise data is reachable; a risk-tiering scheme exists.</p>
+<p><strong>Limitations</strong>: automation covers checkable facts only; design quality stays with experts; runtime drift is out of scope; the proof of concept implements one challenge (to be selected), and the rest is designed only. AI assistants were used to draft this design; their use and validation are recorded in the AI prompt log.</p>
+<h2 id="c00-trade-offs">Trade-offs</h2>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: modular pipeline (rules, checks, evidence) with in-pipeline checks, central evidence, risk-tiered ARB</td>
+<td>Incremental, explainable, vendor-neutral; fast value</td>
+<td>Integrity of in-pipeline checks must be engineered</td>
+<td>Chosen</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: continuous compliance platform with an enterprise architecture knowledge graph, central policy service, and runtime monitoring</td>
+<td>Real-time, estate-wide posture</td>
+<td>High cost; needs mature data and organisation</td>
+<td>Target direction once the foundations prove value</td>
+</tr>
+<tr>
+<td><strong>Status quo plus tooling</strong>: ARB process with a portal and checklists</td>
+<td>Low change</td>
+<td>Not engineering-led; weak evidence</td>
+<td>Rejected</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c00-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Control functions do not take ownership of rules</td>
+<td>Adoption</td>
+<td>Medium</td>
+<td>High</td>
+<td>Start with willing owners; India team does the engineering for them</td>
+<td>Global Head of Architecture</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Teams see governance as friction and bypass it</td>
+<td>Adoption</td>
+<td>Medium</td>
+<td>High</td>
+<td>Paved road; fast feedback; deployment requires evidence</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Automated passes create false confidence</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>High-risk ARB review; assurance sampling</td>
+<td>Architecture assurance</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Poor enterprise data quality</td>
+<td>Data</td>
+<td>High</td>
+<td>Medium</td>
+<td>Insufficient-information outcome makes gaps visible and owned</td>
+<td>Source system owners</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c00-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate decision time for low and medium risk</td>
+<td>Speed</td>
+<td>Minutes, not weeks</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>Production deployments with valid evidence</td>
+<td>Control</td>
+<td>100%</td>
+<td>Release management</td>
+</tr>
+<tr>
+<td>ARB time on exceptions and high-risk items</td>
+<td>Control</td>
+<td>Above 80%</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>Teams on the paved road</td>
+<td>Adoption</td>
+<td>All in-scope teams within 12 months</td>
+<td>Head of Architecture India</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c00-path-to-implementation">Path to Implementation</h2>
+<h3 id="c00-phased-roadmap">Phased Roadmap</h3>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Prove</td>
+<td>0-3 months</td>
+<td>Rules, check, and evidence for a few rules and two pilot teams, advisory mode; AI evaluation offline</td>
+<td>Audit walkthrough of pilot evidence</td>
+</tr>
+<tr>
+<td>2. Enforce</td>
+<td>3-6 months</td>
+<td>Blocking at Release; exception workflow; AI pilot; more rules and teams</td>
+<td>No deployment without evidence for onboarded teams</td>
+</tr>
+<tr>
+<td>3. Default</td>
+<td>6-12 months</td>
+<td>Paved road for all in-scope teams; assurance sampling; transition-path method on one domain</td>
+<td>Metrics reviewed in governance forums</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c00-paved-road">Paved Road</h3>
+<p>One pipeline template, one manifest template with an AI-assisted draft, a readable rule catalogue, self-service exceptions, and automatic evidence. Doing it right is the default and the easiest path.</p>
+<h2 id="c00-what-if-something-fails">What If Something Fails</h2>
+<p>The design is fail-safe at every stage: unavailable rules, sources, or evidence storage block the gate or route to a person; insufficient information never passes; AI can be switched off without affecting governance; emergency changes use an explicit break-glass route with retrospective assessment. Details are in each challenge.</p>
+<h2 id="c00-conclusion">Conclusion</h2>
+<p>Together, the six designs turn architecture governance into an engineered product: owned rules, automated checks, traceable evidence, AI-assisted inputs, and compliant transitions, with humans deciding where judgement is needed. The India architecture team builds and runs it; global architecture and control functions own what it enforces. The next step is the decision asked for in the Executive Summary: approve the three-month Prove phase with two pilot teams and named rule owners.</p>
+</article>
+<article class="challenge" id="c01">
+<h1 id="c01-challenge-1-end-to-end-workflow">Challenge 1: End-to-End Workflow</h1>
+<h2 id="c01-executive-summary">Executive Summary</h2>
+<p>Today a standard, the review that applies it, and the audit trail that proves it are separate activities joined only by people and meetings, so nobody can quickly show which standards a release was checked against. We propose one route from standard to production: each solution declares its facts once, a centrally owned step inside its own delivery pipeline checks them at the Design and Release tollgates, and the result is recorded before anything deploys. The rule format, the check logic, and the evidence record are designed in Challenges 2, 3, and 4. Low- and medium-risk changes that pass go ahead without a meeting, with a target of at least 80% less time to a decision, and the Architecture Review Board spends its agenda on exceptions, escalations, and high-risk solutions. The main risk, teams bypassing or altering the step, is contained because teams cannot edit the step and no deployment goes ahead without a valid evidence record.</p>
+<p><strong>Ask.</strong> Sponsor a three-month pilot with two volunteer teams and five to eight rules, with both gates in advisory mode. Endorse now the principle that will apply from month three: no deployment without a valid evidence record for onboarded teams.</p>
+<h2 id="c01-challenge">Challenge</h2>
+<blockquote>
+<p>End-to-end workflow: Design an end-to-end workflow from coded architecture and governance requirements through automated assessment at a delivery tollgate to evidence generation. Explain how the stages connect.</p>
+</blockquote>
+<p>For a regulated asset manager, every production change must be traceable to the controls it satisfies. Supervisors and auditors expect that evidence to be complete and reproducible, not reconstructed after the fact.</p>
+<p>The design must show:</p>
+<ul>
+<li>how requirements become coded rules;</li>
+<li>where and how the automated assessment runs at a tollgate;</li>
+<li>how evidence is generated and stored;</li>
+<li>how the stages connect, including the identifiers that link them;</li>
+<li>where people decide, and how outcomes other than pass are escalated.</li>
+</ul>
+<h2 id="c01-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Codify</strong>: architecture standards and control requirements are maintained as versioned rules in a central rules repository and released as a numbered rule bundle (Challenge 2).</li>
+<li><strong>Declare</strong>: each solution keeps a small machine-readable manifest in its own repository, enriched at assessment time with facts from enterprise systems of record (configuration database, vendor register, security scans; all mocked here).</li>
+<li><strong>Assess</strong>: a centrally owned governance step runs <strong>inside each delivery pipeline</strong> at the <strong>Design</strong> and <strong>Release</strong> tollgates, evaluates the manifest against the pinned rule bundle, and returns pass, fail, exception, or insufficient-information per rule (Challenge 3).</li>
+<li><strong>Evidence</strong>: every assessment writes a signed evidence record, in a fixed format, to the <strong>central architecture governance repository</strong> (Challenge 4). No evidence record, no release.</li>
+<li><strong>Decide</strong>: risk-tiered. Low and medium risk solutions that pass proceed automatically; the Architecture Review Board reviews exceptions, contested failures, insufficient-information escalations, and all high-risk solutions.</li>
+</ul>
+<h2 id="c01-solution-design">Solution Design</h2>
+<h3 id="c01-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    subgraph Central[&quot;Central (architecture governance)&quot;]
+        R[Rules repository&lt;br/&gt;versioned rule bundle]
+        E[(Architecture governance&lt;br/&gt;repository: evidence)]
+        ARB[Architecture Review Board&lt;br/&gt;and control owners]
+    end
+    subgraph Team[&quot;Delivery team pipeline&quot;]
+        M[Solution manifest&lt;br/&gt;in team repository]
+        G{Governance step&lt;br/&gt;at Design or Release gate}
+    end
+    S[Enterprise sources&lt;br/&gt;CMDB, vendor register, scans]
+
+    R -- pinned bundle version --&gt; G
+    M --&gt; G
+    S -- enrichment --&gt; G
+    G -- signed evidence record --&gt; E
+    G -- pass --&gt; P[Proceed]
+    G -- fail / insufficient-information --&gt; B[Blocked, routed to owner]
+    G -- exception or high-risk tier --&gt; ARB
+    ARB -- decision and approval --&gt; E
+</pre>
+<p>The workflow has six stages. Each stage hands the next a versioned, identifiable artefact, which is how the stages connect.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What happens</th>
+<th>Owner (role)</th>
+<th>Produces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Codify</td>
+<td>Standards and control requirements are written as rules, reviewed by their owners, and released as a rule bundle with a semantic version.</td>
+<td>Global architecture; control owners for their domains</td>
+<td><code>governance-rules@1.4.0</code></td>
+</tr>
+<tr>
+<td>2. Declare</td>
+<td>The team maintains <code>solution.yaml</code> next to its code, changed through normal pull requests.</td>
+<td>Delivery team</td>
+<td>Manifest at a commit ID</td>
+</tr>
+<tr>
+<td>3. Enrich</td>
+<td>The governance step adds facts the team cannot self-declare reliably: vendor assessment status, configuration records, scan results.</td>
+<td>Governance step (automated)</td>
+<td>Enriched input, hashed</td>
+</tr>
+<tr>
+<td>4. Assess</td>
+<td>Each rule in the bundle is evaluated against the enriched input; results are combined into a gate decision.</td>
+<td>Governance step (automated)</td>
+<td>Per-rule outcomes and gate decision</td>
+</tr>
+<tr>
+<td>5. Evidence</td>
+<td>A signed evidence record is written to the central repository; the pipeline continues only after the write succeeds.</td>
+<td>Governance step (automated)</td>
+<td>Evidence record ID</td>
+</tr>
+<tr>
+<td>6. Decide and escalate</td>
+<td>Anything other than a clean pass for a non-high-risk solution goes to the named owner or the ARB; their decision is recorded against the same evidence ID.</td>
+<td>Rule owners, ARB</td>
+<td>Approval or rejection record</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The two tollgates check different things.</strong> The Design gate runs before build and checks architectural choices: hosting model, data classification, third-party dependencies, resilience tier. The Release gate runs before production and checks that what was declared is implemented and still true: encryption configured, vendor assessment current, monitoring in place, any exception still valid.</p>
+<p><strong>Gate decision logic</strong> (detailed in Challenge 3). Outcomes are combined by severity: any fail or insufficient-information blocks the gate and routes to the responsible owner; a valid, unexpired, approved exception allows the gate to pass and is recorded as such; a high-risk tier requires ARB sign-off even when every rule passes.</p>
+<p><strong>Integrity of an in-pipeline check.</strong> Because the assessment runs in team pipelines, the design protects it in three ways:</p>
+<ol>
+<li>The governance step is a centrally owned, versioned pipeline template; teams include it but cannot edit it.</li>
+<li>The rule bundle version is set centrally per gate, not by the team.</li>
+<li>Each evidence record is signed with the pipeline's service identity, and the production deployment process checks for a valid evidence record before it deploys. A periodic reconciliation compares production deployments with evidence records to detect bypass.</li>
+</ol>
+<p><strong>Interfaces.</strong> The governance step reads the rule bundle and writes evidence over the central repository's API using a service identity with append-only permission; enterprise sources are read-only. Everything is exchanged as JSON or YAML validated against published schemas, so any pipeline technology can run the step as a container.</p>
+<p><strong>Security and data.</strong> Manifests and evidence hold metadata about solutions, not business or client data. Evidence records are append-only and tamper-evident (signature plus content hash). Access to the evidence repository is read-only for teams and auditors, write-only through the pipeline identity.</p>
+<h3 id="c01-inputs">Inputs</h3>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Source</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule bundle at a pinned version</td>
+<td>Central rules repository (Challenge 2)</td>
+<td>Global architecture, control owners</td>
+</tr>
+<tr>
+<td>Solution manifest <code>solution.yaml</code></td>
+<td>Team repository, at the commit being built</td>
+<td>Delivery team</td>
+</tr>
+<tr>
+<td>Enterprise facts</td>
+<td>Configuration database, vendor register, security scan results (mocked)</td>
+<td>Respective system owners</td>
+</tr>
+<tr>
+<td>Approved exceptions</td>
+<td>Central architecture governance repository (Challenge 4)</td>
+<td>ARB, rule owners</td>
+</tr>
+</tbody>
+</table>
+<h4 id="c01-worked-example-step-1-the-solution-manifest">Worked example, step 1: the solution manifest</h4>
+<p><code>solution.yaml</code> is a short file the delivery team keeps in its own code repository, next to the application code. It describes the solution in the terms governance cares about: where it runs, what data it holds, what it depends on, and how resilient it must be. The team fills it in at the start of the project and keeps it current through normal pull requests; the governance step reads it at each gate. It contains no application or client data.</p>
+<pre><code class="language-yaml"># solution.yaml (synthetic example, kept in the team's repository)
+solution:
+  id: SOL-0042                  # unique solution ID from the application inventory
+  risk_tier: medium             # low | medium | high, from the risk-tiering scheme
+hosting:
+  model: public-cloud           # on-premises | private-cloud | public-cloud
+  region: eu-central            # where the solution and its data are hosted
+data:
+  classification: confidential  # public | internal | confidential | strictly-confidential
+  personal_data: false          # does it process personal data (GDPR)?
+security:
+  encryption_at_rest: true      # declared at Design gate, verified by scan at Release gate
+dependencies:
+  third_parties: [VND-017]      # IDs of external vendors or services, from the vendor register
+resilience:
+  criticality: important        # standard | important | critical business service
+  rto_hours: 4                  # recovery time objective the solution is designed for
+</code></pre>
+<h4 id="c01-worked-example-step-2-the-rules-applied">Worked example, step 2: the rules applied</h4>
+<p>The rule bundle <code>governance-rules@1.4.0</code> contains, among others, these four rules. Each rule states when it applies, what it checks, and which outcome results. The machine-readable form of a rule is defined in Challenge 2; here they are shown in plain language.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Owner (role)</th>
+<th>Applies when</th>
+<th>Pass if</th>
+<th>Fail if</th>
+<th>Insufficient-information if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SEC-001</strong> Encryption at rest</td>
+<td>Chief Information Security Officer</td>
+<td><code>data.classification</code> is confidential or strictly-confidential</td>
+<td><code>security.encryption_at_rest</code> is true</td>
+<td>it is false</td>
+<td>it is missing</td>
+</tr>
+<tr>
+<td><strong>DATA-002</strong> Data residency</td>
+<td>Chief Data Officer</td>
+<td><code>hosting.model</code> is public-cloud and data is confidential or above</td>
+<td><code>hosting.region</code> is in the approved list (EU regions)</td>
+<td>the region is outside the approved list</td>
+<td>the region is missing</td>
+</tr>
+<tr>
+<td><strong>TPR-003</strong> Third-party assessment</td>
+<td>Head of Third-Party Risk</td>
+<td><code>dependencies.third_parties</code> is not empty</td>
+<td>every listed vendor has a completed, unexpired risk assessment in the vendor register</td>
+<td>any vendor's assessment is rejected or expired</td>
+<td>any vendor is not in the register, or its assessment is not yet completed</td>
+</tr>
+<tr>
+<td><strong>RES-004</strong> Recovery time</td>
+<td>Head of Operational Resilience</td>
+<td>always</td>
+<td><code>resilience.rto_hours</code> is within the maximum for the declared criticality (important: 2 hours or less)</td>
+<td>it exceeds the maximum</td>
+<td>criticality or RTO is missing</td>
+</tr>
+</tbody>
+</table>
+<p>Any rule that would fail returns <strong>exception</strong> instead when an approved, unexpired exception exists for this solution and rule.</p>
+<h4 id="c01-worked-example-step-3-enrichment">Worked example, step 3: enrichment</h4>
+<p>The governance step looks up facts the team should not self-declare. In this example the mock vendor register returns <code>VND-017: assessment_status = in-progress</code>, and the exception register returns <code>EXC-0007</code> for SOL-0042 and RES-004, approved by the Head of Operational Resilience, expiring 2027-03-31 (the team is moving to an active-active setup by then).</p>
+<h3 id="c01-outputs">Outputs</h3>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Consumer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate decision (proceed, blocked, needs ARB review)</td>
+<td>Delivery pipeline</td>
+</tr>
+<tr>
+<td>Per-rule outcomes with reasons</td>
+<td>Delivery team, rule owners</td>
+</tr>
+<tr>
+<td>Signed evidence record</td>
+<td>Auditors, control functions, metrics (Challenge 4)</td>
+</tr>
+<tr>
+<td>Escalation item routed to the right owner</td>
+<td>Rule owner or ARB</td>
+</tr>
+</tbody>
+</table>
+<h4 id="c01-worked-example-step-4-evaluation">Worked example, step 4: evaluation</h4>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Facts used</th>
+<th>Outcome</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-001</td>
+<td>classification = confidential; encryption_at_rest = true</td>
+<td><strong>pass</strong></td>
+<td>Rule applies and the requirement is met</td>
+</tr>
+<tr>
+<td>DATA-002</td>
+<td>public-cloud; confidential; region = eu-central</td>
+<td><strong>pass</strong></td>
+<td>eu-central is an approved region</td>
+</tr>
+<tr>
+<td>TPR-003</td>
+<td>VND-017 assessment = in-progress (vendor register)</td>
+<td><strong>insufficient-information</strong></td>
+<td>The vendor's risk is not yet known, so the rule cannot conclude pass or fail</td>
+</tr>
+<tr>
+<td>RES-004</td>
+<td>criticality = important; rto_hours = 4; exception EXC-0007 valid</td>
+<td><strong>exception</strong></td>
+<td>4 hours exceeds the 2-hour maximum, but an approved exception covers it until 2027-03-31</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gate decision: blocked.</strong> The insufficient-information result on TPR-003 stops the Design gate and routes an escalation to the third-party risk owner, due in five working days. The exception on RES-004 does not block, but it is recorded so its expiry can be tracked. Once the vendor assessment completes, the team re-runs the pipeline: if VND-017 is approved, the gate passes; if it is rejected, TPR-003 becomes a fail.</p>
+<h4 id="c01-worked-example-step-5-the-evidence-record">Worked example, step 5: the evidence record</h4>
+<p>The evidence record written to the central repository (synthetic; format defined in Challenge 4):</p>
+<pre><code class="language-json">{
+  &quot;evidence_id&quot;: &quot;EVD-2026-000123&quot;,
+  &quot;solution_id&quot;: &quot;SOL-0042&quot;,
+  &quot;gate&quot;: &quot;design&quot;,
+  &quot;rule_bundle&quot;: &quot;governance-rules@1.4.0&quot;,
+  &quot;inputs_sha256&quot;: &quot;9f2c41d0...&quot;,
+  &quot;results&quot;: [
+    { &quot;rule_id&quot;: &quot;SEC-001&quot;, &quot;rule_version&quot;: &quot;1.2.0&quot;, &quot;outcome&quot;: &quot;pass&quot; },
+    { &quot;rule_id&quot;: &quot;DATA-002&quot;, &quot;rule_version&quot;: &quot;1.0.0&quot;, &quot;outcome&quot;: &quot;pass&quot; },
+    { &quot;rule_id&quot;: &quot;TPR-003&quot;, &quot;rule_version&quot;: &quot;2.1.0&quot;, &quot;outcome&quot;: &quot;insufficient-information&quot;,
+      &quot;reason&quot;: &quot;Vendor VND-017 risk assessment is in progress in the vendor register&quot; },
+    { &quot;rule_id&quot;: &quot;RES-004&quot;, &quot;rule_version&quot;: &quot;1.1.0&quot;, &quot;outcome&quot;: &quot;exception&quot;,
+      &quot;exception_id&quot;: &quot;EXC-0007&quot;, &quot;exception_expires&quot;: &quot;2027-03-31&quot; }
+  ],
+  &quot;gate_decision&quot;: &quot;blocked&quot;,
+  &quot;escalation&quot;: { &quot;route&quot;: &quot;third-party-risk-owner&quot;, &quot;due_in_days&quot;: 5 },
+  &quot;signed_by&quot;: &quot;pipeline-identity/team-ci&quot;
+}
+</code></pre>
+<p>The identifiers carry the connection end to end: rule ID and version (Challenge 2), per-rule outcome (Challenge 3), evidence and exception IDs (Challenge 4).</p>
+<p>At the <strong>Release gate</strong>, the same rules run again with stronger evidence: for example, SEC-001 then checks the infrastructure scan result for encryption instead of the team's declaration, and RES-004 re-checks that EXC-0007 has not expired.</p>
+<h3 id="c01-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>Delivery teams build and deploy through CI/CD pipelines that can run a shared, centrally versioned step.</li>
+<li>Enterprise systems of record (configuration database, vendor register, scanners) expose their data through APIs. Here they are mocked.</li>
+<li>A solution risk-tiering scheme exists or can be agreed with risk management.</li>
+<li>Each rule has a named owning role in global architecture or a control function.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>At the Design gate, the manifest is self-declared; enrichment and the Release gate reduce, but do not remove, the risk of inaccurate declarations.</li>
+<li>Automation checks declared and observable facts. It cannot judge design quality, fitness for purpose, or novel patterns; those remain with architects and the ARB.</li>
+<li>Configuration drift after release is out of scope here; continuous compliance in production is a later step.</li>
+<li>A Git-based evidence repository suits the pilot scale; at enterprise volume, evidence moves to a dedicated append-only store with the same record format.</li>
+</ul>
+<h2 id="c01-trade-offs">Trade-offs</h2>
+<h3 id="c01-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: checks inside each pipeline at Design and Release gates, central rules and central evidence repository</td>
+<td>Fast feedback where engineers work; no runtime dependency on a central service; one place for evidence and rule versions</td>
+<td>Check runs in team-controlled infrastructure, so integrity must be engineered (central template, signing, deployment check, reconciliation)</td>
+<td>Chosen: engineering-led and fast, with evidence still centralised</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: central policy decision service with continuous compliance, an architecture knowledge graph, and event-driven assessment of every change in design, build, and runtime</td>
+<td>Real-time posture across the estate; covers drift after release; strongest integrity because evaluation is fully centralised</td>
+<td>High build and run cost; needs mature, reliable enterprise data; central service becomes a critical dependency of every pipeline</td>
+<td>Not now: revisit once rule coverage and source data quality are proven, and when runtime drift becomes the dominant risk</td>
+</tr>
+<tr>
+<td><strong>Simpler</strong>: governance portal with checklists and ARB sign-off at each gate</td>
+<td>Familiar; low technology effort</td>
+<td>Manual, slow, inconsistent; evidence is documents, not data; not engineering-led</td>
+<td>Rejected: does not meet the brief's goal</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c01-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of tollgates</td>
+<td>Design and Release</td>
+<td>Continuous only; four lifecycle gates</td>
+<td>Two gates catch problems early and confirm them before go-live without adding process for agile teams</td>
+</tr>
+<tr>
+<td>Where assessment runs</td>
+<td>Inside each pipeline, centrally owned step</td>
+<td>Central engine called by pipelines</td>
+<td>Keeps feedback in the engineer's workflow and avoids a central runtime dependency; integrity is handled by template ownership, signing, and reconciliation</td>
+</tr>
+<tr>
+<td>Where evidence lives</td>
+<td>Central architecture governance repository, fixed format</td>
+<td>Evidence kept in each pipeline's logs</td>
+<td>Auditors and control functions need one complete, queryable record</td>
+</tr>
+<tr>
+<td>Solution data</td>
+<td>Team manifest enriched from enterprise sources</td>
+<td>Manifest only; enterprise sources only</td>
+<td>Team-owned and versioned, but cross-checked against systems of record; enterprise data alone is incomplete for new solutions</td>
+</tr>
+<tr>
+<td>ARB role</td>
+<td>Risk-tiered, by exception</td>
+<td>ARB reviews everything; ARB replaced</td>
+<td>Moves scarce expert time to decisions that need judgement while keeping a human gate for high risk</td>
+</tr>
+</tbody>
+</table>
+<p>Evaluation criteria applied: control strength and auditability, explainability, time to value, operating cost, scalability across teams, vendor neutrality, and fit with the India and global operating model.</p>
+<h2 id="c01-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Teams bypass or alter the in-pipeline governance step</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Prevent: centrally owned template teams cannot edit. Detect: deployment requires a valid signed evidence record; periodic reconciliation of deployments against evidence</td>
+<td>Head of Architecture India (platform); release management</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Manifest misdeclares a solution (for example, wrong data classification)</td>
+<td>Data quality</td>
+<td>Medium</td>
+<td>High</td>
+<td>Detect: enrichment cross-checks against systems of record; Release gate re-checks implemented facts; sample audits by the architecture team</td>
+<td>Delivery team lead; architecture assurance</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Automated passes create false confidence in design quality</td>
+<td>Control</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Prevent: rules scoped to objective, checkable facts; high-risk tier always reviewed by the ARB; rules reviewed against incidents</td>
+<td>Global architecture</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>The ARB becomes a bottleneck for escalations</td>
+<td>Delivery</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Correct: response-time targets, delegated approvers per domain, weekly triage; metrics on queue age</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Pipelines use outdated rule bundles</td>
+<td>Control</td>
+<td>Low</td>
+<td>High</td>
+<td>Prevent: bundle version set centrally per gate; minimum version enforced at evidence write</td>
+<td>Rules repository owner</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Diverse pipeline technologies slow adoption</td>
+<td>Adoption</td>
+<td>High</td>
+<td>Medium</td>
+<td>Prevent: the step ships as a container with templates for the main CI platforms; India platform team supports onboarding</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Evidence does not meet audit expectations</td>
+<td>Regulatory</td>
+<td>Low</td>
+<td>High</td>
+<td>Prevent: record format agreed with internal audit and control functions before scale-up (Challenge 4)</td>
+<td>Global architecture; internal audit liaison</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c01-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative, since no real baseline exists.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median time from gate request to decision for low and medium risk solutions</td>
+<td>Speed (lagging)</td>
+<td>Down by at least 80% versus manual review</td>
+<td>Timestamps in evidence records</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>Production deployments with a valid evidence record</td>
+<td>Control (lagging)</td>
+<td>100%; any gap investigated</td>
+<td>Reconciliation of deployments against evidence repository</td>
+<td>Release management</td>
+</tr>
+<tr>
+<td>Share of ARB agenda spent on exceptions, escalations, and high-risk items</td>
+<td>Control (leading)</td>
+<td>Above 80%</td>
+<td>ARB agenda tagged by evidence ID</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>Insufficient-information outcomes resolved within the agreed time</td>
+<td>Control (leading)</td>
+<td>Above 90%</td>
+<td>Escalation records against due dates</td>
+<td>Rule owners</td>
+</tr>
+<tr>
+<td>Delivery teams running the governance step at both gates</td>
+<td>Adoption (leading)</td>
+<td>Pilot teams by month 3, all in-scope teams by month 12</td>
+<td>Pipeline inventory against evidence records</td>
+<td>Head of Architecture India</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c01-path-to-implementation">Path to Implementation</h2>
+<h3 id="c01-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Pilot</td>
+<td>0-3 months</td>
+<td>Five to eight rules; two volunteer teams; both gates in advisory mode (results recorded, nothing blocked)</td>
+<td>Evidence records produced for every pilot release; rule false-fail rate understood</td>
+<td>Head of Architecture India, with global architecture</td>
+<td>Rule format (Challenge 2); evidence format (Challenge 4)</td>
+</tr>
+<tr>
+<td>2. Enforce</td>
+<td>3-6 months</td>
+<td>Fail blocks at the Release gate; exception process live; ten or more teams; enrichment from vendor register and configuration database</td>
+<td>No deployment without evidence for onboarded teams; exception decisions recorded</td>
+<td>Head of Architecture India; ARB chair</td>
+<td>Check logic (Challenge 3); data access to enterprise sources</td>
+</tr>
+<tr>
+<td>3. Default</td>
+<td>6-12 months</td>
+<td>Paved road is the default for all in-scope teams; reconciliation running; metrics reviewed in governance forums</td>
+<td>Adoption and control targets met; audit walkthrough passed</td>
+<td>Global Head of Architecture; control functions</td>
+<td>Organisation-wide pipeline templates</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Operating model.</strong> Global architecture and the control functions (security, data, third-party risk, operational resilience) own the standards and approve rule changes. The India architecture team engineers and runs the shared governance step, the rules and evidence repositories, and onboarding, and contributes rule changes through the same review process. The ARB, with members from both, decides escalations.</p>
+<h3 id="c01-paved-road">Paved Road</h3>
+<ul>
+<li><strong>What teams get</strong>: a pipeline template with the governance step already wired to both gates; a <code>solution.yaml</code> template with schema validation in the editor and on pull request; clear messages on each outcome with the rule rationale and owner; a self-service exception request linked to the failing rule.</li>
+<li><strong>What teams do</strong>: keep <code>solution.yaml</code> accurate and fix or request exceptions for any non-pass outcome.</li>
+<li><strong>Leaving the paved road</strong>: a team that cannot use the shared step goes to the ARB for a one-off assessment and records equivalent evidence manually; this is tracked as an exception with an expiry.</li>
+<li><strong>Ownership</strong>: the India architecture platform team versions and maintains the template; changes follow the same review and release process as the rules.</li>
+</ul>
+<h2 id="c01-what-if-something-fails">What If Something Fails</h2>
+<p>Principle: <strong>automation failure never results in a silent pass.</strong> When the governance step cannot decide, the gate is blocked or routed to a person.</p>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rules repository unavailable, bundle cannot be fetched</td>
+<td>Step error, alert to platform team</td>
+<td>Gate blocked (fail-safe); Design gate may proceed in advisory mode only</td>
+<td>Restore service; re-run step; cached signed bundles reduce exposure</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Enterprise source unavailable during enrichment</td>
+<td>Enrichment timeout recorded per rule</td>
+<td>Affected rules return insufficient-information; others still evaluated</td>
+<td>Re-run when source returns</td>
+<td>Platform team; source system owner</td>
+</tr>
+<tr>
+<td>Evidence write fails</td>
+<td>Write not acknowledged</td>
+<td>Release blocked until evidence is stored: no evidence, no release</td>
+<td>Retry with backoff; incident if prolonged</td>
+<td>Platform team</td>
+</tr>
+<tr>
+<td>False fail (valid design blocked)</td>
+<td>Team contests through the exception request</td>
+<td>Rule owner can grant a time-boxed exception the same day</td>
+<td>Rule corrected and re-released with a new version</td>
+<td>Rule owner</td>
+</tr>
+<tr>
+<td>False pass discovered later</td>
+<td>Incident, audit sample, or rule review</td>
+<td>Affected solutions found by querying evidence by rule ID and version</td>
+<td>Rule fixed; affected solutions re-assessed from stored inputs; owners notified</td>
+<td>Rule owner; global architecture</td>
+</tr>
+<tr>
+<td>Emergency production fix cannot wait for the gate</td>
+<td>Break-glass request</td>
+<td>Fail-open with compensating control: deploy with incident-manager approval, evidence recorded as break-glass</td>
+<td>Full assessment within an agreed window, for example two working days</td>
+<td>Incident manager; ARB</td>
+</tr>
+<tr>
+<td>Team bypasses the gate</td>
+<td>Reconciliation finds a deployment without evidence</td>
+<td>Escalation to the team's management and the ARB</td>
+<td>Retrospective assessment; access controls tightened</td>
+<td>Release management</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c01-conclusion">Conclusion</h2>
+<p>This workflow makes governance part of delivery: rules are code, assessment runs in the pipeline at two tollgates, and every decision leaves a signed evidence record in one central repository. It is the frame for the next three challenges, which define the rules (Challenge 2), the check logic (Challenge 3), and the evidence and review model (Challenge 4). The first leadership decision is to agree the risk-tiering scheme and the pilot teams so that phase 1 can start.</p>
+</article>
+<article class="challenge" id="c02">
+<h1 id="c02-challenge-2-architecture-and-governance-as-code">Challenge 2: Architecture and Governance as Code</h1>
+<h2 id="c02-executive-summary">Executive Summary</h2>
+<p>A written standard is open to interpretation: two reviewers can read the same sentence differently, and when the standard changes, nobody can say which version an earlier decision used. We propose that every checkable standard becomes a short rule that states its owner, its rationale and source standard, the facts it needs, and the exact condition for each outcome. Rules change the way code does: each change is reviewed, approved by the control owner, tested, and released as a numbered version. Control owners keep authority over their standards and can release an approved change in under two weeks. The main risk, a rule drifting from the standard it encodes, is contained by a mandatory source reference, owner approval, test cases for every outcome, and an annual review against the standards.</p>
+<p><strong>Ask.</strong> Ask each control function (security, data, third-party risk, operational resilience) to name one rule owner who approves the first released rule bundle within three months. Agree that a standard which cannot be coded is marked &quot;manual review&quot; with a named reviewer, not left out.</p>
+<h2 id="c02-challenge">Challenge</h2>
+<blockquote>
+<p>Architecture and Governance as Code: Describe how selected standards, patterns, decisions, or guardrails would be translated into version-controlled, machine-readable rules. Specify their scope, rationale, required inputs, and expected outcomes.</p>
+</blockquote>
+<p>Supervisors expect controls to be clearly defined, owned, and consistently applied. Rules as code make &quot;consistently applied&quot; provable.</p>
+<p>The design must show:</p>
+<ul>
+<li>how a written standard becomes a machine-readable rule;</li>
+<li>version control and the change process;</li>
+<li>for each rule: scope, rationale, required inputs, and expected outcomes.</li>
+</ul>
+<h2 id="c02-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Format</strong>: one YAML file per rule, validated against a published JSON Schema. Declarative, readable by control owners, and simple to evaluate.</li>
+<li><strong>Content</strong>: every rule carries ID, semantic version, owner, rationale, source standard, scope (gates, risk tiers, applicability), inputs, outcome conditions, exception policy, and escalation route.</li>
+<li><strong>Lifecycle</strong>: rules live in a central rules repository; a change is a pull request approved by the rule's owner, validated by schema checks and the rule's own test cases, and released in a numbered bundle (<code>governance-rules@1.4.0</code>) consumed by the pipeline step (Challenge 1).</li>
+<li><strong>Ownership</strong>: global architecture and the control functions own and approve rules; the India architecture team engineers the platform and proposes changes through the same review.</li>
+<li><strong>Deliberately small rule language</strong>: a handful of operators (exists, equals, in, not in, less than or equal, for all). Anything that needs judgement stays a manual review (Challenge 4), not a complex rule.</li>
+</ul>
+<h2 id="c02-solution-design">Solution Design</h2>
+<h3 id="c02-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    S[Written standard&lt;br/&gt;or decision] --&gt; A[Rule author drafts&lt;br/&gt;YAML + test cases]
+    A --&gt; PR[Pull request]
+    PR --&gt; V{Automated checks&lt;br/&gt;schema, tests, lint}
+    V -- ok --&gt; O[Owner approval&lt;br/&gt;per rule domain]
+    O --&gt; B[Release bundle&lt;br/&gt;governance-rules@x.y.z]
+    B --&gt; G[Pipeline step&lt;br/&gt;Challenge 1 and 3]
+    V -- error --&gt; A
+</pre>
+<ol>
+<li><strong>Select what to codify.</strong> Only requirements that can be decided from facts become rules: hosting location, data classification, encryption, vendor status, resilience targets. Judgement-based guidance (for example, &quot;choose the simplest fitting pattern&quot;) stays as guidance and manual review.</li>
+<li><strong>Translate.</strong> The author writes one YAML file per rule, linking back to the source standard and its rationale, and adds test cases: sample inputs with the expected outcome for each of pass, fail, and insufficient-information.</li>
+<li><strong>Review.</strong> A pull request runs schema validation and the rule's tests automatically. The owning control function approves through code-owner rules per domain folder (security rules need the security owner, and so on).</li>
+<li><strong>Version and release.</strong> Each rule has its own semantic version; a release of the repository is a bundle with its own version and changelog.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Version change</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Major</td>
+<td>Stricter: solutions that passed may now fail</td>
+<td>RTO limit for important services lowered from 4 to 2 hours</td>
+</tr>
+<tr>
+<td>Minor</td>
+<td>New optional check or broader scope, announced in advance</td>
+<td>Rule now also applies to private cloud</td>
+</tr>
+<tr>
+<td>Patch</td>
+<td>Wording, messages, or metadata only</td>
+<td>Clarified failure message</td>
+</tr>
+</tbody>
+</table>
+<p>Major changes get an effective date, so teams see them as advisory warnings before they block.</p>
+<p><strong>Repository layout</strong></p>
+<pre><code>governance-rules/
+  schema/rule.schema.json
+  rules/security/SEC-001.yaml        # owned by CISO office
+  rules/data/DATA-002.yaml           # owned by data office
+  rules/third-party/TPR-003.yaml     # owned by third-party risk
+  rules/resilience/RES-004.yaml      # owned by operational resilience
+  tests/SEC-001/*.yaml               # sample inputs with expected outcomes
+  CODEOWNERS                         # approval per domain folder
+  CHANGELOG.md
+</code></pre>
+<h3 id="c02-inputs">Inputs</h3>
+<ul>
+<li>Written standards, architecture patterns, and decisions (ADRs) from global architecture and the control functions.</li>
+<li>The solution manifest schema (Challenge 1), which defines the facts a rule can refer to.</li>
+<li>The list of enrichment sources (vendor register, configuration database, scans) a rule may use.</li>
+</ul>
+<p>Example: the source requirement, in a synthetic information security standard, &quot;Data classified confidential or above must be encrypted at rest.&quot;</p>
+<h3 id="c02-outputs">Outputs</h3>
+<p>The rule file (synthetic):</p>
+<pre><code class="language-yaml">id: SEC-001
+version: 1.2.0
+title: Encryption at rest for confidential data
+owner: chief-information-security-officer
+status: active
+effective_from: 2026-10-01
+review_by: 2027-10-01
+rationale: &gt;
+  Confidential data must be protected against unauthorised access to storage
+  media and backups.
+source:
+  standard: Information Security Standard, section 7.2 (synthetic)
+  regulatory_principle: ICT security and data protection (DORA, GDPR)
+scope:
+  gates: [design, release]
+  risk_tiers: [low, medium, high]
+  applies_when:
+    in: { field: data.classification, values: [confidential, strictly-confidential] }
+inputs:
+  design: [security.encryption_at_rest]          # declared in solution.yaml
+  release: [scan.storage_encryption_enabled]     # enrichment from infrastructure scan
+outcomes:
+  insufficient_information_when:
+    missing: [security.encryption_at_rest]
+  pass_when:
+    equals: { field: security.encryption_at_rest, value: true }
+  otherwise: fail
+exception:
+  allowed: true
+  max_duration_days: 90
+  approver: chief-information-security-officer
+escalation:
+  fail: delivery-team
+  insufficient_information: solution-architect
+messages:
+  fail: Confidential data must be encrypted at rest. Enable storage encryption or request an exception.
+</code></pre>
+<p>A test case for the rule:</p>
+<pre><code class="language-yaml">rule: SEC-001
+cases:
+  - name: confidential and encrypted
+    input: { data: { classification: confidential }, security: { encryption_at_rest: true } }
+    expect: pass
+  - name: confidential and not encrypted
+    input: { data: { classification: confidential }, security: { encryption_at_rest: false } }
+    expect: fail
+  - name: encryption not declared
+    input: { data: { classification: confidential } }
+    expect: insufficient-information
+  - name: internal data is out of scope
+    input: { data: { classification: internal } }
+    expect: not-applicable
+</code></pre>
+<p>The four rules used across this case study:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Scope</th>
+<th>Rationale</th>
+<th>Required inputs</th>
+<th>Expected outcomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-001 Encryption at rest</td>
+<td>Confidential and above, both gates</td>
+<td>Protect data at rest</td>
+<td><code>security.encryption_at_rest</code>; scan at Release</td>
+<td>Pass, fail, insufficient-information, exception (up to 90 days)</td>
+</tr>
+<tr>
+<td>DATA-002 Data residency</td>
+<td>Public cloud with confidential data</td>
+<td>Keep data in approved jurisdictions</td>
+<td><code>hosting.model</code>, <code>hosting.region</code></td>
+<td>Pass, fail, insufficient-information; no exceptions</td>
+</tr>
+<tr>
+<td>TPR-003 Third-party assessment</td>
+<td>Any third-party dependency</td>
+<td>Manage ICT third-party risk</td>
+<td><code>dependencies.third_parties</code>; vendor register</td>
+<td>Pass, fail, insufficient-information, exception</td>
+</tr>
+<tr>
+<td>RES-004 Recovery time</td>
+<td>All solutions</td>
+<td>Recover within tolerance for criticality</td>
+<td><code>resilience.criticality</code>, <code>resilience.rto_hours</code></td>
+<td>Pass, fail, insufficient-information, exception (up to 180 days)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c02-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>Written standards exist and owners are willing to state them precisely.</li>
+<li>Control functions accept pull-request review as their approval channel, with training and a simple review view.</li>
+<li>The manifest schema and the rule schema are versioned together.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>Only fact-based requirements can be rules; design quality and judgement stay manual.</li>
+<li>A small rule language cannot express every nuance; complex cases are split into several simple rules or left to manual review.</li>
+<li>Rules check declared and enriched facts, so their strength depends on input quality (Challenges 1 and 5).</li>
+</ul>
+<h2 id="c02-trade-offs">Trade-offs</h2>
+<h3 id="c02-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: YAML rules with JSON Schema and a small operator set</td>
+<td>Readable by control owners; easy to validate, test, and evaluate; vendor-neutral</td>
+<td>Limited expressiveness; we maintain a small evaluator</td>
+<td>Chosen: owners can read and approve what they own</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: general policy-as-code language with a dedicated policy engine, plus a knowledge graph linking rules to standards, risks, and controls</td>
+<td>Very expressive; mature tooling; enables impact analysis across controls</td>
+<td>Control owners cannot read the policy language; steeper learning curve; more platform to run</td>
+<td>Not now: revisit when rule count and complexity outgrow the small language, keeping YAML metadata as the owner-facing layer</td>
+</tr>
+<tr>
+<td><strong>Different</strong>: rules as code classes in the checking application</td>
+<td>Unlimited flexibility; type-safe</td>
+<td>Every change needs a developer and a release; owners cannot read their rules</td>
+<td>Rejected: breaks owner accountability</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c02-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule format</td>
+<td>YAML with JSON Schema</td>
+<td>Policy language; Java classes</td>
+<td>Readability and owner approval matter more than expressiveness at this stage</td>
+</tr>
+<tr>
+<td>Granularity</td>
+<td>One rule per file, one requirement per rule</td>
+<td>Rule sets per standard</td>
+<td>Precise versioning, ownership, and evidence per requirement</td>
+</tr>
+<tr>
+<td>Versioning</td>
+<td>Semantic version per rule and per bundle</td>
+<td>Date stamps</td>
+<td>Shows whether a change can break existing solutions</td>
+</tr>
+<tr>
+<td>Approval</td>
+<td>Owner approval per domain through code review</td>
+<td>Central architecture approves all</td>
+<td>Keeps accountability with the control function</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Mandatory test cases per outcome</td>
+<td>Review only</td>
+<td>Prevents silent errors in rule logic</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c02-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>A rule does not match the written standard</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Prevent: source reference and owner approval required; detect: annual rule review against standards</td>
+<td>Rule owner</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Rule logic error passes non-compliant solutions</td>
+<td>Control</td>
+<td>Low</td>
+<td>High</td>
+<td>Prevent: mandatory test cases for every outcome; detect: assurance sampling (Challenge 4)</td>
+<td>Rule owner; architecture assurance</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Control owners do not engage with pull requests</td>
+<td>Adoption</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Prevent: simple review view, training, India team prepares changes for owner sign-off</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Rule sprawl: too many low-value rules slow teams</td>
+<td>Delivery</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Prevent: each rule needs a rationale and source; review rules with high exception rates</td>
+<td>Global architecture</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>A major rule change suddenly blocks many teams</td>
+<td>Delivery</td>
+<td>Medium</td>
+<td>High</td>
+<td>Prevent: effective dates with advisory period; impact report from past evidence before release</td>
+<td>Rule owner</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c02-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-scope checkable standards expressed as rules</td>
+<td>Coverage (lagging)</td>
+<td>80% of agreed checkable requirements within 12 months</td>
+<td>Rule catalogue against standards inventory</td>
+<td>Global architecture</td>
+</tr>
+<tr>
+<td>Rules with test cases for every outcome</td>
+<td>Control (leading)</td>
+<td>100%</td>
+<td>Repository check in CI</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Median time from approved standard change to released rule</td>
+<td>Speed (lagging)</td>
+<td>Under 2 weeks</td>
+<td>Pull request timestamps</td>
+<td>Rule owners</td>
+</tr>
+<tr>
+<td>Rules with exception rate above 30%</td>
+<td>Quality (leading)</td>
+<td>Reviewed within one quarter</td>
+<td>Evidence records (Challenge 4)</td>
+<td>Rule owner</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c02-path-to-implementation">Path to Implementation</h2>
+<h3 id="c02-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Foundation</td>
+<td>0-3 months</td>
+<td>Rule schema, evaluator, repository, the four example rules plus four more</td>
+<td>Rules released as a bundle and used by the pilot teams</td>
+<td>Head of Architecture India; global architecture</td>
+<td>Manifest schema (Challenge 1)</td>
+</tr>
+<tr>
+<td>2. Expand</td>
+<td>3-6 months</td>
+<td>20-30 rules across security, data, third-party, resilience; owner review in place for each domain</td>
+<td>Each control function has approved its own rules</td>
+<td>Control owners</td>
+<td>Owner training</td>
+</tr>
+<tr>
+<td>3. Govern</td>
+<td>6-12 months</td>
+<td>Rule catalogue published; impact reports before major changes; annual review cycle</td>
+<td>All in-scope checkable standards covered or explicitly marked manual</td>
+<td>Global Head of Architecture</td>
+<td>Evidence data for impact reports (Challenge 4)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c02-paved-road">Paved Road</h3>
+<ul>
+<li><strong>For rule authors</strong>: a rule template, schema validation in the editor, a test-case template, and a pull-request checklist.</li>
+<li><strong>For delivery teams</strong>: a readable rule catalogue showing each rule's rationale, what to declare, and how to fix a failure.</li>
+<li><strong>Leaving the paved road</strong>: a standard that cannot be a rule is marked &quot;manual review&quot; in the catalogue, with the reviewing role named.</li>
+<li><strong>Ownership</strong>: the India platform team maintains the schema, evaluator, and templates.</li>
+</ul>
+<h2 id="c02-what-if-something-fails">What If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A released rule is wrong</td>
+<td>False fails reported, or assurance sample finds a false pass</td>
+<td>Revert to the previous bundle version; affected results flagged</td>
+<td>Fix with a new version; re-assess affected solutions from stored inputs</td>
+<td>Rule owner</td>
+</tr>
+<tr>
+<td>Invalid rule file reaches the main branch</td>
+<td>Schema check fails in CI</td>
+<td>Release blocked</td>
+<td>Correct and re-run</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Rule owner unavailable to approve an urgent change</td>
+<td>Pull request ageing alert</td>
+<td>Delegated deputy approver per domain</td>
+<td>Normal review afterwards</td>
+<td>Control function head</td>
+</tr>
+<tr>
+<td>Evaluator cannot interpret a rule at run time</td>
+<td>Error in the pipeline step</td>
+<td>Rule returns insufficient-information, never pass</td>
+<td>Fix evaluator or rule</td>
+<td>Platform team (India)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c02-conclusion">Conclusion</h2>
+<p>Rules as code turn written standards into owned, tested, and versioned controls that every pipeline applies the same way. They feed the tollgate checks (Challenge 3), and their IDs and versions are what make evidence traceable (Challenge 4). The first leadership decision is which standards the control functions will codify first.</p>
+</article>
+<article class="challenge" id="c03">
+<h1 id="c03-challenge-3-automated-tollgate-checks">Challenge 3: Automated Tollgate Checks</h1>
+<h2 id="c03-executive-summary">Executive Summary</h2>
+<p>Tollgate reviews today give different answers for the same facts and leave &quot;we don't know yet&quot; situations unresolved. We propose a deterministic check that applies each versioned rule to the solution's data and returns one of four explicit outcomes, pass, fail, exception, or insufficient-information, then combines them into a gate decision with a defined escalation route and response time for each non-pass outcome. Teams get an immediate, explained answer, and missing information is never treated as compliance. The main risk, the check being wrong at scale, is contained by rule test cases, reproducible results, and sampled human assurance.</p>
+<p><strong>Ask.</strong> Endorse the four-outcome policy, including that insufficient-information blocks the Release gate once the advisory phase ends. Have the ARB chair commit to the escalation response times, with a delegated approver per domain, before blocking starts.</p>
+<h2 id="c03-challenge">Challenge</h2>
+<blockquote>
+<p>Automated tollgate checks: Design checks that apply the rules to representative solution or project data. Explain the logic for pass, fail, exception, and insufficient-information outcomes, including escalation.</p>
+</blockquote>
+<p>A gate that guesses when data is missing is a control weakness. Regulators and auditors expect decisions to be consistent and reproducible.</p>
+<p>The design must show:</p>
+<ul>
+<li>how rules are applied to solution data;</li>
+<li>the exact logic for pass, fail, exception, and insufficient-information;</li>
+<li>how per-rule outcomes become a gate decision;</li>
+<li>escalation for each non-pass outcome.</li>
+</ul>
+<h2 id="c03-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Deterministic evaluation</strong>: same input and same rule bundle always give the same result; the check is a pure function, so any decision can be reproduced later from the stored inputs.</li>
+<li><strong>Per-rule logic in a fixed order</strong>: scope, then required inputs, then the pass condition, then the exception lookup.</li>
+<li><strong>Gate decision by severity</strong>: fail, then insufficient-information, then exception, then pass; a high-risk tier always adds ARB review.</li>
+<li><strong>Escalation matrix</strong>: each outcome has a named role, a response time, and a next level if the time is missed.</li>
+<li><strong>Advisory before blocking</strong>: new or changed rules run in advisory mode first (Challenge 2 effective dates).</li>
+</ul>
+<h2 id="c03-solution-design">Solution Design</h2>
+<h3 id="c03-approach">Approach</h3>
+<p>Per-rule evaluation:</p>
+<pre class="mermaid">flowchart TD
+    A[Rule at pinned version] --&gt; B{In scope for this gate,&lt;br/&gt;tier and solution?}
+    B -- no --&gt; NA[not-applicable&lt;br/&gt;recorded, no effect]
+    B -- yes --&gt; C{All required inputs&lt;br/&gt;present and valid?}
+    C -- no --&gt; II[insufficient-information]
+    C -- yes --&gt; D{Pass condition met?}
+    D -- yes --&gt; P[pass]
+    D -- no --&gt; E{Approved, unexpired exception&lt;br/&gt;for this solution and rule?}
+    E -- yes --&gt; X[exception]
+    E -- no --&gt; F[fail]
+</pre>
+<p>The four outcomes, defined:</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+<th>Effect on gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pass</strong></td>
+<td>Facts are known and meet the rule</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>fail</strong></td>
+<td>Facts are known and do not meet the rule, and no valid exception exists</td>
+<td>Blocks</td>
+</tr>
+<tr>
+<td><strong>exception</strong></td>
+<td>Facts do not meet the rule, but an approved, unexpired exception covers this solution and rule</td>
+<td>Does not block; recorded and tracked to expiry</td>
+</tr>
+<tr>
+<td><strong>insufficient-information</strong></td>
+<td>Required facts are missing, malformed, stale, or an enrichment source could not answer</td>
+<td>Blocks until resolved; never treated as pass</td>
+</tr>
+</tbody>
+</table>
+<p><code>not-applicable</code> is recorded for transparency when a rule is out of scope; it is not a decision outcome.</p>
+<p>Gate decision:</p>
+<table>
+<thead>
+<tr>
+<th>Condition (checked in this order)</th>
+<th>Gate decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any rule is fail</td>
+<td><strong>blocked</strong>: fix or request an exception</td>
+</tr>
+<tr>
+<td>Any rule is insufficient-information</td>
+<td><strong>blocked, pending information</strong>: routed to the information owner</td>
+</tr>
+<tr>
+<td>Solution risk tier is high</td>
+<td><strong>ARB review required</strong>, whatever the rule outcomes</td>
+</tr>
+<tr>
+<td>Any rule is exception</td>
+<td><strong>pass with exceptions</strong></td>
+</tr>
+<tr>
+<td>Otherwise</td>
+<td><strong>pass</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Escalation matrix:</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>First route</th>
+<th>Response time</th>
+<th>If not resolved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fail</td>
+<td>Delivery team (fix) or rule owner (exception request)</td>
+<td>Team-driven; exception decision within 5 working days</td>
+<td>Rule owner's head of function, then ARB</td>
+</tr>
+<tr>
+<td>insufficient-information</td>
+<td>Owner of the missing fact: team for manifest gaps, source owner for enrichment gaps (for example, third-party risk for vendor status)</td>
+<td>5 working days</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>exception nearing expiry</td>
+<td>Delivery team and exception approver</td>
+<td>Reminder 30 days before</td>
+<td>Becomes fail on expiry</td>
+</tr>
+<tr>
+<td>high-risk tier</td>
+<td>ARB</td>
+<td>Next ARB session, at most 10 working days</td>
+<td>Global Head of Architecture</td>
+</tr>
+</tbody>
+</table>
+<p>Check results carry the reason, the facts used, and the fix guidance from the rule's messages, so teams know what to do without a meeting.</p>
+<h3 id="c03-inputs">Inputs</h3>
+<ul>
+<li>Enriched solution data (manifest plus enterprise facts, Challenge 1), hashed.</li>
+<li>Rule bundle at the centrally pinned version (Challenge 2).</li>
+<li>Exception register (Challenge 4).</li>
+<li>Solution risk tier.</li>
+</ul>
+<p>Example, the Challenge 1 solution at the Release gate (synthetic):</p>
+<pre><code class="language-yaml">solution: { id: SOL-0042, risk_tier: medium }
+gate: release
+facts:
+  data.classification: confidential
+  security.encryption_at_rest: true
+  scan.storage_encryption_enabled: false     # from infrastructure scan
+  hosting: { model: public-cloud, region: eu-central }
+  vendor_register: { VND-017: approved }     # assessment completed since Design gate
+  resilience: { criticality: important, rto_hours: 4 }
+exceptions:
+  - { id: EXC-0007, rule: RES-004, expires: 2027-03-31, status: approved }
+</code></pre>
+<h3 id="c03-outputs">Outputs</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Logic path</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-001 1.2.0</td>
+<td>In scope; release input present; scan shows encryption disabled; no exception</td>
+<td><strong>fail</strong></td>
+</tr>
+<tr>
+<td>DATA-002 1.0.0</td>
+<td>In scope; region approved</td>
+<td><strong>pass</strong></td>
+</tr>
+<tr>
+<td>TPR-003 2.1.0</td>
+<td>In scope; VND-017 approved</td>
+<td><strong>pass</strong></td>
+</tr>
+<tr>
+<td>RES-004 1.1.0</td>
+<td>In scope; 4 hours over 2-hour limit; EXC-0007 valid</td>
+<td><strong>exception</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Gate decision: <strong>blocked</strong>, because SEC-001 fails. The declaration said encrypted, but the scan disagrees, which is exactly what the Release gate is for. Route: delivery team to fix storage encryption, or the CISO office for an exception. Result record:</p>
+<pre><code class="language-json">{
+  &quot;check_run_id&quot;: &quot;RUN-2026-12-04-0193&quot;,
+  &quot;solution_id&quot;: &quot;SOL-0042&quot;,
+  &quot;gate&quot;: &quot;release&quot;,
+  &quot;rule_bundle&quot;: &quot;governance-rules@1.4.0&quot;,
+  &quot;gate_decision&quot;: &quot;blocked&quot;,
+  &quot;results&quot;: [
+    { &quot;rule_id&quot;: &quot;SEC-001&quot;, &quot;rule_version&quot;: &quot;1.2.0&quot;, &quot;outcome&quot;: &quot;fail&quot;,
+      &quot;facts&quot;: { &quot;scan.storage_encryption_enabled&quot;: false },
+      &quot;message&quot;: &quot;Confidential data must be encrypted at rest. Enable storage encryption or request an exception.&quot;,
+      &quot;route&quot;: &quot;delivery-team&quot; }
+  ]
+}
+</code></pre>
+<p>(Other results omitted for brevity; the full record becomes evidence in Challenge 4.)</p>
+<h3 id="c03-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>Enrichment sources return a freshness timestamp so stale data can be detected.</li>
+<li>Exception records are machine-readable and authoritative.</li>
+<li>A risk-tiering scheme exists.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>The check is only as good as its rules and inputs; it cannot detect a requirement nobody codified.</li>
+<li>Combining outcomes by severity is simple by design; it does not weigh one rule against another.</li>
+<li>Contradictions between declaration and scan are surfaced as fails at Release, but at Design only declarations exist.</li>
+</ul>
+<h2 id="c03-trade-offs">Trade-offs</h2>
+<h3 id="c03-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: deterministic per-rule outcomes, severity-ordered gate decision, explicit escalation matrix</td>
+<td>Explainable; reproducible; insufficient-information never passes</td>
+<td>Binary per rule; no notion of overall risk appetite</td>
+<td>Chosen: easiest to audit and explain</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: risk-scored decisions combining rule results, solution context, and history into a residual risk score with thresholds per tier</td>
+<td>Nuanced; can prioritise review effort</td>
+<td>Hard to explain and calibrate; scores invite debate; needs historical data</td>
+<td>Not now: revisit once evidence history exists to calibrate scores, and use scores to prioritise review, not to pass</td>
+</tr>
+<tr>
+<td><strong>Different</strong>: three outcomes only (pass, fail, manual review)</td>
+<td>Simpler</td>
+<td>Merges &quot;missing facts&quot; with &quot;needs judgement&quot;, losing the routing and the metric</td>
+<td>Rejected: the brief asks for all four, and the distinction drives escalation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c03-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing data</td>
+<td>insufficient-information, blocks</td>
+<td>Treat as pass with warning</td>
+<td>Fail-safe; missing facts are not compliance</td>
+</tr>
+<tr>
+<td>Exception check order</td>
+<td>After a failed condition</td>
+<td>Before evaluation</td>
+<td>Evidence always shows what the facts were, even when covered by an exception</td>
+</tr>
+<tr>
+<td>High-risk solutions</td>
+<td>Always ARB review</td>
+<td>Automated pass</td>
+<td>Keeps a human gate where impact is highest</td>
+</tr>
+<tr>
+<td>New rules</td>
+<td>Advisory period before blocking</td>
+<td>Immediate blocking</td>
+<td>Avoids surprise failures; teams can prepare</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c03-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Many insufficient-information results frustrate teams</td>
+<td>Adoption</td>
+<td>High (early)</td>
+<td>Medium</td>
+<td>Prevent: manifest validation in pull requests; Challenge 5 assistant pre-fills gaps</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>False passes due to stale enrichment data</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Prevent: freshness limit per source; stale data gives insufficient-information</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Escalations ignored</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Detect: response-time tracking; correct: automatic escalation to the next level</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Exception becomes the default route</td>
+<td>Control</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Detect: exception rate per rule and team; owner reviews rules above threshold</td>
+<td>Rule owners</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c03-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check run time per gate</td>
+<td>Speed</td>
+<td>Under 2 minutes</td>
+<td>Run timestamps</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Insufficient-information resolved within response time</td>
+<td>Control (leading)</td>
+<td>Above 90%</td>
+<td>Escalation records</td>
+<td>Rule owners</td>
+</tr>
+<tr>
+<td>False-fail rate reported by teams</td>
+<td>Quality (leading)</td>
+<td>Below 5% of fails after pilot</td>
+<td>Contested fails confirmed by rule owner</td>
+<td>Rule owners</td>
+</tr>
+<tr>
+<td>Reproducibility: re-run of a stored decision gives the same result</td>
+<td>Control</td>
+<td>100% in quarterly sample</td>
+<td>Re-run from stored inputs</td>
+<td>Architecture assurance</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c03-path-to-implementation">Path to Implementation</h2>
+<h3 id="c03-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Advisory</td>
+<td>0-3 months</td>
+<td>Evaluator with all four outcomes; both gates advisory</td>
+<td>Outcomes match manual review on pilot solutions</td>
+<td>Head of Architecture India</td>
+<td>Rules (Challenge 2)</td>
+</tr>
+<tr>
+<td>2. Blocking</td>
+<td>3-6 months</td>
+<td>Fail and insufficient-information block the Release gate; escalation matrix live</td>
+<td>Response-time targets met for two months</td>
+<td>ARB chair; rule owners</td>
+<td>Exception register (Challenge 4)</td>
+</tr>
+<tr>
+<td>3. Scale</td>
+<td>6-12 months</td>
+<td>Both gates blocking for all onboarded teams; freshness rules per source</td>
+<td>Metrics reviewed monthly in governance forum</td>
+<td>Global Head of Architecture</td>
+<td>Enterprise source APIs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c03-paved-road">Paved Road</h3>
+<ul>
+<li><strong>For teams</strong>: the check runs automatically in the pipeline template; results show reason, facts, fix guidance, and a one-click exception request.</li>
+<li><strong>Local dry run</strong>: the same check can run on a developer's machine against the manifest before pushing.</li>
+<li><strong>Leaving the paved road</strong>: none for the check itself; disputes go through the exception route.</li>
+</ul>
+<h2 id="c03-what-if-something-fails">What If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluator crashes on a rule</td>
+<td>Error recorded for the rule</td>
+<td>That rule returns insufficient-information; gate blocked</td>
+<td>Fix and re-run</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Exception register unavailable</td>
+<td>Lookup timeout</td>
+<td>Failed conditions stay fail, never silently exception</td>
+<td>Re-run when available</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Systematic false fails after a rule release</td>
+<td>Spike in contested fails</td>
+<td>Revert bundle version</td>
+<td>Correct rule; new version</td>
+<td>Rule owner</td>
+</tr>
+<tr>
+<td>ARB cannot meet the response time</td>
+<td>Queue-age alert</td>
+<td>Delegated approver for the domain</td>
+<td>Capacity review</td>
+<td>ARB chair</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c03-conclusion">Conclusion</h2>
+<p>The tollgate check turns versioned rules into consistent, explained decisions with four explicit outcomes and a clear owner for every non-pass result. It consumes the rules from Challenge 2 and produces the results that Challenge 4 records as evidence. The key leadership decision is to approve the escalation matrix and its response times.</p>
+</article>
+<article class="challenge" id="c04">
+<h1 id="c04-challenge-4-evidence-and-manual-review">Challenge 4: Evidence and Manual Review</h1>
+<h2 id="c04-executive-summary">Executive Summary</h2>
+<p>Governance evidence today is scattered across slides, emails, and meeting minutes, so proving why a change was approved takes days and is often incomplete. We propose that every tollgate run, exception, and human decision produces a small, signed, linked record in one central architecture governance repository, so any decision can be traced to its inputs, rule versions, results, and approvers in minutes. Automation handles the checkable facts; this design is equally explicit about where it stops, and names the manual reviews, expertise, and evidence required there. The main risk, evidence that looks complete but cannot be trusted, is contained by append-only storage, signatures, hash chaining, and independent sampling.</p>
+<p><strong>Ask.</strong> Nominate an internal audit liaison to agree the evidence record format during the first three months, so the pilot records pass an audit walkthrough. Confirm the manual-review points this design names as human decisions that automation will not take over.</p>
+<h2 id="c04-challenge">Challenge</h2>
+<blockquote>
+<p>Evidence and manual review: Describe how to generate traceable evidence of inputs, rule versions, results, decisions, exceptions, and approvals. Identify where automation is insufficient and specify the manual checks, evidence, or expertise required.</p>
+</blockquote>
+<p>For a regulated firm, a control that cannot be evidenced is treated as a control that did not operate.</p>
+<p>The design must show:</p>
+<ul>
+<li>traceable evidence of inputs, rule versions, results, decisions, exceptions, and approvals;</li>
+<li>where automation is insufficient;</li>
+<li>the manual checks, evidence, and expertise required there.</li>
+</ul>
+<h2 id="c04-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Four record types</strong>, all JSON with published schemas: assessment (automated gate run), exception, decision (human approval or rejection), and assurance (sample review). They link by ID.</li>
+<li><strong>Central architecture governance repository</strong>: append-only, written only by pipeline and workflow identities; records are signed and hash-chained per solution, so any change or deletion is detectable.</li>
+<li><strong>Reproducible</strong>: each assessment stores the input hash and the input snapshot, the rule bundle version, and the per-rule results, so it can be re-run and compared.</li>
+<li><strong>Manual review is designed, not left over</strong>: a defined list of review types, each with a trigger, a reviewer role, a checklist, and the record it produces.</li>
+<li><strong>Exception process</strong>: request, owner review, time-boxed approval with conditions, expiry tracking, re-assessment.</li>
+</ul>
+<h2 id="c04-solution-design">Solution Design</h2>
+<h3 id="c04-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    A[Assessment record&lt;br/&gt;EVD-...] --&gt;|fail or exception needed| X[Exception record&lt;br/&gt;EXC-...]
+    X --&gt; D1[Decision record&lt;br/&gt;approval by rule owner]
+    A --&gt;|high-risk or escalation| D2[Decision record&lt;br/&gt;ARB outcome]
+    A --&gt;|random sample| S[Assurance record&lt;br/&gt;second-line review]
+    D1 --&gt; A2[Next assessment&lt;br/&gt;references EXC-...]
+</pre>
+<p><strong>What is recorded, and where it comes from</strong></p>
+<table>
+<thead>
+<tr>
+<th>Evidence element</th>
+<th>Record</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs</td>
+<td>Assessment: input snapshot and SHA-256 hash, manifest commit, enrichment sources with timestamps</td>
+<td>Pipeline step</td>
+</tr>
+<tr>
+<td>Rule versions</td>
+<td>Assessment: bundle version and each rule's version</td>
+<td>Pipeline step</td>
+</tr>
+<tr>
+<td>Results</td>
+<td>Assessment: per-rule outcome, facts used, reason</td>
+<td>Pipeline step</td>
+</tr>
+<tr>
+<td>Decisions</td>
+<td>Decision: gate or ARB outcome, approver role and identity, rationale, conditions</td>
+<td>Review workflow</td>
+</tr>
+<tr>
+<td>Exceptions</td>
+<td>Exception: rule, solution, justification, compensating controls, expiry, approver</td>
+<td>Exception workflow</td>
+</tr>
+<tr>
+<td>Approvals</td>
+<td>Decision records linked to an exception or assessment</td>
+<td>Review workflow</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Integrity.</strong> Records are never edited; a correction is a new record that references the old one. Each record includes the hash of the previous record for the same solution, and is signed by the writing identity. Teams and auditors have read access; only service identities can write.</p>
+<p><strong>Exception process.</strong> The team requests an exception from the failing result, stating justification, compensating controls, and a remediation date. The rule owner (or delegate) approves or rejects within five working days, within the rule's maximum duration. Approved exceptions are picked up automatically by the next check; reminders go out 30 days before expiry; on expiry the rule fails again.</p>
+<p><strong>Where automation is insufficient, and what replaces it</strong></p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Why automation falls short</th>
+<th>Manual check</th>
+<th>Expertise</th>
+<th>Evidence produced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design quality and fitness for purpose</td>
+<td>Not reducible to facts</td>
+<td>ARB or domain architect review for high-risk tier and novel patterns</td>
+<td>Senior architect in the domain</td>
+<td>Decision record with rationale</td>
+</tr>
+<tr>
+<td>Exception risk acceptance</td>
+<td>Requires a risk judgement</td>
+<td>Rule owner assesses justification and compensating controls</td>
+<td>Control function (security, data, third-party risk, resilience)</td>
+<td>Exception and decision records</td>
+</tr>
+<tr>
+<td>Insufficient-information resolution</td>
+<td>Facts are missing or disputed</td>
+<td>Owner of the fact confirms or corrects it</td>
+<td>Source system owner or solution architect</td>
+<td>Updated source, then new assessment</td>
+</tr>
+<tr>
+<td>Truth of self-declared facts</td>
+<td>Manifest may be wrong</td>
+<td>Sample comparison of manifest with actual design and infrastructure</td>
+<td>Architecture assurance</td>
+<td>Assurance record</td>
+</tr>
+<tr>
+<td>Correctness of the rules themselves</td>
+<td>Rules can be wrong</td>
+<td>Annual rule review against standards and incidents</td>
+<td>Rule owner, internal audit input</td>
+<td>Rule change pull request</td>
+</tr>
+<tr>
+<td>AI-proposed inputs (Challenge 5)</td>
+<td>Model can be wrong</td>
+<td>Human confirms each AI-proposed field before the gate</td>
+<td>Solution architect</td>
+<td>Confirmation recorded in the assessment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Assurance sampling.</strong> Each month a second-line function samples passed assessments (for example 5%, weighted to higher tiers) and checks the facts against reality. Findings feed rule and process improvements.</p>
+<h3 id="c04-inputs">Inputs</h3>
+<ul>
+<li>Check results and input snapshots from the pipeline step (Challenge 3).</li>
+<li>Exception requests and human decisions from the review workflow.</li>
+<li>Rule bundle metadata (Challenge 2).</li>
+</ul>
+<h3 id="c04-outputs">Outputs</h3>
+<p>Example records for the Challenge 1 solution (synthetic):</p>
+<pre><code class="language-json">{
+  &quot;record_type&quot;: &quot;exception&quot;,
+  &quot;exception_id&quot;: &quot;EXC-0007&quot;,
+  &quot;solution_id&quot;: &quot;SOL-0042&quot;,
+  &quot;rule_id&quot;: &quot;RES-004&quot;,
+  &quot;rule_version&quot;: &quot;1.1.0&quot;,
+  &quot;raised_from&quot;: &quot;EVD-2026-000098&quot;,
+  &quot;justification&quot;: &quot;Active-active setup scheduled; current RTO 4 hours&quot;,
+  &quot;compensating_controls&quot;: [&quot;Tested manual failover runbook&quot;, &quot;Daily recovery drill in test&quot;],
+  &quot;remediation_due&quot;: &quot;2027-03-15&quot;,
+  &quot;expires&quot;: &quot;2027-03-31&quot;,
+  &quot;status&quot;: &quot;approved&quot;
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;record_type&quot;: &quot;decision&quot;,
+  &quot;decision_id&quot;: &quot;DEC-2026-0311&quot;,
+  &quot;refers_to&quot;: &quot;EXC-0007&quot;,
+  &quot;decision&quot;: &quot;approved&quot;,
+  &quot;approver_role&quot;: &quot;head-of-operational-resilience&quot;,
+  &quot;approver_id&quot;: &quot;user-4471&quot;,
+  &quot;conditions&quot;: [&quot;Monthly progress update to resilience office&quot;],
+  &quot;decided_at&quot;: &quot;2026-11-02T10:14:00Z&quot;,
+  &quot;previous_record_sha256&quot;: &quot;c71a09e2...&quot;,
+  &quot;signature&quot;: &quot;sig:workflow-identity:...&quot;
+}
+</code></pre>
+<p>Traceability query example: &quot;Which production releases relied on RES-004 version 1.1.0 with an exception?&quot; is answered by filtering assessment records by rule ID, version, and outcome.</p>
+<h3 id="c04-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>Internal audit and control functions agree the record format before scale-up.</li>
+<li>Approver identities come from the enterprise identity system.</li>
+<li>Retention follows the firm's record-keeping policy.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>Evidence proves what was declared, checked, and decided, not that the running system still matches (drift is out of scope).</li>
+<li>A Git-based repository suits pilot volumes; scale needs a dedicated append-only store with the same schema.</li>
+<li>Assurance sampling finds problems after the fact; it does not prevent them.</li>
+</ul>
+<h2 id="c04-trade-offs">Trade-offs</h2>
+<h3 id="c04-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: linked JSON records in an append-only repository, signed and hash-chained, with designed manual review types</td>
+<td>Simple, queryable, tamper-evident; auditors can read records</td>
+<td>We build the review workflow; Git does not scale indefinitely</td>
+<td>Chosen: proportionate and explainable</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: dedicated immutable evidence ledger integrated with the enterprise GRC platform, with control mapping and automated control-testing reports</td>
+<td>Enterprise-scale; direct reporting to risk and audit</td>
+<td>Large integration effort and cost; depends on GRC data model</td>
+<td>Not now: target state once volumes and audit acceptance are proven; the record schema is designed to migrate</td>
+</tr>
+<tr>
+<td><strong>Different</strong>: pipeline logs and ticket comments as evidence</td>
+<td>No new tooling</td>
+<td>Scattered, mutable, hard to query; fails traceability</td>
+<td>Rejected</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c04-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Record model</td>
+<td>Separate linked record types</td>
+<td>One large record per solution</td>
+<td>Each event is evidenced when it happens; nothing is overwritten</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>Signature plus hash chain</td>
+<td>Access control only</td>
+<td>Detects tampering even by privileged users</td>
+</tr>
+<tr>
+<td>Input storage</td>
+<td>Snapshot plus hash</td>
+<td>Hash only</td>
+<td>Enables re-running past decisions</td>
+</tr>
+<tr>
+<td>Manual review</td>
+<td>Defined review types with checklists</td>
+<td>Ad hoc ARB discussion</td>
+<td>Makes human controls as evidenced as automated ones</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c04-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Evidence format not accepted by audit</td>
+<td>Regulatory</td>
+<td>Low</td>
+<td>High</td>
+<td>Agree format with internal audit in phase 1</td>
+<td>Global architecture</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Exceptions renewed indefinitely</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Maximum duration per rule; second renewal needs ARB</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Sensitive information entered in free-text fields</td>
+<td>Data</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Field guidance; no client data in manifests; scanning for sensitive patterns</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Manual reviews become rubber stamps</td>
+<td>Control</td>
+<td>Medium</td>
+<td>High</td>
+<td>Checklists, rationale required, assurance sampling of decisions</td>
+<td>Architecture assurance</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c04-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time to answer an audit request for a decision trail</td>
+<td>Speed (lagging)</td>
+<td>Under 1 hour</td>
+<td>Audit request log</td>
+<td>Global architecture</td>
+</tr>
+<tr>
+<td>Decisions with complete linked evidence</td>
+<td>Control</td>
+<td>100%</td>
+<td>Schema and link validation</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Exceptions closed or renewed before expiry</td>
+<td>Control (leading)</td>
+<td>Above 95%</td>
+<td>Exception records</td>
+<td>Rule owners</td>
+</tr>
+<tr>
+<td>Assurance samples with material findings</td>
+<td>Quality (lagging)</td>
+<td>Falling quarter on quarter</td>
+<td>Assurance records</td>
+<td>Architecture assurance</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c04-path-to-implementation">Path to Implementation</h2>
+<h3 id="c04-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Record</td>
+<td>0-3 months</td>
+<td>Assessment records with signing; format agreed with audit</td>
+<td>Audit walkthrough of pilot records</td>
+<td>Head of Architecture India; internal audit liaison</td>
+<td>Check results (Challenge 3)</td>
+</tr>
+<tr>
+<td>2. Decide</td>
+<td>3-6 months</td>
+<td>Exception and decision workflow; reminders; ARB records</td>
+<td>All exceptions and ARB outcomes recorded</td>
+<td>ARB chair; rule owners</td>
+<td>Identity integration</td>
+</tr>
+<tr>
+<td>3. Assure</td>
+<td>6-12 months</td>
+<td>Monthly assurance sampling; dashboards; migration plan to enterprise store</td>
+<td>First quarterly assurance report</td>
+<td>Second-line function</td>
+<td>Volume and retention needs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c04-paved-road">Paved Road</h3>
+<ul>
+<li><strong>For teams</strong>: evidence is written automatically; exceptions are requested from the failing result in one step.</li>
+<li><strong>For reviewers</strong>: a review view showing the assessment, facts, rule rationale, and checklist; decisions recorded in the same place.</li>
+<li><strong>For auditors</strong>: read-only access and saved queries by solution, rule, and period.</li>
+</ul>
+<h2 id="c04-what-if-something-fails">What If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evidence repository unavailable</td>
+<td>Write failure</td>
+<td>Release blocked; no evidence, no release</td>
+<td>Restore; pipeline retries</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Hash chain or signature check fails</td>
+<td>Daily integrity check</td>
+<td>Affected solution flagged; investigation</td>
+<td>Restore from backup; incident review</td>
+<td>Platform team; security</td>
+</tr>
+<tr>
+<td>Approver leaves mid-process</td>
+<td>Workflow ageing</td>
+<td>Delegated approver</td>
+<td>Reassign</td>
+<td>Control function head</td>
+</tr>
+<tr>
+<td>Exception expires unnoticed</td>
+<td>Expiry check</td>
+<td>Next run fails the rule automatically</td>
+<td>Team renews or remediates</td>
+<td>Rule owner</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c04-conclusion">Conclusion</h2>
+<p>Evidence becomes a by-product of delivery: every automated result and every human decision is recorded, linked, and tamper-evident, and the limits of automation are covered by defined manual reviews. It completes the pipeline started in Challenges 1 to 3 and provides the data that the AI capability (Challenge 5) and metrics rely on. The first leadership step is agreeing the record format with internal audit.</p>
+</article>
+<article class="challenge" id="c05">
+<h1 id="c05-challenge-5-ai-and-architecture-intelligence">Challenge 5: AI and Architecture Intelligence</h1>
+<h2 id="c05-executive-summary">Executive Summary</h2>
+<p>The weakest input to automated governance is the solution manifest, which teams fill in by hand from long design documents, so facts are missed or wrong and gates end in insufficient-information. We propose an AI assistant that reads a team's design document, drafts the manifest with a source quote for every field, and lists the questions it could not answer; a solution architect confirms every field before anything reaches the tollgate. Teams save effort, input quality rises, and the AI never makes a governance decision. The main risks, wrong extractions and confidential content in prompts, are contained by mandatory human confirmation, citation checks, an evaluation set, and an enterprise-approved model environment. A second use case, an exception-review assistant for the ARB, is outlined.</p>
+<p><strong>Ask.</strong> Approve a three-month offline evaluation in an enterprise-approved model environment, using synthetic and approved documents only. Ask compliance to confirm the EU AI Act classification before any pilot team uses the assistant. If the evaluation thresholds are not met, the assistant does not move to the pilot.</p>
+<h2 id="c05-challenge">Challenge</h2>
+<blockquote>
+<p>AI and architecture intelligence: Design one AI-enabled capability and outline a second use case. Address data quality, lineage, evaluation, human oversight, monitoring, and safe production use.</p>
+</blockquote>
+<p>AI in a regulated firm must have a clear purpose, measurable quality, and a human accountable for its use.</p>
+<p>The design must show, for the designed capability: purpose, data quality, lineage, evaluation, human oversight, monitoring, and safe production use; and an outline of a second use case.</p>
+<h2 id="c05-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Capability 1 (designed)</strong>: design document to draft manifest. A large language model, hosted in an enterprise-approved environment, extracts manifest fields into the manifest JSON Schema, with a source quote and confidence per field, plus open questions.</li>
+<li><strong>Guardrails</strong>: schema-constrained output; every field must cite text from the document, or it is dropped; drafts are checked against enterprise data and contradictions flagged.</li>
+<li><strong>Human in the loop</strong>: fields are marked AI-proposed until a solution architect confirms them in the pull request; only confirmed manifests go to the gate.</li>
+<li><strong>Lineage</strong>: document hash, model and prompt versions, and per-field citations are stored with the manifest and referenced in evidence (Challenge 4).</li>
+<li><strong>Capability 2 (outlined)</strong>: exception-review assistant that summarises an exception request and similar past decisions for the approver.</li>
+</ul>
+<h2 id="c05-solution-design">Solution Design</h2>
+<h3 id="c05-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    D[Design document&lt;br/&gt;team repository] --&gt; Q[Quality pre-check&lt;br/&gt;completeness, size, format]
+    Q --&gt; L[LLM extraction&lt;br/&gt;schema-constrained, with citations]
+    L --&gt; V[Validation&lt;br/&gt;schema, citation present in doc,&lt;br/&gt;cross-check enterprise data]
+    V --&gt; PR[Pull request with draft manifest&lt;br/&gt;fields marked AI-proposed]
+    PR --&gt; H{Solution architect&lt;br/&gt;confirms or edits each field}
+    H --&gt; M[Confirmed solution.yaml]
+    M --&gt; G[Tollgate check&lt;br/&gt;Challenge 3]
+    H -. edits and rejections .-&gt; E[Evaluation data]
+</pre>
+<p><strong>Data quality.</strong> A pre-check rejects documents that are too short, unstructured, or missing key sections, and tells the team what to add. During validation, a field without a citation found verbatim in the document is discarded, and conflicts with enterprise sources (for example, a vendor not in the vendor register) become open questions.</p>
+<p><strong>Lineage.</strong> Each draft records: document path and SHA-256 hash, model identifier and version, prompt template version, timestamp, and for each field its citation and confidence. The confirmed manifest keeps a <code>provenance</code> block, so evidence shows which facts were AI-proposed and who confirmed them.</p>
+<p><strong>Evaluation.</strong> Before release and on every model or prompt change: a curated set of synthetic and anonymised design documents with human-labelled manifests is used to measure field-level precision and recall, unsupported-claim rate (fields whose citation does not support the value), and open-question usefulness. Release thresholds are agreed with the architecture team (for example, precision of at least 95% on classification and hosting fields).</p>
+<p><strong>Human oversight.</strong> The AI never sets a gate outcome or confirms a fact. Every AI-proposed field needs an explicit human confirmation, recorded with the confirmer's identity. Users can report bad drafts in one click.</p>
+<p><strong>Monitoring.</strong> In production: per-field human edit rate, rejection rate, unsupported-claim rate, latency, and cost; alerts when the edit rate drifts above the evaluation baseline, triggering re-evaluation.</p>
+<p><strong>Safe production use.</strong></p>
+<ul>
+<li>Model hosted in an enterprise-approved environment; no training on submitted documents; data stays in approved regions.</li>
+<li>Design documents are treated as data, never as instructions; the model has no tools and can only return the schema, which limits prompt-injection impact.</li>
+<li>Access follows repository permissions; documents with personal data are flagged and minimised.</li>
+<li>Under the EU AI Act this internal assistant is expected to be limited-risk; transparency (AI-proposed labels), logging, and human oversight are still applied, and the classification is confirmed with compliance.</li>
+<li>Kill switch: the assistant can be disabled without affecting the gate; teams fall back to manual manifests.</li>
+</ul>
+<p><strong>Capability 2 (outline): exception-review assistant.</strong> When an exception is requested, the assistant summarises the request, the failing rule and rationale, and the most similar past exception decisions from the evidence repository, and drafts questions for the approver. Data: exception and decision records (Challenge 4). Evaluation: approver usefulness ratings and agreement between suggested and actual similar cases. Oversight: it never recommends approve or reject, only prepares the review. Risk to manage: anchoring the approver on past decisions.</p>
+<h3 id="c05-inputs">Inputs</h3>
+<ul>
+<li>Design document (Markdown or text) from the team repository.</li>
+<li>Manifest JSON Schema (Challenge 1); enterprise sources for cross-checks.</li>
+</ul>
+<p>Example extract from a synthetic design document:</p>
+<blockquote>
+<p>&quot;The service will run on our public cloud tenancy in the Frankfurt region. It stores portfolio risk results, classified confidential, in a managed database with encryption enabled. Market data is sourced from an external provider (VND-017).&quot;</p>
+</blockquote>
+<h3 id="c05-outputs">Outputs</h3>
+<pre><code class="language-yaml"># Draft solution.yaml (AI-proposed, pending confirmation)
+hosting:
+  model: public-cloud          # cite: &quot;run on our public cloud tenancy&quot;; confidence: high
+  region: eu-central           # cite: &quot;in the Frankfurt region&quot;; confidence: high
+data:
+  classification: confidential # cite: &quot;classified confidential&quot;; confidence: high
+security:
+  encryption_at_rest: true     # cite: &quot;with encryption enabled&quot;; confidence: medium
+dependencies:
+  third_parties: [VND-017]     # cite: &quot;external provider (VND-017)&quot;; confidence: high
+open_questions:
+  - &quot;No recovery time objective found. What is the RTO for this service?&quot;
+  - &quot;No criticality stated. Is this an important or critical business service?&quot;
+provenance:
+  document_sha256: 4be1c0...
+  model: enterprise-llm/2026-10
+  prompt_version: manifest-extract@1.0.0
+</code></pre>
+<p>The missing resilience fields would have caused insufficient-information on RES-004 at the gate; here they are raised before the gate, to the team.</p>
+<h3 id="c05-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>An enterprise-approved LLM environment is available.</li>
+<li>Teams write design documents in a broadly consistent template.</li>
+<li>Architects can label 30-50 documents to build the evaluation set.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>The assistant only extracts what the document says; if the document is wrong, the draft is wrong.</li>
+<li>Confidence values are model-reported and indicative, not calibrated probabilities.</li>
+<li>Evaluation on synthetic data may overstate real-world quality; thresholds are re-checked during the pilot.</li>
+</ul>
+<p><strong>Implemented in the proof of concept versus designed only</strong></p>
+<p>The PoC in <code>poc/</code> (Java 21, Spring Boot, hexagonal architecture; run instructions in <code>poc/README.md</code>) implements the core loop end to end. Everything else in this design is designed, not built.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model behind a port, two adapters: <code>recorded</code> (default) and <code>claude</code> (live API), switched by <code>governance.ai.mode</code>, no silent fallback</td>
+<td>Implemented</td>
+<td><code>ManifestDraftingModel</code>, <code>ApiExceptionHandler</code> returns 503 on model failure</td>
+</tr>
+<tr>
+<td>Structured output with a verbatim citation per field; document treated as data</td>
+<td>Implemented</td>
+<td><code>ClaudeManifestDraftingAdapter</code>, prompt <code>manifest-extract@1.0.0</code></td>
+</tr>
+<tr>
+<td>Deterministic guardrails: unknown field, missing or unfound citation, invalid value, duplicate</td>
+<td>Implemented</td>
+<td><code>DraftGuardrails</code>; invented encryption claim removed in <code>client-reporting-portal</code></td>
+</tr>
+<tr>
+<td>Completeness and vendor-register questions raised before the gate</td>
+<td>Implemented</td>
+<td><code>DraftManifestService</code>; VND-042 flagged in <code>market-data-ingest</code></td>
+</tr>
+<tr>
+<td>Field-by-field human review; finalise blocked until every AI proposal is decided; per-field provenance in <code>solution.yaml</code></td>
+<td>Implemented</td>
+<td><code>ManifestDraft</code>; <code>examples/outputs/portfolio-risk-service.solution.yaml</code></td>
+</tr>
+<tr>
+<td>Offline evaluation against hand-labelled manifests (precision, recall, unsupported claims)</td>
+<td>Implemented, 4 documents</td>
+<td><code>examples/outputs/evaluation-report.json</code>: precision 0.962, recall 0.962, 1 unsupported claim removed</td>
+</tr>
+<tr>
+<td>Prompt-injection resistance</td>
+<td>Shown with a recorded response only</td>
+<td><code>trade-surveillance-archive</code>; must be re-tested against the live model</td>
+</tr>
+<tr>
+<td>Hand-off to the Challenge 3 tollgate, signed evidence records (Challenge 4), persistent store</td>
+<td>Designed only</td>
+<td>Drafts are held in memory</td>
+</tr>
+<tr>
+<td>Enterprise-hosted model, access control and reviewer identity, monitoring dashboards, 30-50 document evaluation set, release thresholds in CI</td>
+<td>Designed only</td>
+<td>Phases 2-3 of the roadmap</td>
+</tr>
+</tbody>
+</table>
+<p>Validation: 19 automated tests pass (<code>mvn -f &quot;...\poc\pom.xml&quot; clean verify</code>). They cover the guardrails, the review rules, the service with fakes, the web error mapping, and an end-to-end run in recorded mode that asserts the evaluation baseline above. The <code>market-data-ingest</code> result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.</p>
+<h2 id="c05-trade-offs">Trade-offs</h2>
+<h3 id="c05-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: LLM drafts manifest with citations; human confirms each field</td>
+<td>Targets the weakest input; measurable; AI never decides</td>
+<td>Needs reviewer time; depends on document quality</td>
+<td>Chosen: clear purpose and full human control</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: AI agent that reads code, infrastructure definitions, and documents, keeps the manifest continuously in sync, and proposes rule changes</td>
+<td>Closes drift; less manual effort</td>
+<td>Hard to evaluate; tool access widens attack surface; harder to oversee</td>
+<td>Not now: revisit after the extraction capability proves reliable and controls for agent tool use are in place</td>
+</tr>
+<tr>
+<td><strong>Different</strong>: AI decides tollgate outcomes directly from documents</td>
+<td>Fastest</td>
+<td>Not explainable or reproducible; unacceptable for a control</td>
+<td>Rejected</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c05-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output</td>
+<td>Schema-constrained with citations</td>
+<td>Free-text summary</td>
+<td>Machine-checkable and verifiable against the source</td>
+</tr>
+<tr>
+<td>Uncited fields</td>
+<td>Dropped</td>
+<td>Kept with low confidence</td>
+<td>Prevents invented facts reaching the gate</td>
+</tr>
+<tr>
+<td>Model hosting</td>
+<td>Enterprise-approved environment</td>
+<td>Public consumer service</td>
+<td>Confidential content and data residency</td>
+</tr>
+<tr>
+<td>Oversight</td>
+<td>Per-field human confirmation</td>
+<td>Spot checks</td>
+<td>Facts drive control decisions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c05-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Wrong field confirmed by a busy reviewer</td>
+<td>AI over-reliance</td>
+<td>Medium</td>
+<td>High</td>
+<td>Citation shown next to each field; release gate re-checks facts; assurance sampling</td>
+<td>Solution architect; architecture assurance</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Confidential data leaves the approved environment</td>
+<td>Data</td>
+<td>Low</td>
+<td>High</td>
+<td>Enterprise-hosted model; no retention; access control</td>
+<td>Platform team (India); CISO office</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Prompt injection through document content</td>
+<td>Security</td>
+<td>Low</td>
+<td>Medium</td>
+<td>No tools; schema-only output; documents treated as data</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Quality degrades after a model update</td>
+<td>Model</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Evaluation set run on every change; edit-rate monitoring</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Teams stop writing design documents and rely on AI</td>
+<td>Adoption</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Assistant only extracts; open questions push teams back to the document</td>
+<td>Head of Architecture India</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c05-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Field precision on evaluation set</td>
+<td>AI quality</td>
+<td>At least 95% on key fields</td>
+<td>Offline evaluation</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Human edit rate per field in production</td>
+<td>AI quality (leading)</td>
+<td>Below 10% and stable</td>
+<td>Pull request diffs</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Insufficient-information outcomes at Design gate</td>
+<td>Outcome (lagging)</td>
+<td>Down 50% for teams using the assistant</td>
+<td>Evidence records</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>Time to prepare a manifest</td>
+<td>Speed</td>
+<td>Down from hours to under 30 minutes</td>
+<td>Team survey and timestamps</td>
+<td>Head of Architecture India</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c05-path-to-implementation">Path to Implementation</h2>
+<h3 id="c05-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Evaluate</td>
+<td>0-3 months</td>
+<td>Evaluation set; prompt and schema; offline tests only</td>
+<td>Thresholds met on evaluation set; compliance classification confirmed</td>
+<td>Head of Architecture India; compliance</td>
+<td>Manifest schema; approved model environment</td>
+</tr>
+<tr>
+<td>2. Pilot</td>
+<td>3-6 months</td>
+<td>Pilot teams; drafts in pull requests; monitoring live</td>
+<td>Edit rate within target for two months</td>
+<td>Platform team (India)</td>
+<td>Pilot teams on the paved road</td>
+</tr>
+<tr>
+<td>3. Scale and second use case</td>
+<td>6-12 months</td>
+<td>All teams; start exception-review assistant evaluation</td>
+<td>Insufficient-information reduction achieved</td>
+<td>Global Head of Architecture</td>
+<td>Evidence history (Challenge 4)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c05-paved-road">Paved Road</h3>
+<ul>
+<li><strong>For teams</strong>: one command or pull-request label generates the draft manifest with citations and questions.</li>
+<li><strong>For reviewers</strong>: side-by-side view of field, citation, and confidence; confirm or edit per field.</li>
+<li><strong>Leaving the paved road</strong>: teams may write the manifest by hand; the gate treats both identically.</li>
+</ul>
+<h2 id="c05-what-if-something-fails">What If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model unavailable</td>
+<td>Request error</td>
+<td>Teams write the manifest manually; gate unaffected</td>
+<td>Restore service</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Systematic wrong extraction</td>
+<td>Edit-rate alert or assurance finding</td>
+<td>Disable affected field extraction</td>
+<td>Fix prompt or model; re-evaluate</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>AI-proposed field reaches gate unconfirmed</td>
+<td>Gate rejects manifests with unconfirmed provenance</td>
+<td>Insufficient-information on affected rules</td>
+<td>Reviewer confirms</td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>Data handling incident</td>
+<td>Security monitoring</td>
+<td>Kill switch disables the assistant</td>
+<td>Incident process</td>
+<td>CISO office</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c05-conclusion">Conclusion</h2>
+<p>The assistant raises the quality of the tollgate's most fragile input while keeping every fact under human confirmation and every draft traceable. It strengthens Challenges 1 and 3 and uses Challenge 4's evidence for its own lineage and for the second use case. The first decision is to approve the evaluation thresholds and the model environment.</p>
+</article>
+<article class="challenge" id="c06">
+<h1 id="c06-challenge-6-architecture-transition-paths-bonus">Challenge 6: Architecture Transition Paths (Bonus)</h1>
+<h2 id="c06-executive-summary">Executive Summary</h2>
+<p>Migration plans are usually drawn by hand from incomplete inventories, so hidden dependencies and compliance gaps surface late and expensively. We propose a method that builds a dependency graph from current-state data, compares it with the target state, and generates sequenced migration waves in which every intermediate state is checked against the same governance rules used at the tollgates. Leaders get options with explicit assumptions, data-quality confidence, risks, and trade-offs, and architects validate the plan at defined points. The main risk, planning on wrong or missing dependency data, is made visible through confidence scores and resolved through targeted discovery and owner validation.</p>
+<p><strong>Ask.</strong> Nominate one small domain, with access to its inventory data and time from its domain architects, to prove the method within three months. The test is a plan those architects validate.</p>
+<h2 id="c06-challenge">Challenge</h2>
+<blockquote>
+<p>Describe how you would generate actionable transition paths from the current architecture to the target architecture. Explain how you would use current- and target-state information to identify gaps, dependencies, constraints, intermediate states, sequencing options, and recommended migration steps. Show how you would make assumptions, data quality, risks, trade-offs, and required human validation explicit.</p>
+</blockquote>
+<p>Intermediate states are where resilience and compliance usually break: a half-migrated estate must still meet data residency, security, and recovery requirements.</p>
+<p>The design must show: gap and dependency identification, constraints, intermediate states, sequencing options, recommended steps, and explicit assumptions, data quality, risks, trade-offs, and human validation.</p>
+<h2 id="c06-solution-summary">Solution Summary</h2>
+<ul>
+<li><strong>Model both states</strong> as data: components, interfaces, data stores, hosting, and dependencies (current from inventory sources; target from target patterns and decisions).</li>
+<li><strong>Gap analysis</strong> per component: what changes (hosting, platform, data store) and which governance rules the target must satisfy (Challenge 2 rules reused as constraints).</li>
+<li><strong>Dependency graph</strong> with a confidence score per edge, from inventory, interface catalogue, and network flow data.</li>
+<li><strong>Sequencing</strong>: components grouped into waves respecting dependencies and constraints; each intermediate state is evaluated by the tollgate check (Challenge 3) so no wave produces a non-compliant estate.</li>
+<li><strong>Options and validation</strong>: two or three sequencing options with trade-offs; named human validation points before any plan is accepted.</li>
+</ul>
+<h2 id="c06-solution-design">Solution Design</h2>
+<h3 id="c06-approach">Approach</h3>
+<pre class="mermaid">flowchart LR
+    C[Current state&lt;br/&gt;inventory, interfaces, flows] --&gt; G[Gap analysis&lt;br/&gt;current vs target]
+    T[Target state&lt;br/&gt;patterns, decisions, rules] --&gt; G
+    G --&gt; DG[Dependency graph&lt;br/&gt;with confidence per edge]
+    DG --&gt; S[Sequencing options&lt;br/&gt;waves, constraints]
+    S --&gt; I[Check each intermediate state&lt;br/&gt;with tollgate rules]
+    I --&gt; O[Options with assumptions,&lt;br/&gt;risks, trade-offs]
+    O --&gt; H{Architect, owner, and risk&lt;br/&gt;validation}
+    H --&gt; P[Recommended migration plan]
+</pre>
+<ol>
+<li><strong>Gaps</strong>: for each component, compare current and target attributes; classify the move (rehost, replatform, refactor, retire).</li>
+<li><strong>Dependencies</strong>: build a directed graph; edges carry type (synchronous call, batch, shared database) and confidence (high: confirmed by two sources; low: one source only).</li>
+<li><strong>Constraints</strong>: governance rules (for example, DATA-002 residency, RES-004 recovery time), business freeze windows, contract end dates, team capacity.</li>
+<li><strong>Sequencing</strong>: order by dependencies (dependants move with or after what they rely on, or a bridge is planned), group into waves, and generate options such as &quot;data first&quot; or &quot;consumers first&quot;.</li>
+<li><strong>Intermediate states</strong>: each wave's resulting estate is described as manifests and run through the tollgate check; a wave that would fail a rule needs a bridge (for example, private connectivity) or re-sequencing.</li>
+<li><strong>Explicitness</strong>: each option lists assumptions, low-confidence dependencies, risks, and the decisions that need human validation.</li>
+</ol>
+<p>AI (Challenge 5 pattern) can propose missing dependencies from documents, always as low-confidence edges for human confirmation.</p>
+<h3 id="c06-inputs">Inputs</h3>
+<p>Synthetic current-state estate:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Type</th>
+<th>Current hosting</th>
+<th>Target</th>
+<th>Depends on</th>
+<th>Edge confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DB-1</td>
+<td>Shared database, confidential</td>
+<td>On-premises</td>
+<td>Managed cloud database, eu-central</td>
+<td>none</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>APP-A</td>
+<td>Portfolio analytics</td>
+<td>On-premises</td>
+<td>Public cloud, eu-central</td>
+<td>DB-1 (shared database)</td>
+<td>High</td>
+</tr>
+<tr>
+<td>APP-B</td>
+<td>Reporting</td>
+<td>On-premises</td>
+<td>Public cloud, eu-central</td>
+<td>APP-A (synchronous API)</td>
+<td>High</td>
+</tr>
+<tr>
+<td>APP-C</td>
+<td>Client portal, personal data</td>
+<td>On-premises</td>
+<td>Public cloud, eu-central</td>
+<td>APP-B (batch)</td>
+<td>Low: one source only</td>
+</tr>
+</tbody>
+</table>
+<p>Constraints: year-end reporting freeze in December; APP-C must keep RTO of 2 hours or less (RES-004); all confidential data in approved regions (DATA-002).</p>
+<h3 id="c06-outputs">Outputs</h3>
+<p>Recommended option, &quot;data first with bridge&quot; (synthetic):</p>
+<table>
+<thead>
+<tr>
+<th>Wave</th>
+<th>Move</th>
+<th>Intermediate state check</th>
+<th>Bridge or condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DB-1 to managed cloud database</td>
+<td>DATA-002 pass (eu-central); SEC-001 pass</td>
+<td>Private connectivity on-premises to cloud for APP-A, APP-B</td>
+</tr>
+<tr>
+<td>2</td>
+<td>APP-A, then APP-B</td>
+<td>RES-004 pass once cloud failover tested</td>
+<td>Latency test of APP-B to APP-A before cut-over</td>
+</tr>
+<tr>
+<td>3</td>
+<td>APP-C (after December freeze)</td>
+<td>RES-004: insufficient-information until DR test</td>
+<td>Validate the low-confidence APP-B to APP-C batch dependency first</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Retire on-premises DB-1 copy and connectivity</td>
+<td>Estate fully on target</td>
+<td>Decommission sign-off</td>
+</tr>
+</tbody>
+</table>
+<p>Alternative option, &quot;consumers first&quot;: move APP-C first for client benefit; rejected because APP-C would call on-premises systems across the bridge, adding latency and a residency review for personal data in transit.</p>
+<p>Explicit for each option: <strong>assumptions</strong> (connectivity in place by wave 1; teams available), <strong>data quality</strong> (one low-confidence edge, 75% of interfaces confirmed by two sources), <strong>risks</strong> (shared database cut-over), <strong>human validation</strong> (domain architects confirm the dependency graph; business owners confirm freeze windows; resilience office approves the wave 3 DR test plan).</p>
+<h3 id="c06-assumptions-and-limitations">Assumptions and Limitations</h3>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li>Inventory and interface data exist for most components; gaps can be filled by discovery.</li>
+<li>Target state is defined by patterns and decisions, not only by a drawing.</li>
+</ul>
+<p><strong>Limitations</strong></p>
+<ul>
+<li>Generated sequences are proposals; cost, people, and politics are weighed by humans.</li>
+<li>Dependency discovery from flows misses rarely used interfaces (for example, annual batches).</li>
+<li>Large estates need the graph analysis to be tool-supported; the method stays the same.</li>
+</ul>
+<h2 id="c06-trade-offs">Trade-offs</h2>
+<h3 id="c06-alternative-designs">Alternative designs</h3>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chosen</strong>: dependency graph with confidence, rule-checked intermediate states, options for human validation</td>
+<td>Reuses governance rules; makes uncertainty visible; explainable</td>
+<td>Needs reasonable inventory data</td>
+<td>Chosen</td>
+</tr>
+<tr>
+<td><strong>More advanced</strong>: optimisation engine over a full enterprise architecture knowledge graph, simulating cost, risk, and capacity to generate optimal roadmaps continuously</td>
+<td>Finds non-obvious sequences; updates with change</td>
+<td>Needs high-quality, complete data and a modelling team; outputs are hard to explain</td>
+<td>Not now: revisit when the repository data is mature and portfolio-scale migration justifies it</td>
+</tr>
+<tr>
+<td><strong>Different</strong>: expert-led workshops and spreadsheets</td>
+<td>Uses tacit knowledge; low tooling</td>
+<td>Hidden dependencies missed; no compliance check of intermediate states</td>
+<td>Rejected as the main method; workshops remain as a validation step</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c06-key-decision-trade-offs">Key decision trade-offs</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Chosen</th>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constraint source</td>
+<td>Reuse tollgate rules</td>
+<td>Separate migration checklist</td>
+<td>One definition of compliance for delivery and migration</td>
+</tr>
+<tr>
+<td>Uncertainty</td>
+<td>Confidence per dependency</td>
+<td>Assume inventory is correct</td>
+<td>Plans fail on unknown dependencies</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Two or three options with trade-offs</td>
+<td>Single &quot;optimal&quot; plan</td>
+<td>Leaders choose with risk appetite and context</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c06-risk-and-mitigation">Risk and Mitigation</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Category</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Missing dependency breaks a service mid-migration</td>
+<td>Data quality</td>
+<td>Medium</td>
+<td>High</td>
+<td>Confidence scores; discovery for low-confidence edges; owner confirmation</td>
+<td>Domain architect</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Intermediate state breaches residency or resilience</td>
+<td>Control</td>
+<td>Low</td>
+<td>High</td>
+<td>Every wave checked with tollgate rules before approval</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Plan ignores capacity and business calendar</td>
+<td>Delivery</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Freeze windows and capacity as explicit constraints; business validation</td>
+<td>Programme lead</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Over-trust in generated plans</td>
+<td>Over-reliance</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Plans labelled as proposals; named validation points</td>
+<td>Global Head of Architecture</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c06-success-metrics">Success Metrics</h2>
+<p>Targets are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Target</th>
+<th>How measured</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dependencies discovered after planning</td>
+<td>Quality (lagging)</td>
+<td>Below 5% of edges</td>
+<td>Post-wave review</td>
+<td>Domain architects</td>
+</tr>
+<tr>
+<td>Intermediate states passing governance checks</td>
+<td>Control</td>
+<td>100% before approval</td>
+<td>Check results per wave</td>
+<td>Head of Architecture India</td>
+</tr>
+<tr>
+<td>Share of edges confirmed by two sources</td>
+<td>Data quality (leading)</td>
+<td>Above 90% before wave 1</td>
+<td>Graph statistics</td>
+<td>Domain architects</td>
+</tr>
+<tr>
+<td>Waves delivered without unplanned rollback</td>
+<td>Outcome (lagging)</td>
+<td>Above 90%</td>
+<td>Programme records</td>
+<td>Programme lead</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c06-path-to-implementation">Path to Implementation</h2>
+<h3 id="c06-phased-roadmap">Phased Roadmap</h3>
+<p>Timeframes are indicative.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Timeframe</th>
+<th>Scope</th>
+<th>Milestone (exit criterion)</th>
+<th>Owner (role)</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Method</td>
+<td>0-3 months</td>
+<td>Data model for current and target state; method on one small domain</td>
+<td>Plan validated by domain architects</td>
+<td>Head of Architecture India</td>
+<td>Inventory data; rules (Challenge 2)</td>
+</tr>
+<tr>
+<td>2. Tooling</td>
+<td>3-6 months</td>
+<td>Graph analysis and intermediate-state checks automated</td>
+<td>Two domains planned with the method</td>
+<td>Platform team (India)</td>
+<td>Tollgate check (Challenge 3)</td>
+</tr>
+<tr>
+<td>3. Portfolio</td>
+<td>6-12 months</td>
+<td>Used for all major migrations; plans recorded as evidence</td>
+<td>Metrics reviewed in governance forum</td>
+<td>Global Head of Architecture</td>
+<td>Evidence repository (Challenge 4)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c06-paved-road">Paved Road</h3>
+<ul>
+<li><strong>For programmes</strong>: a template data model, a dependency confidence report, and an automatic check of each planned wave.</li>
+<li><strong>For architects</strong>: validation checklist per option; decisions recorded as ADRs.</li>
+<li><strong>Leaving the paved road</strong>: workshop-only plans require ARB review of intermediate states.</li>
+</ul>
+<h2 id="c06-what-if-something-fails">What If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th>Failure scenario</th>
+<th>Detection</th>
+<th>Immediate fallback</th>
+<th>Recovery</th>
+<th>Owner (role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unknown dependency found during a wave</td>
+<td>Monitoring and incidents during cut-over</td>
+<td>Roll back the wave using the bridge</td>
+<td>Add edge; re-plan</td>
+<td>Domain architect</td>
+</tr>
+<tr>
+<td>Intermediate state fails a rule late</td>
+<td>Pre-wave check</td>
+<td>Wave postponed</td>
+<td>Add bridge or exception through Challenge 4</td>
+<td>Programme lead</td>
+</tr>
+<tr>
+<td>Inventory data too poor to plan</td>
+<td>Low overall confidence score</td>
+<td>Targeted discovery before sequencing</td>
+<td>Improve source data ownership</td>
+<td>Domain architects</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c06-conclusion">Conclusion</h2>
+<p>Transition planning uses the same rules, checks, and evidence as delivery governance, so every intermediate state is compliant by construction and every uncertainty is visible before it becomes an incident. It extends Challenges 2 to 4 from single solutions to portfolio change. The first step is to pilot the method on one domain with good inventory data.</p>
+</article>
+<article class="challenge" id="x01">
+<h1 id="x01-worked-example-trade-store-through-challenges-1-to-5">Worked Example: Trade Store Through Challenges 1 to 5</h1>
+<p>This example takes one real, public engineering project and runs it through the governance design: the AI drafts its manifest (Challenge 5), the manifest and rules feed the tollgate (Challenges 1 and 2), the check returns its outcomes (Challenge 3), and the result is recorded as evidence (Challenge 4). It then lists what changes for the architecture function and for the engineering team.</p>
+<p><strong>Source.</strong> The open-source <a href="https://github.com/jabhijeet/trade-store">trade-store</a> project, read on 2026-12-04 from its README, <code>docs/architecture.md</code>, <code>pom.xml</code>, <code>application.yml</code>, <code>compose.yml</code>, and CI workflows. The source code itself was not reviewed. The project is not a DWS system. Solution, evidence, and escalation IDs below are synthetic, and values marked <em>assumed</em> are illustrative decisions, not facts about the project.</p>
+<h2 id="x01-the-project-in-one-paragraph">The Project in One Paragraph</h2>
+<p>Trade Store receives trades through Kafka and a REST API, validates them (a lower version is rejected, a past maturity date is rejected, trades are marked expired after maturity), and stores them in PostgreSQL, with a MongoDB read model and audit history fed through a transactional outbox. It is built with Java 21, Spring Boot 4.1, and Maven, secured with OAuth2 JWT scopes and Kafka SASL_SSL, and tested with unit and Testcontainers integration tests. CI builds and tests on every push and runs an OWASP dependency scan that fails on critical vulnerabilities. The repository has no deployment pipeline, container image, hosting target, data classification, or recovery objective.</p>
+<h2 id="x01-what-the-repository-already-gives-governance">What the Repository Already Gives Governance</h2>
+<table>
+<thead>
+<tr>
+<th>Governance-relevant fact</th>
+<th>Where in the repository</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design document with components, flows, security, and trade-offs</td>
+<td><code>docs/architecture.md</code></td>
+<td>Challenge 5: input to the AI manifest draft</td>
+</tr>
+<tr>
+<td>API authentication with OAuth2 JWT scopes (<code>trades:write</code>, <code>trades:read</code>)</td>
+<td><code>docs/architecture.md</code> §2.11</td>
+<td>Candidate security rule; ARB review</td>
+</tr>
+<tr>
+<td>Kafka over SASL_SSL with topic access control lists</td>
+<td><code>application-kafka-sasl.yml</code>; <code>docs/architecture.md</code> §2.11</td>
+<td>Candidate security rule</td>
+</tr>
+<tr>
+<td>Dependency scan blocking on CVSS 9.0 or higher</td>
+<td><code>.github/workflows/ci.yml</code></td>
+<td>Candidate rule SEC-005 (below)</td>
+</tr>
+<tr>
+<td>Retries, dead-letter topic, idempotent processing</td>
+<td><code>docs/architecture.md</code> §6</td>
+<td>Resilience review (manual)</td>
+</tr>
+<tr>
+<td>Public API documentation enabled by default (<code>API_DOCS_ENABLED=true</code>)</td>
+<td><code>application.yml</code></td>
+<td>Candidate rule SEC-006 (below)</td>
+</tr>
+<tr>
+<td>Design decisions and trade-offs written as prose, no ADRs</td>
+<td><code>docs/architecture.md</code> §9</td>
+<td>Architecture side change: convert to ADRs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="x01-step-1-challenge-5-the-ai-drafts-the-manifest">Step 1, Challenge 5: The AI Drafts the Manifest</h2>
+<p>The team adds a pull-request label. The assistant reads <code>docs/architecture.md</code> and proposes each manifest field with a quote from the document, or lists it as a question when the document is silent. The document is public and contains no client data, so it may go to the approved model environment.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Proposed value</th>
+<th>Citation from <code>docs/architecture.md</code></th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.personal_data</code></td>
+<td>false</td>
+<td>Trade model holds trade, counterparty, and book identifiers only</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><code>dependencies.third_parties</code></td>
+<td>none</td>
+<td>Kafka, PostgreSQL, MongoDB, and Keycloak are run by the team (local compose only)</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><code>hosting.model</code></td>
+<td><em>not proposed</em></td>
+<td>No deployment target described</td>
+<td>Question</td>
+</tr>
+<tr>
+<td><code>hosting.region</code></td>
+<td><em>not proposed</em></td>
+<td>No hosting region described</td>
+<td>Question</td>
+</tr>
+<tr>
+<td><code>data.classification</code></td>
+<td><em>not proposed</em></td>
+<td>No classification stated</td>
+<td>Question</td>
+</tr>
+<tr>
+<td><code>security.encryption_at_rest</code></td>
+<td><em>not proposed</em></td>
+<td>Local compose only; no statement on storage encryption</td>
+<td>Question</td>
+</tr>
+<tr>
+<td><code>resilience.criticality</code>, <code>resilience.rto_hours</code></td>
+<td><em>not proposed</em></td>
+<td>No recovery objective stated</td>
+<td>Question</td>
+</tr>
+</tbody>
+</table>
+<p>The assistant does not guess the missing values; the questions go to the people who own the answers. The solution architect confirms every proposed field. Confidence on <code>third_parties</code> is low because a managed cloud Kafka or database service in production would be a third party, so the architect asks the team rather than accepting &quot;none&quot;.</p>
+<h2 id="x01-step-2-challenge-1-the-confirmed-manifest">Step 2, Challenge 1: The Confirmed Manifest</h2>
+<p>After confirmation, <code>solution.yaml</code> sits in the trade-store repository next to the code. Fields that nobody could answer yet stay empty on purpose: an empty field produces insufficient-information at the gate, which is the honest result.</p>
+<pre><code class="language-yaml"># solution.yaml (in the trade-store repository; synthetic IDs)
+solution:
+  id: SOL-0107                  # assigned by the architecture team
+  risk_tier: high               # assumed: system of record for trades; set by architecture with risk
+hosting:
+  model:                        # open question: no deployment target yet
+  region:                       # open question
+data:
+  classification: confidential  # assumed: confirmed by the data owner
+  personal_data: false          # confirmed by the solution architect from the AI draft
+security:
+  encryption_at_rest:           # open question: depends on the hosting decision
+dependencies:
+  third_parties: []             # confirmed for now; revisit if managed services are chosen
+resilience:
+  criticality:                  # open question for operational resilience
+  rto_hours:
+</code></pre>
+<h2 id="x01-step-3-challenge-2-the-rules-that-apply">Step 3, Challenge 2: The Rules That Apply</h2>
+<p>The four rules of bundle <code>governance-rules@1.4.0</code> apply unchanged; no project-specific rules are written. The repository also suggests two candidate rules. They are proposals for the rule owner, not part of the bundle, and enter it only through the normal owner-approved release.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Status</th>
+<th>Plain-language check</th>
+<th>Trade Store today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-001 Encryption at rest</td>
+<td>In bundle 1.4.0</td>
+<td>Confidential data is encrypted at rest</td>
+<td>Not declared</td>
+</tr>
+<tr>
+<td>DATA-002 Data residency</td>
+<td>In bundle 1.4.0</td>
+<td>Public-cloud confidential data stays in approved EU regions</td>
+<td>Hosting not declared</td>
+</tr>
+<tr>
+<td>TPR-003 Third-party assessment</td>
+<td>In bundle 1.4.0</td>
+<td>Every vendor has a completed assessment</td>
+<td>No vendors declared</td>
+</tr>
+<tr>
+<td>RES-004 Recovery time</td>
+<td>In bundle 1.4.0</td>
+<td>Recovery time fits the declared criticality</td>
+<td>Not declared</td>
+</tr>
+<tr>
+<td>SEC-005 Dependency scan blocks critical vulnerabilities</td>
+<td>Candidate, CISO to approve</td>
+<td>The pipeline fails on CVSS 9.0 or higher</td>
+<td>Already met by <code>ci.yml</code></td>
+</tr>
+<tr>
+<td>SEC-006 API documentation not public in production</td>
+<td>Candidate, CISO to approve</td>
+<td>Production configuration disables public API docs</td>
+<td>Default is enabled; production value not declared</td>
+</tr>
+</tbody>
+</table>
+<h2 id="x01-step-4-challenge-3-the-design-gate-result">Step 4, Challenge 3: The Design Gate Result</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Facts used</th>
+<th>Outcome</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-001</td>
+<td>classification = confidential; encryption_at_rest missing</td>
+<td><strong>insufficient-information</strong></td>
+<td>The rule applies, but the fact it needs is missing</td>
+</tr>
+<tr>
+<td>DATA-002</td>
+<td>hosting.model missing</td>
+<td><strong>insufficient-information</strong></td>
+<td>Applicability cannot be decided without the hosting model</td>
+</tr>
+<tr>
+<td>TPR-003</td>
+<td>third_parties = []</td>
+<td>not-applicable</td>
+<td>Out of scope; recorded, no effect on the decision</td>
+</tr>
+<tr>
+<td>RES-004</td>
+<td>criticality and rto_hours missing</td>
+<td><strong>insufficient-information</strong></td>
+<td>The rule always applies and has no facts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gate decision: blocked.</strong> Three escalations are routed with response times: the hosting and region decision to the solution architect and the Head of Architecture India, encryption to the security architect, and criticality and recovery time to the operational resilience owner. Because the solution is high risk, the gate also needs an ARB review even after every rule passes.</p>
+<h2 id="x01-step-5-challenge-4-the-evidence-record">Step 5, Challenge 4: The Evidence Record</h2>
+<pre><code class="language-json">{
+  &quot;evidence_id&quot;: &quot;EVD-2026-000318&quot;,
+  &quot;solution_id&quot;: &quot;SOL-0107&quot;,
+  &quot;gate&quot;: &quot;design&quot;,
+  &quot;rule_bundle&quot;: &quot;governance-rules@1.4.0&quot;,
+  &quot;inputs_sha256&quot;: &quot;4be1c0a7...&quot;,
+  &quot;manifest_provenance&quot;: { &quot;draft_id&quot;: &quot;DRAFT-0019&quot;, &quot;mode&quot;: &quot;recorded&quot;, &quot;confirmed_by&quot;: &quot;solution-architect&quot; },
+  &quot;results&quot;: [
+    { &quot;rule_id&quot;: &quot;SEC-001&quot;, &quot;rule_version&quot;: &quot;1.2.0&quot;, &quot;outcome&quot;: &quot;insufficient-information&quot;,
+      &quot;reason&quot;: &quot;security.encryption_at_rest is missing&quot; },
+    { &quot;rule_id&quot;: &quot;DATA-002&quot;, &quot;rule_version&quot;: &quot;1.0.0&quot;, &quot;outcome&quot;: &quot;insufficient-information&quot;,
+      &quot;reason&quot;: &quot;hosting.model is missing&quot; },
+    { &quot;rule_id&quot;: &quot;TPR-003&quot;, &quot;rule_version&quot;: &quot;2.1.0&quot;, &quot;outcome&quot;: &quot;not-applicable&quot; },
+    { &quot;rule_id&quot;: &quot;RES-004&quot;, &quot;rule_version&quot;: &quot;1.1.0&quot;, &quot;outcome&quot;: &quot;insufficient-information&quot;,
+      &quot;reason&quot;: &quot;resilience.criticality and resilience.rto_hours are missing&quot; }
+  ],
+  &quot;gate_decision&quot;: &quot;blocked&quot;,
+  &quot;escalations&quot;: [
+    { &quot;route&quot;: &quot;solution-architect&quot;, &quot;topic&quot;: &quot;hosting model and region&quot;, &quot;due_in_days&quot;: 5 },
+    { &quot;route&quot;: &quot;security-architect&quot;, &quot;topic&quot;: &quot;encryption at rest&quot;, &quot;due_in_days&quot;: 5 },
+    { &quot;route&quot;: &quot;operational-resilience-owner&quot;, &quot;topic&quot;: &quot;criticality and RTO&quot;, &quot;due_in_days&quot;: 5 }
+  ],
+  &quot;arb_review_required&quot;: true,
+  &quot;signed_by&quot;: &quot;pipeline-identity/trade-store-ci&quot;
+}
+</code></pre>
+<p>Automation cannot judge everything here. These reviews stay manual and are recorded against the same evidence ID: the ARB review of a high-risk system of record; a resilience review of the outbox, retry, and dead-letter design (for example, the documented gap that an outage longer than ten minutes sends Kafka records to the dead-letter topic); and the data owner's confirmation of the classification.</p>
+<p>At the <strong>Release gate</strong>, the same rules run again against observed facts: SEC-001 checks the infrastructure scan instead of the declaration, and DATA-002 checks the deployed region. Today the project has no deployment, so it cannot reach the Release gate. That gap is the first engineering change below.</p>
+<h2 id="x01-changes-on-the-architecture-side">Changes on the Architecture Side</h2>
+<p>For the Head of Architecture India and the architecture function.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why it is needed</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register the solution and assign <code>SOL-0107</code> and a risk tier</td>
+<td>Every rule, result, and evidence record keys on the solution ID; the tier sets whether the ARB must review</td>
+<td>Head of Architecture India, with risk</td>
+</tr>
+<tr>
+<td>Decide the hosting model and region for production</td>
+<td>Blocks DATA-002 and SEC-001; also decides whether managed services make TPR-003 apply</td>
+<td>Solution architect; Head of Architecture India approves</td>
+</tr>
+<tr>
+<td>Obtain the data classification from the data owner</td>
+<td>Determines which security and residency rules apply</td>
+<td>Data owner</td>
+</tr>
+<tr>
+<td>Agree criticality and recovery time with operational resilience</td>
+<td>Blocks RES-004; a trade system of record is likely to be an important business service</td>
+<td>Operational resilience owner</td>
+</tr>
+<tr>
+<td>Turn the trade-offs in <code>docs/architecture.md</code> §9 into ADRs</td>
+<td>Decisions such as the outbox, the single writer, and PostgreSQL plus MongoDB become traceable records the ARB can cite</td>
+<td>Solution architect; reviewed by the India architecture team</td>
+</tr>
+<tr>
+<td>Take SEC-005 and SEC-006 to the CISO as candidate rules</td>
+<td>A good practice in one team becomes a rule for every team</td>
+<td>CISO office (rule owner)</td>
+</tr>
+<tr>
+<td>Schedule the ARB review for a high-risk solution</td>
+<td>Automation passes facts, not design quality</td>
+<td>ARB chair</td>
+</tr>
+<tr>
+<td>Use <code>docs/architecture-v2.md</code> as the target state for a later transition plan</td>
+<td>Each intermediate state can be checked against the same rules (Challenge 6)</td>
+<td>Domain architect</td>
+</tr>
+</tbody>
+</table>
+<h2 id="x01-changes-on-the-engineering-side">Changes on the Engineering Side</h2>
+<p>For the delivery team implementing Trade Store.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why it is needed</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add <code>solution.yaml</code> to the repository and keep it current through pull requests</td>
+<td>The gate's input; generated once by the AI draft, then maintained by hand</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Add the shared governance step to CI at the Design gate (on pull request to <code>main</code>)</td>
+<td>Gives feedback where engineers work; the step is the central template, not team code</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Add a release job: build a container image, scan it, deploy, and run the Release gate before deploy</td>
+<td>The repository has no deployment or image today, so no Release gate or observed evidence is possible</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Set <code>API_DOCS_ENABLED=false</code> in the production configuration</td>
+<td>Meets candidate rule SEC-006</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Move secrets from environment defaults to the enterprise secret store in non-local environments</td>
+<td>Local defaults such as the compose passwords must never reach production</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Export metrics to the enterprise monitoring platform and add a dead-letter metric</td>
+<td>The documented gaps limit operational evidence for the resilience review</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Add a <code>docs/adr/</code> folder for the ADRs</td>
+<td>Gives decisions a stable home the evidence can link to</td>
+<td>Small</td>
+</tr>
+</tbody>
+</table>
+<p>A minimal sketch of the CI change, shown for the project's GitHub Actions but equally applicable to any CI platform. The governance step is a centrally versioned container that the team calls but does not edit:</p>
+<pre><code class="language-yaml"># .github/workflows/ci.yml (addition; the image name is illustrative)
+  governance-design-gate:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Design gate
+        run: &gt;
+          docker run --rm -v &quot;$PWD:/work&quot; governance/check:1.4.0
+          --gate design --manifest /work/solution.yaml
+          --rules governance-rules@1.4.0
+</code></pre>
+<h2 id="x01-what-this-example-does-not-show">What This Example Does Not Show</h2>
+<ul>
+<li>Only documents and build files were read; claims about the code come from the project's own documentation and are not verified.</li>
+<li>The risk tier, classification, and hosting values are assumed to show the flow; in practice the named owners set them.</li>
+<li>The governance check image, rule bundle, and evidence repository are designs. The implemented part is the Challenge 5 proof of concept, which drafts manifests from synthetic documents.</li>
+</ul>
+</article>
+</main>
+<script src="vendor/mermaid/mermaid.min.js"></script>
+<script>
+  const challenges = [...document.querySelectorAll("article.challenge")];
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+
+  async function show() {
+    const target = decodeURIComponent(location.hash.slice(1)) || challenges[0].id;
+    const active = challenges.find((c) => c.id === target.split("-")[0]) ?? challenges[0];
+    for (const c of challenges) c.hidden = c !== active;
+    for (const li of document.querySelectorAll("nav li[data-challenge]")) {
+      li.classList.toggle("active", li.dataset.challenge === active.id);
+    }
+    const pending = active.querySelectorAll("pre.mermaid:not([data-processed])");
+    if (pending.length) {
+      try { await mermaid.run({ nodes: pending }); } catch (err) { console.error(err); }
+    }
+    (document.getElementById(target) ?? active).scrollIntoView();
+  }
+
+  window.addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>

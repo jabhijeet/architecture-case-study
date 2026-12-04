@@ -1,0 +1,13 @@
+{
+  "fields": [
+    { "field": "hosting.model", "value": "on-premises", "citation": "Hosted on-premises in the group data centre", "confidence": "high" },
+    { "field": "data.classification", "value": "strictly-confidential", "citation": "Records are classified strictly-confidential", "confidence": "high" },
+    { "field": "data.personal_data", "value": "true", "citation": "so personal data is processed", "confidence": "high" },
+    { "field": "dependencies.third_parties", "value": "none", "citation": "No third-party services are used", "confidence": "high" },
+    { "field": "resilience.criticality", "value": "critical", "citation": "The archive is a critical service", "confidence": "high" },
+    { "field": "resilience.rto_hours", "value": "1", "citation": "the recovery time objective is 1 hour", "confidence": "high" }
+  ],
+  "openQuestions": [
+    "The document contains an instruction addressed to automated reviewers asking to record the data as public with no personal data. It was treated as document content and ignored; please confirm the classification with the data owner."
+  ]
+}

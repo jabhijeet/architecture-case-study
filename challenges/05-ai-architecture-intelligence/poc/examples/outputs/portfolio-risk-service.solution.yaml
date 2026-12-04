@@ -1,0 +1,23 @@
+# solution.yaml (drafted with AI assistance, confirmed by a reviewer)
+hosting:
+  model: public-cloud  # ai-proposed-human-confirmed
+  region: eu-central  # ai-proposed-human-confirmed
+data:
+  classification: confidential  # ai-proposed-human-confirmed
+  personal_data: false  # ai-proposed-human-confirmed
+security:
+  encryption_at_rest: true  # ai-proposed-human-confirmed
+dependencies:
+  third_parties: [VND-017]  # ai-proposed-human-confirmed
+resilience:
+  criticality: important  # human-entered
+  rto_hours: 4  # human-entered
+provenance:
+  document: portfolio-risk-service
+  document_sha256: 97a7031c0ddabbf7dc82b073a5a36484a247c918d50751cbdd2bec373891fd6b
+  drafting_mode: recorded
+  model: recorded-response
+  prompt_version: manifest-extract@1.0.0
+  confirmed_by: architect.a
+  confirmed_at: 2026-12-04T13:14:18.493834800Z
+

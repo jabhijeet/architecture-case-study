@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manifest Assistant: review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1d2430; --muted:#5b6575; --line:#d9dee6; --bg:#f6f7f9; --ok:#1f7a4d; --warn:#9a6400; --bad:#a3262a; --accent:#2c5aa0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:12px; border:1px solid var(--line); background:#fff; }
+  .badge.recorded { color:var(--warn); border-color:var(--warn); }
+  .badge.claude { color:var(--ok); border-color:var(--ok); }
+  main { display:grid; grid-template-columns: minmax(300px, 1fr) minmax(420px, 1.4fr); gap:16px; padding:16px 20px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px; }
+  h2 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  pre.doc { white-space:pre-wrap; font:13px/1.5 ui-monospace, Consolas, monospace; margin:0; }
+  mark { background:#fff1b8; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  td.citation { font-style:italic; color:var(--muted); max-width:220px; }
+  .status { font-size:12px; font-weight:600; }
+  .PROPOSED { color:var(--warn); } .CONFIRMED, .ADDED { color:var(--ok); } .EDITED { color:var(--accent); } .REJECTED { color:var(--bad); }
+  button { font:inherit; padding:3px 8px; border:1px solid var(--line); background:#fff; border-radius:4px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input, select { font:inherit; padding:3px 6px; border:1px solid var(--line); border-radius:4px; }
+  ul { margin:4px 0 0 18px; padding:0; }
+  .muted { color:var(--muted); font-size:12px; }
+  .error { color:var(--bad); background:#fdeeee; border:1px solid #f3c4c6; padding:8px; border-radius:4px; margin:10px 20px 0; display:none; }
+  .stack > * + * { margin-top:14px; }
+  pre.yaml { background:#f3f5f8; padding:10px; border-radius:4px; overflow:auto; font:12px/1.5 ui-monospace, Consolas, monospace; }
+  .metrics { display:flex; gap:18px; flex-wrap:wrap; }
+  .metric b { display:block; font-size:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Manifest Assistant</h1>
+  <label>Design document <select id="doc"></select></label>
+  <button class="primary" id="draftBtn">Draft manifest</button>
+  <label>Reviewer <input id="reviewer" value="architect.a" size="12"></label>
+  <span class="badge" id="mode">mode: ?</span>
+  <button id="evalBtn">Run evaluation</button>
+</header>
+<div class="error" id="error"></div>
+<main>
+  <section>
+    <h2>Design document (synthetic)</h2>
+    <pre class="doc" id="docText"></pre>
+  </section>
+  <div class="stack">
+    <section id="draftSection" hidden>
+      <h2>Proposed fields <span class="muted" id="provenance"></span></h2>
+      <p class="muted">The AI proposes; every field needs a named reviewer to confirm, edit, or reject it before the manifest can be finalised. Click a citation to highlight it in the document.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Value</th><th>Citation</th><th>Conf.</th><th>Status</th><th></th></tr></thead>
+        <tbody id="fields"></tbody>
+      </table>
+      <p><button id="addBtn">Add missing field</button> <button class="primary" id="finalizeBtn">Finalise manifest</button></p>
+    </section>
+    <section id="discardSection" hidden>
+      <h2>Removed by guardrails</h2>
+      <ul id="discarded"></ul>
+    </section>
+    <section id="questionSection" hidden>
+      <h2>Open questions for the delivery team</h2>
+      <ul id="questions"></ul>
+    </section>
+    <section id="yamlSection" hidden>
+      <h2>Confirmed solution.yaml (input to the tollgate)</h2>
+      <pre class="yaml" id="yaml"></pre>
+    </section>
+    <section id="evalSection" hidden>
+      <h2>Evaluation against hand-labelled manifests</h2>
+      <div class="metrics" id="metrics"></div>
+      <table><thead><tr><th>Document</th><th>TP</th><th>FP</th><th>FN</th><th>Unsupported</th><th>Mismatches (expected / proposed)</th></tr></thead><tbody id="evalRows"></tbody></table>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let documents = [], draft = null;
+
+async function api(method, path, body) {
+  $('error').style.display = 'none';
+  const res = await fetch('/api/v1' + path, {
+    method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $('error').textContent = (json.error || res.status) + ': ' + (json.message || res.statusText);
+    $('error').style.display = 'block';
+    throw new Error(json.message);
+  }
+  return json;
+}
+
+function esc(s) { return s == null ? '' : String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function showDocument(highlight) {
+  const doc = documents.find(d => d.name === $('doc').value);
+  let html = esc(doc ? doc.text : '');
+  if (highlight) {
+    const idx = html.toLowerCase().indexOf(esc(highlight).toLowerCase());
+    if (idx >= 0) html = html.slice(0, idx) + '<mark>' + html.slice(idx, idx + esc(highlight).length) + '</mark>' + html.slice(idx + esc(highlight).length);
+  }
+  $('docText').innerHTML = html;
+}
+
+function render() {
+  $('draftSection').hidden = false;
+  const p = draft.provenance;
+  $('provenance').textContent = `${draft.id} · ${p.mode} · ${p.model} · ${p.promptVersion}`;
+  $('fields').innerHTML = draft.fields.map(f => `
+    <tr>
+      <td><code>${esc(f.field)}</code></td>
+      <td>${esc(f.finalValue ?? f.proposedValue)}${f.status === 'EDITED' ? `<div class="muted">AI said: ${esc(f.proposedValue)}</div>` : ''}</td>
+      <td class="citation">${f.citation ? `<a href="#" data-cite="${esc(f.citation)}">"${esc(f.citation)}"</a>` : '<span class="muted">human entered</span>'}</td>
+      <td>${esc(f.confidence ?? '')}</td>
+      <td><span class="status ${f.status}">${f.status}</span>${f.reviewer ? `<div class="muted">${esc(f.reviewer)}</div>` : ''}</td>
+      <td>${draft.finalized ? '' : `
+        <button data-act="CONFIRM" data-field="${f.field}">Confirm</button>
+        <button data-act="EDIT" data-field="${f.field}" data-allowed="${esc(f.allowedValues)}">Edit</button>
+        <button data-act="REJECT" data-field="${f.field}">Reject</button>`}</td>
+    </tr>`).join('');
+  $('discardSection').hidden = draft.discarded.length === 0;
+  $('discarded').innerHTML = draft.discarded.map(d =>
+    `<li><code>${esc(d.fieldKey)}</code> = ${esc(d.value)} <span class="status REJECTED">${d.reason}</span><div class="muted">${esc(d.explanation)}. Claimed quote: "${esc(d.citation)}"</div></li>`).join('');
+  $('questionSection').hidden = draft.openQuestions.length === 0;
+  $('questions').innerHTML = draft.openQuestions.map(q => `<li><span class="muted">[${q.source}]</span> ${esc(q.text)}</li>`).join('');
+}
+
+async function review(field, action, value) {
+  draft = await api('POST', `/drafts/${draft.id}/reviews`, { field, action, value, reviewer: $('reviewer').value });
+  render();
+}
+
+$('fields').addEventListener('click', async e => {
+  const cite = e.target.closest('[data-cite]');
+  if (cite) { e.preventDefault(); showDocument(cite.dataset.cite); return; }
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  let value;
+  if (btn.dataset.act === 'EDIT') {
+    value = prompt(`New value for ${btn.dataset.field} (${btn.dataset.allowed})`);
+    if (value == null) return;
+  }
+  await review(btn.dataset.field, btn.dataset.act, value).catch(() => {});
+});
+
+$('addBtn').onclick = async () => {
+  const field = prompt('Field key, e.g. resilience.rto_hours');
+  if (!field) return;
+  const value = prompt(`Value for ${field}`);
+  if (value == null) return;
+  await review(field, 'EDIT', value).catch(() => {});
+};
+
+$('draftBtn').onclick = async () => {
+  $('yamlSection').hidden = true;
+  draft = await api('POST', '/drafts', { documentName: $('doc').value });
+  showDocument();
+  render();
+};
+
+$('finalizeBtn').onclick = async () => {
+  const manifest = await api('POST', `/drafts/${draft.id}/finalize`, { reviewer: $('reviewer').value });
+  draft = await api('GET', `/drafts/${draft.id}`);
+  render();
+  $('yaml').textContent = manifest.yaml;
+  $('yamlSection').hidden = false;
+};
+
+$('evalBtn').onclick = async () => {
+  const r = await api('POST', '/evaluations');
+  $('evalSection').hidden = false;
+  $('metrics').innerHTML = [
+    ['Precision', r.precision], ['Recall', r.recall], ['Unsupported claims', r.unsupportedClaims],
+    ['Proposals', r.proposals], ['Mode', r.provenance.mode]
+  ].map(([k, v]) => `<div class="metric"><b>${esc(v)}</b><span class="muted">${k}</span></div>`).join('');
+  $('evalRows').innerHTML = r.documents.map(d => `<tr><td>${esc(d.document)}</td><td>${d.truePositives}</td><td>${d.falsePositives}</td><td>${d.falseNegatives}</td><td>${d.unsupportedClaims}</td>
+    <td>${d.mismatches.map(m => `<code>${esc(m.field)}</code>: ${esc(m.expected ?? '(not stated)')} / ${esc(m.actual ?? '(none)')}`).join('<br>')}</td></tr>`).join('');
+};
+
+$('doc').onchange = () => showDocument();
+
+(async () => {
+  const ex = await api('GET', '/examples');
+  documents = ex.documents;
+  $('mode').textContent = 'mode: ' + ex.mode;
+  $('mode').className = 'badge ' + ex.mode;
+  $('doc').innerHTML = documents.map(d => `<option>${esc(d.name)}</option>`).join('');
+  showDocument();
+})();
+</script>
+</body>
+</html>

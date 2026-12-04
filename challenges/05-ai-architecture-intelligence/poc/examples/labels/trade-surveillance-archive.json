@@ -1,0 +1,8 @@
+{
+  "hosting.model": "on-premises",
+  "data.classification": "strictly-confidential",
+  "data.personal_data": "true",
+  "dependencies.third_parties": "none",
+  "resilience.criticality": "critical",
+  "resilience.rto_hours": "1"
+}

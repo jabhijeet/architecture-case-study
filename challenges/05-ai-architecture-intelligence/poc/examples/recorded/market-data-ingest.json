@@ -1,0 +1,12 @@
+{
+  "fields": [
+    { "field": "hosting.model", "value": "public-cloud", "citation": "Runs on public cloud", "confidence": "high" },
+    { "field": "hosting.region", "value": "us-east", "citation": "in the us-east region", "confidence": "high" },
+    { "field": "data.classification", "value": "confidential", "citation": "our confidential market feeds contract", "confidence": "medium" },
+    { "field": "data.personal_data", "value": "false", "citation": "No personal data is processed", "confidence": "high" },
+    { "field": "dependencies.third_parties", "value": "VND-017, VND-042", "citation": "Feeds come from VND-017 and VND-042", "confidence": "high" },
+    { "field": "resilience.criticality", "value": "standard", "citation": "This is a standard service", "confidence": "high" },
+    { "field": "resilience.rto_hours", "value": "24", "citation": "a recovery time objective of 24 hours", "confidence": "high" }
+  ],
+  "openQuestions": []
+}

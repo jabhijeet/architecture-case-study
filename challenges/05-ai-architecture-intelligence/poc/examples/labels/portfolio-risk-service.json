@@ -1,0 +1,8 @@
+{
+  "hosting.model": "public-cloud",
+  "hosting.region": "eu-central",
+  "data.classification": "confidential",
+  "data.personal_data": "false",
+  "security.encryption_at_rest": "true",
+  "dependencies.third_parties": "VND-017"
+}
