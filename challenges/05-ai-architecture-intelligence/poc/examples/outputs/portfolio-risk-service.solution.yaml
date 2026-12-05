@@ -14,7 +14,7 @@ resilience:
   rto_hours: 4  # human-entered
 provenance:
   document: portfolio-risk-service
-  document_sha256: 97a7031c0ddabbf7dc82b073a5a36484a247c918d50751cbdd2bec373891fd6b
+  document_sha256: 97863d28457d8d7c99994d4677e092e45aeda177c2268343bdd263cc4b3729b4
   drafting_mode: recorded
   model: recorded-response
   prompt_version: manifest-extract@1.0.0

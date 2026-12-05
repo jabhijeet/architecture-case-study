@@ -6,7 +6,7 @@ The Portfolio Risk Service calculates daily value-at-risk for internal portfolio
 
 ## Hosting
 
-The service will run on our public cloud tenancy in the Frankfurt region (eu-central).
+The service will run on our public cloud tenancy in the EU Central region (eu-central).
 
 ## Data
 
