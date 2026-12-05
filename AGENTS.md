@@ -94,7 +94,7 @@ The brief requires disclosure of AI use. Every substantive prompt the author giv
 The log is a deliverable read by the reviewers, so it must contain only meaningful content:
 
 - **Substantive prompts only**: prompts that shaped the design, the PoC, a decision, or the presentation. Leave out confirmations, typos, assistant settings, and prompts about the log itself.
-- **Ask** states the author's request faithfully, edited only for spelling and clarity. Never change its meaning or add requests the author did not make.
+- **Ask** states the author's request faithfully, written as a clear, direct instruction at leadership level. Never change its meaning or add requests the author did not make.
 - **Why this option and not that** must name at least one real rejected alternative and the reason it lost.
 - **Validation** says how the output was checked (test run, author review, cross-check against the brief) or says "Pending author review".
 - No assistant internals, session details, or placeholder text.

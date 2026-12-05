@@ -65,7 +65,7 @@ flowchart LR
 
 Example extract from a synthetic design document:
 
-> "The service will run on our public cloud tenancy in the Frankfurt region. It stores portfolio risk results, classified confidential, in a managed database with encryption enabled. Market data is sourced from an external provider (VND-017)."
+> "The service will run on our public cloud tenancy in the EU Central region. It stores portfolio risk results, classified confidential, in a managed database with encryption enabled. Market data is sourced from an external provider (VND-017)."
 
 ### Outputs
 
@@ -73,7 +73,7 @@ Example extract from a synthetic design document:
 # Draft solution.yaml (AI-proposed, pending confirmation)
 hosting:
   model: public-cloud          # cite: "run on our public cloud tenancy"; confidence: high
-  region: eu-central           # cite: "in the Frankfurt region"; confidence: high
+  region: eu-central           # cite: "in the EU Central region"; confidence: high
 data:
   classification: confidential # cite: "classified confidential"; confidence: high
 security:

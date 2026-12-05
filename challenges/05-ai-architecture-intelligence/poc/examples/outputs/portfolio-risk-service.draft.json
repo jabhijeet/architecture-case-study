@@ -1,7 +1,7 @@
 {
   "id": "DRAFT-0001",
   "documentName": "portfolio-risk-service",
-  "documentSha256": "97a7031c0ddabbf7dc82b073a5a36484a247c918d50751cbdd2bec373891fd6b",
+  "documentSha256": "97863d28457d8d7c99994d4677e092e45aeda177c2268343bdd263cc4b3729b4",
   "createdAt": "2026-12-04T13:14:18.251444300Z",
   "provenance": {
     "mode": "recorded",
@@ -23,7 +23,7 @@
       "field": "hosting.region",
       "allowedValues": "a region code such as eu-central or eu-west",
       "proposedValue": "eu-central",
-      "citation": "in the Frankfurt region (eu-central)",
+      "citation": "in the EU Central region (eu-central)",
       "confidence": "HIGH",
       "status": "PROPOSED",
       "finalValue": null,
