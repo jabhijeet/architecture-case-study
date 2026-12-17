@@ -13,7 +13,8 @@ import java.util.stream.Stream;
 
 /**
  * Reads the synthetic example set from disk:
- * {@code documents/*.md}, {@code labels/<name>.json}, {@code recorded/<name>.json}, {@code enterprise/vendor-register.json}.
+ * {@code documents/*.md}, {@code labels/<name>.json}, {@code recorded/<name>.json}, {@code enterprise/vendor-register.json},
+ * {@code enterprise/exception-register.json} and the rule bundle in {@code rules/}.
  */
 public class ExampleFiles {
 
@@ -48,6 +49,14 @@ public class ExampleFiles {
 
     public String vendorRegister() {
         return read(root.resolve("enterprise").resolve("vendor-register.json"));
+    }
+
+    public String exceptionRegister() {
+        return read(root.resolve("enterprise").resolve("exception-register.json"));
+    }
+
+    public Path rulesDir() {
+        return root.resolve("rules");
     }
 
     private static String nameOf(Path path) {

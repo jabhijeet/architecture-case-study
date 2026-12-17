@@ -35,6 +35,10 @@
   pre.yaml { background:#f3f5f8; padding:10px; border-radius:4px; overflow:auto; font:12px/1.5 ui-monospace, Consolas, monospace; }
   .metrics { display:flex; gap:18px; flex-wrap:wrap; }
   .metric b { display:block; font-size:20px; }
+  .outcome { font-size:12px; font-weight:600; }
+  .pass, .proceed { color:var(--ok); } .fail, .blocked { color:var(--bad); } .insufficient-information { color:var(--warn); }
+  .exception { color:var(--accent); } .not-applicable { color:var(--muted); }
+  .decision { font-size:16px; font-weight:700; text-transform:uppercase; }
 </style>
 </head>
 <body>
@@ -73,6 +77,14 @@
     <section id="yamlSection" hidden>
       <h2>Confirmed solution.yaml (input to the tollgate)</h2>
       <pre class="yaml" id="yaml"></pre>
+      <p><button class="primary" id="gateBtn">Run Design gate</button>
+        <span class="muted">Deterministic rules decide; the AI plays no part in the gate.</span></p>
+    </section>
+    <section id="gateSection" hidden>
+      <h2>Design gate result <span class="muted" id="gateMeta"></span></h2>
+      <p>Gate decision: <span class="decision" id="gateDecision"></span></p>
+      <table><thead><tr><th>Rule</th><th>Outcome</th><th>Why</th><th>Facts used</th><th>Routed to</th></tr></thead><tbody id="gateRows"></tbody></table>
+      <p class="muted" id="gateIntegrity"></p>
     </section>
     <section id="evalSection" hidden>
       <h2>Evaluation against hand-labelled manifests</h2>
@@ -162,6 +174,7 @@ $('addBtn').onclick = async () => {
 
 $('draftBtn').onclick = async () => {
   $('yamlSection').hidden = true;
+  $('gateSection').hidden = true;
   draft = await api('POST', '/drafts', { documentName: $('doc').value });
   showDocument();
   render();
@@ -173,6 +186,22 @@ $('finalizeBtn').onclick = async () => {
   render();
   $('yaml').textContent = manifest.yaml;
   $('yamlSection').hidden = false;
+};
+
+$('gateBtn').onclick = async () => {
+  const e = await api('POST', `/drafts/${draft.id}/design-gate`);
+  $('gateSection').hidden = false;
+  $('gateMeta').textContent = `${e.evidenceId} · ${e.ruleBundle} · inputs ${e.inputsSha256.slice(0, 12)}…`;
+  $('gateDecision').textContent = e.gateDecision;
+  $('gateDecision').className = 'decision ' + e.gateDecision;
+  $('gateRows').innerHTML = e.results.map(r => `<tr>
+      <td><code>${esc(r.ruleId)}</code><div class="muted">v${esc(r.ruleVersion)} · ${esc(r.owner)}</div></td>
+      <td><span class="outcome ${r.outcome}">${esc(r.outcome)}</span>${r.exceptionId ? `<div class="muted">${esc(r.exceptionId)} until ${esc(r.exceptionExpires)}</div>` : ''}</td>
+      <td>${esc(r.reason)}</td>
+      <td class="muted">${Object.entries(r.factsUsed).map(([k, v]) => `<code>${esc(k)}</code> = ${esc(v)}`).join('<br>')}</td>
+      <td>${r.escalateTo ? `${esc(r.escalateTo)}<div class="muted">${r.responseWorkingDays} working days</div>` : ''}</td>
+    </tr>`).join('');
+  $('gateIntegrity').textContent = 'Evidence record: ' + e.integrity + '.';
 };
 
 $('evalBtn').onclick = async () => {

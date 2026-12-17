@@ -217,6 +217,8 @@ At the **Release gate**, the same rules run again with stronger evidence: for ex
 
 Evaluation criteria applied: control strength and auditability, explainability, time to value, operating cost, scalability across teams, vendor neutrality, and fit with the India and global operating model.
 
+Decision record: [ADR 0002, run tollgate checks inside each delivery pipeline](../../docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md).
+
 ## Risk and Mitigation
 
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |

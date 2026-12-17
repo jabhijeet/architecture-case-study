@@ -1,0 +1,34 @@
+id: RES-004
+version: 1.1.0
+title: Recovery time within tolerance for criticality
+owner: head-of-operational-resilience
+status: active
+effective_from: 2026-10-01
+review_by: 2027-10-01
+rationale: >
+  A solution must be designed to recover within the tolerance set for the
+  criticality of the business service it supports.
+source:
+  standard: Operational Resilience Standard, section 5 (synthetic)
+  regulatory_principle: Digital operational resilience (DORA)
+scope:
+  gates: [design, release]                      # no applies_when: the rule applies to every solution
+inputs:
+  design: [resilience.criticality, resilience.rto_hours]
+outcomes:
+  pass_when:
+    at_most_by:
+      field: resilience.rto_hours
+      by: resilience.criticality
+      limits: { critical: 1, important: 2, standard: 24 }   # maximum RTO in hours (synthetic)
+  otherwise: fail
+exception:
+  allowed: true
+  max_duration_days: 180
+  approver: head-of-operational-resilience
+escalation:
+  fail: delivery-team
+  insufficient_information: solution-architect
+  response_working_days: 5
+messages:
+  fail: The recovery time objective exceeds the maximum for the declared criticality.
