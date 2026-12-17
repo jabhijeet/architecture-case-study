@@ -1,0 +1,4 @@
+# Released rule bundle pinned for the gate (Challenge 2). Synthetic.
+bundle: governance-rules
+version: 1.4.0
+rules: [SEC-001, DATA-002, TPR-003, RES-004]

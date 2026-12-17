@@ -1,6 +1,6 @@
 # Demo script: Challenge 5 proof of concept
 
-Target length: 10 to 12 minutes, plus questions. Audience: the India Head and the Global Head of Architecture.
+Target length: 12 to 14 minutes, plus questions. Audience: the India Head and the Global Head of Architecture.
 
 ## Before the session
 
@@ -17,7 +17,7 @@ Make three points, then say what is real and what is not.
 2. **AI drafts, code verifies, a named person decides.** The model only proposes values, each with a quote from the document. Deterministic code removes anything it cannot verify. A named reviewer must decide every field. The tollgate decision itself stays deterministic (Challenge 3). AI never approves anything.
 3. **Trust comes from evidence, not from the model.** Every value carries its source quote, the model and prompt version, who confirmed it, and how. Quality is measured against hand-labelled manifests before any model or prompt change goes live. If the model fails, the system says so: nothing is silently replaced. This is the human oversight and transparency the EU AI Act expects.
 
-Then say: "What you will see runs end to end on synthetic documents. Hand-off to the tollgate, signed evidence and an enterprise-hosted model are designed, not built. I will show that split at the end."
+Then say: "What you will see runs end to end on synthetic documents. The hand-off to a Design gate with four rules and an evidence record is built; signed evidence, the Release gate and an enterprise-hosted model are designed, not built. I will show that split at the end."
 
 ## Flow
 
@@ -41,6 +41,13 @@ Then say: "What you will see runs end to end on synthetic documents. Hand-off to
 - **Edit** it to `internal`. The table keeps "AI said: confidential".
 - "This is why human review is mandatory, not optional. And every edit becomes evaluation data."
 - Point to the vendor question: VND-042 is not in the vendor register. "Rule TPR-003 cannot pass. The team learns that now, not at Release."
+
+### 3b. Hand-off to the Design gate (2 minutes)
+
+- After finalising `portfolio-risk-service` (criticality `important`, RTO `4`), click **Run Design gate**.
+- Walk the table: SEC-001, DATA-002, and TPR-003 pass on confirmed facts plus the vendor register; RES-004 fails on RTO but is covered by exception EXC-0007 until 2027-03-31, so the gate proceeds and the exception is recorded for expiry tracking.
+- Point at the header: evidence ID, rule bundle `governance-rules@1.4.0`, and the input hash. "Every result carries the rule version, the facts used, and who confirmed each fact. The AI drafted the input; it took no part in the decision."
+- Optional fail-safe: draft again, finalise without the resilience fields, run the gate. RES-004 returns insufficient-information and the gate is blocked, routed to the solution architect within 5 working days.
 
 ### 4. Manipulated document: `trade-surveillance-archive` (30 seconds)
 

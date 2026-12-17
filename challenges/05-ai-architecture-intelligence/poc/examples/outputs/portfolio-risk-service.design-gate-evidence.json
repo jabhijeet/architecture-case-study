@@ -1,0 +1,104 @@
+{
+  "evidenceId": "EVD-000001",
+  "solution": "portfolio-risk-service",
+  "gate": "design",
+  "ruleBundle": "governance-rules@1.4.0",
+  "inputsSha256": "112e1067aab3c6345e84b03f5fa199bfc9d0f55a50fcebf5befec07bce75bcd0",
+  "inputs": {
+    "data.classification": ["confidential"],
+    "data.personal_data": ["false"],
+    "dependencies.third_parties": ["VND-017"],
+    "hosting.model": ["public-cloud"],
+    "hosting.region": ["eu-central"],
+    "resilience.criticality": ["important"],
+    "resilience.rto_hours": ["4"],
+    "security.encryption_at_rest": ["true"],
+    "vendor_register.assessment_status": ["approved"]
+  },
+  "manifest": {
+    "documentSha256": "97863d28457d8d7c99994d4677e092e45aeda177c2268343bdd263cc4b3729b4",
+    "draftingMode": "recorded",
+    "model": "recorded-response",
+    "promptVersion": "manifest-extract@1.0.0",
+    "confirmedBy": "architect.a",
+    "confirmedAt": "2026-12-04T12:00:00Z",
+    "fieldSources": {
+      "hosting.model": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "hosting.region": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "data.classification": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "data.personal_data": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "security.encryption_at_rest": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "dependencies.third_parties": "AI_PROPOSED_HUMAN_CONFIRMED",
+      "resilience.criticality": "HUMAN_ENTERED",
+      "resilience.rto_hours": "HUMAN_ENTERED"
+    }
+  },
+  "results": [
+    {
+      "ruleId": "SEC-001",
+      "ruleVersion": "1.2.0",
+      "owner": "chief-information-security-officer",
+      "outcome": "pass",
+      "reason": "Requirement met",
+      "factsUsed": {
+        "data.classification": "confidential",
+        "security.encryption_at_rest": "true"
+      },
+      "exceptionId": null,
+      "exceptionExpires": null,
+      "escalateTo": null,
+      "responseWorkingDays": null
+    },
+    {
+      "ruleId": "DATA-002",
+      "ruleVersion": "1.0.0",
+      "owner": "chief-data-officer",
+      "outcome": "pass",
+      "reason": "Requirement met",
+      "factsUsed": {
+        "hosting.model": "public-cloud",
+        "data.classification": "confidential",
+        "hosting.region": "eu-central"
+      },
+      "exceptionId": null,
+      "exceptionExpires": null,
+      "escalateTo": null,
+      "responseWorkingDays": null
+    },
+    {
+      "ruleId": "TPR-003",
+      "ruleVersion": "2.1.0",
+      "owner": "head-of-third-party-risk",
+      "outcome": "pass",
+      "reason": "Requirement met",
+      "factsUsed": {
+        "dependencies.third_parties": "VND-017",
+        "vendor_register.assessment_status": "approved"
+      },
+      "exceptionId": null,
+      "exceptionExpires": null,
+      "escalateTo": null,
+      "responseWorkingDays": null
+    },
+    {
+      "ruleId": "RES-004",
+      "ruleVersion": "1.1.0",
+      "owner": "head-of-operational-resilience",
+      "outcome": "exception",
+      "reason": "The recovery time objective exceeds the maximum for the declared criticality. Covered by EXC-0007, approved by head-of-operational-resilience until 2027-03-31.",
+      "factsUsed": {
+        "resilience.rto_hours": "4",
+        "resilience.criticality": "important"
+      },
+      "exceptionId": "EXC-0007",
+      "exceptionExpires": "2027-03-31",
+      "escalateTo": null,
+      "responseWorkingDays": null
+    }
+  ],
+  "gateDecision": "proceed",
+  "escalations": [],
+  "assessedAt": "2026-12-04T12:00:00Z",
+  "integrity": "unsigned in the proof of concept; signing and the append-only store are designed only"
+}
+

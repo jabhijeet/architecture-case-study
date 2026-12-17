@@ -4,7 +4,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 
 ## Summary
 
-**How AI was used.** One assistant, Claude Code (Claude Opus 5.5), worked as a drafting and engineering partner. It drafted the seven solution designs, built and tested the Challenge 5 proof of concept, prepared the demo, and applied the designs to a real engineering project.
+**How AI was used.** One assistant, Claude Code (Claude Opus 5.5), worked as a drafting and engineering partner. It drafted the seven solution designs, built and tested the Challenge 5 proof of concept, prepared the demo, applied the designs to a real engineering project, and later reviewed the whole repository against the brief, closing the gaps the review found.
 
 **What stayed with the author.** The assistant was told to ask, not assume, on any choice the author would have to defend. The author decided:
 
@@ -16,13 +16,15 @@ The brief allows AI assistants but asks how they were used and how their output 
 | On-premises-to-cloud move as the transition example | 010 |
 | Challenge 5 as the proof of concept; no silent fallback when the AI service fails | 014 |
 | Java 21, Spring Boot, and Maven as the stack; a review page for the demo | 003, 015 |
+| Close every gap the review found, including a Design gate in the proof of concept, delivered as a reviewable change | 018 |
+| A costed team plan, phased funding, and a time-zone working model | 019 |
 
 **How output was checked.**
 
 | Output | Check |
 |---|---|
 | Solution designs | Cross-checked against the brief and its evaluation criteria; worked examples checked rule by rule by hand; the build rejects any design that breaks the agreed structure; author review |
-| Proof of concept | 19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser |
+| Proof of concept | 19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser. The Design gate added in 018 brings the suite to 40 tests; its 17 unit tests and the full gate flow were run against the real rule files, and the full Maven run is pending (018) |
 | Demo and worked example | Each demo step checked against the running application; every fact about the real project traced to a named file |
 
 **Still open.**
@@ -30,6 +32,9 @@ The brief allows AI assistants but asks how they were used and how their output 
 - The live AI mode has not been run against the service; only the recorded mode is verified.
 - Assumed values in the real-project example (risk tier, data classification) need the author's confirmation.
 - Demo timings need a rehearsal.
+- The full Maven test run after the Design gate was added (018) is pending on the author's machine.
+- The decision records in `docs/adr/` are Proposed until the author accepts them.
+- Budget rates in 019 are planning assumptions, to be replaced with internal rates.
 
 ## At a Glance
 
@@ -52,6 +57,8 @@ The brief allows AI assistants but asks how they were used and how their output 
 | 015 | Proof of concept | Build | Code checks the AI; a person confirms every value |
 | 016 | Demonstration | Demo script | Scenario-led, ending with the evaluation and the decision request |
 | 017 | Demonstration | Real-project example | Unknown facts left empty, so the gate blocks instead of passing |
+| 018 | Review | Gaps against the brief | Fix stale text; add README and decision records; extend the proof of concept to a Design gate with evidence |
+| 019 | Review | Team, effort, and budget | Engineering in Pune, decisions in Frankfurt; funded phase by phase; asynchronous by default |
 
 ## Phase 1: Setup
 
@@ -455,3 +462,52 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Answer.** [examples/trade-store.md](../examples/trade-store.md), shown after the designs in `index.html`, with the architecture-side and engineering-side changes.
 
 **Validation.** Every repository fact traced to a named file; the application code itself was not reviewed, and the example says so. Identifiers checked against Challenges 1 to 4. Assumed risk tier and classification: pending author review.
+
+## Phase 5: Review
+
+### PROMPT-018: Review the repository against the brief and close the gaps
+
+*2026-12-17 · Claude, Claude Opus 5.5 · All challenges, proof of concept*
+
+**Context.** All deliverables existed. The author asked for a critical review from the point of view of the India Head and the Global Head of Architecture, followed by fixes for every gap found.
+
+**Ask.**
+> Review the repository against the brief and its evaluation criteria, as the India Head and the Global Head of Architecture would read it, and list the gaps. Then fix all of them: stale text, a missing entry point, missing decision records, a proof of concept that stops before governance, no resourcing in the decision request, and an unqualified evaluation figure. Deliver the changes on a new branch as a pull request for my review.
+
+**Decision.** Extend the proof of concept so the confirmed manifest goes through a deterministic Design gate: the four Challenge 2 rules as YAML, the Challenge 3 four-outcome logic, and a Challenge 4 evidence record, with the AI kept out of the gate decision. Record the five most defended choices as decision records, add a README, mark built versus designed at the top level, and state plainly that four documents show the evaluation method, not model quality.
+
+**Why this option and not that.**
+
+| Option | Verdict | Reason |
+|---|---|---|
+| Add a thin Design-gate slice behind its own ports, reusing the design's rule IDs and evidence shape | Chosen | Shows rules, checks, and evidence working together in code, the part the criteria weight most, without touching the drafting code |
+| Leave the proof of concept at Challenge 5 and describe the hand-off in words | Rejected | The demonstration would still stop at the manifest |
+| Build the full pipeline: rules repository, signed evidence store, Release gate | Rejected | Too much to explain and test well; the slice proves the integration, and the rest stays designed |
+
+**Answer.** Design gate in [the proof of concept](../challenges/05-ai-architecture-intelligence/poc/README.md) with rules in `poc/examples/rules/` and a captured [evidence record](../challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json); [decision records](adr/README.md); [README](../README.md); updated [overview](../challenges/00-overview/solution-design.md), [Challenge 5 design](../challenges/05-ai-architecture-intelligence/solution-design.md), and [demo script](demo-script.md).
+
+**Validation.** The 17 new unit tests (every outcome path of the evaluator, rule loading from the released YAML files) and the full gate flow (open draft refused, finalised manifest to evidence record) were run against the real rule files and passed. The whole source tree was compiled; the full Maven suite of 40 tests is pending on the author's machine. Outcomes cross-checked by hand against the Challenge 1 to 3 rule tables. Pending author review.
+
+### PROMPT-019: Team, effort, budget, and working across time zones
+
+*2026-12-17 · Claude, Claude Opus 5.5 · Overview*
+
+**Context.** The decision request asked for a pilot but did not say who would do the work, at what effort and cost, or how a team split between Pune and Frankfurt would work together.
+
+**Ask.**
+> Add the team: who does what, how much effort is needed, how many people, the budget, and a phase-wise timeline, with people spread across time zones.
+
+**Decision.** About 85% of the effort sits in Pune (platform engineering, AI, onboarding), and about 15% in Frankfurt (standards, rule ownership, review board, audit), because that is where decisions must stay. Twelve months come to about 108 person-months and about EUR 1.1 million, funded one phase at a time; Prove is about EUR 0.2 million. The team works asynchronously by default, with decisions in pull requests and decision records, and uses the four-hour overlap for conversations only.
+
+**Why this option and not that.**
+
+| Option | Verdict | Reason |
+|---|---|---|
+| Engineering in Pune, ownership in Frankfurt, phased funding | Chosen | Matches the operating model of the designs and keeps the committed spend to one phase |
+| A co-located team in Frankfurt | Rejected | About twice the cost for the same effort, and the platform would not be run from India |
+| One twelve-month budget approved up front | Rejected | Commits money before the pilot has produced any evidence |
+
+**Answer.** "Team, Effort and Budget" and "Working Across Time Zones" in the [overview](../challenges/00-overview/solution-design.md); the decision request now states the cost.
+
+**Validation.** Totals and phase sums recomputed by script. Rates and allocations are planning assumptions, to be confirmed with internal rates. Pending author review.
+
