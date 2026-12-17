@@ -167,4 +167,4 @@ A minimal sketch of the CI change, shown for the project's GitHub Actions but eq
 
 - Only documents and build files were read; claims about the code come from the project's own documentation and are not verified.
 - The risk tier, classification, and hosting values are assumed to show the flow; in practice the named owners set them.
-- The governance check image, rule bundle, and evidence repository are designs. The implemented part is the Challenge 5 proof of concept, which drafts manifests from synthetic documents.
+- The governance check image, the central rule bundle repository, and the signed evidence repository are designs. The implemented part is the Challenge 5 proof of concept, which drafts manifests from synthetic documents and runs the confirmed manifest through a Design gate with the same four rules, producing an unsigned, in-memory evidence record.

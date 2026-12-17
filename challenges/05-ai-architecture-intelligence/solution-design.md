@@ -116,12 +116,13 @@ The PoC in `poc/` (Java 21, Spring Boot, hexagonal architecture; run instruction
 | Deterministic guardrails: unknown field, missing or unfound citation, invalid value, duplicate | Implemented | `DraftGuardrails`; invented encryption claim removed in `client-reporting-portal` |
 | Completeness and vendor-register questions raised before the gate | Implemented | `DraftManifestService`; VND-042 flagged in `market-data-ingest` |
 | Field-by-field human review; finalise blocked until every AI proposal is decided; per-field provenance in `solution.yaml` | Implemented | `ManifestDraft`; `examples/outputs/portfolio-risk-service.solution.yaml` |
-| Offline evaluation against hand-labelled manifests (precision, recall, unsupported claims) | Implemented, 4 documents | `examples/outputs/evaluation-report.json`: precision 0.962, recall 0.962, 1 unsupported claim removed |
+| Offline evaluation against hand-labelled manifests (precision, recall, unsupported claims) | Implemented, 4 documents | `examples/outputs/evaluation-report.json`: precision 0.962, recall 0.962, 1 unsupported claim removed. With 4 documents and 27 proposals these figures show that the method works, not how good the model is: one more error moves precision by about 4 points. Release thresholds are set and tested on the 30-50 document set in Phase 1 |
 | Prompt-injection resistance | Shown with a recorded response only | `trade-surveillance-archive`; must be re-tested against the live model |
-| Hand-off to the Challenge 3 tollgate, signed evidence records (Challenge 4), persistent store | Designed only | Drafts are held in memory |
+| Hand-off to the Design gate: four YAML rules (Challenge 2), four outcomes and a gate decision (Challenge 3), an evidence record with input hash, rule versions, and manifest lineage (Challenge 4) | Implemented, Design gate only | `TollgateEvaluator`; `examples/rules/`; `examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
+| Signed, hash-chained, append-only evidence store; Release gate with scan evidence; exception workflow; ARB routing by risk tier; persistent drafts | Designed only | Drafts and evidence are held in memory; see [ADR 0004](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md) |
 | Enterprise-hosted model, access control and reviewer identity, monitoring dashboards, 30-50 document evaluation set, release thresholds in CI | Designed only | Phases 2-3 of the roadmap |
 
-Validation: 19 automated tests pass (`mvn -f "...\poc\pom.xml" clean verify`). They cover the guardrails, the review rules, the service with fakes, the web error mapping, and an end-to-end run in recorded mode that asserts the evaluation baseline above. The `market-data-ingest` result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.
+Validation: 40 automated tests (`mvn -f "...\poc\pom.xml" clean verify`). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and an end-to-end run from finalised manifest to evidence record. The `market-data-ingest` result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.
 
 ## Trade-offs
 
@@ -141,6 +142,8 @@ Validation: 19 automated tests pass (`mvn -f "...\poc\pom.xml" clean verify`). T
 | Uncited fields | Dropped | Kept with low confidence | Prevents invented facts reaching the gate |
 | Model hosting | Enterprise-approved environment | Public consumer service | Confidential content and data residency |
 | Oversight | Per-field human confirmation | Spot checks | Facts drive control decisions |
+
+Decision records: [ADR 0004, proof of concept scope](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md); [ADR 0005, model behind a port with recorded and live adapters](../../docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md).
 
 ## Risk and Mitigation
 

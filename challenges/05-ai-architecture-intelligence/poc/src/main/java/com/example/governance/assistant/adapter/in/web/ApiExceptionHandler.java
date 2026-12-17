@@ -2,6 +2,7 @@ package com.example.governance.assistant.adapter.in.web;
 
 import com.example.governance.assistant.adapter.in.web.WebDtos.ErrorView;
 import com.example.governance.assistant.application.DraftNotFoundException;
+import com.example.governance.assistant.application.EvidenceNotFoundException;
 import com.example.governance.assistant.application.port.out.AiModelUnavailableException;
 import com.example.governance.assistant.domain.DomainException;
 import org.slf4j.Logger;
@@ -22,6 +23,12 @@ class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     ErrorView notFound(DraftNotFoundException e) {
         return new ErrorView("draft-not-found", e.getMessage());
+    }
+
+    @ExceptionHandler(EvidenceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ErrorView evidenceNotFound(EvidenceNotFoundException e) {
+        return new ErrorView("evidence-not-found", e.getMessage());
     }
 
     @ExceptionHandler(DomainException.class)

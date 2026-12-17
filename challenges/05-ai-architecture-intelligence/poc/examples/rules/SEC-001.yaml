@@ -1,0 +1,36 @@
+id: SEC-001
+version: 1.2.0
+title: Encryption at rest for confidential data
+owner: chief-information-security-officer
+status: active
+effective_from: 2026-10-01
+review_by: 2027-10-01
+rationale: >
+  Confidential data must be protected against unauthorised access to storage
+  media and backups.
+source:
+  standard: Information Security Standard, section 7.2 (synthetic)
+  regulatory_principle: ICT security and data protection (DORA, GDPR)
+scope:
+  gates: [design, release]
+  applies_when:
+    in: { field: data.classification, values: [confidential, strictly-confidential] }
+inputs:
+  design: [security.encryption_at_rest]          # declared in solution.yaml
+  release: [scan.storage_encryption_enabled]     # infrastructure scan; Release gate is designed only
+outcomes:
+  insufficient_information_when:
+    missing: [security.encryption_at_rest]
+  pass_when:
+    equals: { field: security.encryption_at_rest, value: true }
+  otherwise: fail
+exception:
+  allowed: true
+  max_duration_days: 90
+  approver: chief-information-security-officer
+escalation:
+  fail: delivery-team
+  insufficient_information: solution-architect
+  response_working_days: 5
+messages:
+  fail: Confidential data must be encrypted at rest. Enable storage encryption or request an exception.

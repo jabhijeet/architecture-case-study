@@ -4,7 +4,7 @@
 
 Architecture governance today relies on documents, meetings, and individual judgement: it slows delivery, varies by reviewer, and is hard to evidence. We propose one connected system in which standards become owned, versioned rules; every delivery pipeline checks them automatically at a Design and a Release gate; every result and human decision is stored as tamper-evident evidence; AI improves the quality of the inputs under human confirmation; and the same rules check migration plans. Routine compliant change flows in minutes, experts spend their time on genuine risk, and every decision can be traced for audit. The India architecture team engineers and runs the platform, while global architecture and the control functions keep ownership of the standards. The main risk, control functions not taking ownership of their rules, is contained by starting with willing owners and having the India team do the engineering for them.
 
-**Ask.** Approve the three-month Prove phase: two volunteer delivery teams in advisory mode, a named rule owner in each control function for the first rules, and an internal audit walkthrough of the pilot evidence as the exit test. With that evidence, the India Head and the Global Head of Architecture decide at month three whether the Release gate starts blocking.
+**Ask.** Approve the three-month Prove phase: about EUR 0.2 million, a core team of about five people in Pune, a half-time standards architect in Frankfurt, and about 10% of the time of a named rule owner in each of the four control functions. Two volunteer delivery teams run in advisory mode, and an internal audit walkthrough of the pilot evidence is the exit test. Funding is released phase by phase: the full twelve months are estimated at about EUR 1.1 million, and the India Head and the Global Head of Architecture decide at month three, on the evidence, whether to fund the Enforce phase and let the Release gate start blocking.
 
 ## Challenge
 
@@ -78,7 +78,18 @@ Versioned rule bundles; tollgate decisions with four outcomes; linked evidence, 
 
 **Assumptions**: teams deliver through pipelines; control functions will own rules; enterprise data is reachable; a risk-tiering scheme exists.
 
-**Limitations**: automation covers checkable facts only; design quality stays with experts; runtime drift is out of scope; the proof of concept implements one challenge (to be selected), and the rest is designed only. AI assistants were used to draft this design; their use and validation are recorded in the AI prompt log.
+**Limitations**: automation covers checkable facts only; design quality stays with experts; runtime drift is out of scope. AI assistants were used to draft this design; their use and validation are recorded in the AI prompt log, and significant choices are recorded as decision records in `docs/adr/`.
+
+**What is built and what is designed only.** The proof of concept implements Challenge 5 end to end and hands its output to a working slice of Challenges 2 to 4 at the Design gate. Everything else is designed, not built.
+
+| Capability | Status | Where to look |
+|---|---|---|
+| AI drafts the manifest with citations; guardrails; field-by-field human review; offline evaluation (Challenge 5) | Built | `challenges/05-ai-architecture-intelligence/poc/` |
+| Four rules as versioned YAML with owner, scope, outcome conditions, exception policy, and escalation (Challenge 2) | Built, four rules | `poc/examples/rules/` |
+| Deterministic Design gate with pass, fail, exception, and insufficient-information, and a gate decision (Challenge 3) | Built, Design gate only | `TollgateEvaluator`; `poc/README.md` |
+| Evidence record with input hash, rule versions, results, escalations, and manifest lineage (Challenge 4) | Built, unsigned and in memory | `poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
+| Rules repository with schema checks and owner approval in CI; Release gate; signed, append-only evidence store; exception workflow; risk-tier routing to the ARB | Designed only | Challenges 1 to 4 |
+| Exception-review assistant (second AI use case); transition-path method (Challenge 6) | Designed only | Challenges 5 and 6 |
 
 ## Trade-offs
 
@@ -87,6 +98,8 @@ Versioned rule bundles; tollgate decisions with four outcomes; linked evidence, 
 | **Chosen**: modular pipeline (rules, checks, evidence) with in-pipeline checks, central evidence, risk-tiered ARB | Incremental, explainable, vendor-neutral; fast value | Integrity of in-pipeline checks must be engineered | Chosen |
 | **More advanced**: continuous compliance platform with an enterprise architecture knowledge graph, central policy service, and runtime monitoring | Real-time, estate-wide posture | High cost; needs mature data and organisation | Target direction once the foundations prove value |
 | **Status quo plus tooling**: ARB process with a portal and checklists | Low change | Not engineering-led; weak evidence | Rejected |
+
+Decision records: [0001 rule format](../../docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md), [0002 checks in the pipeline](../../docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md), [0003 four outcomes](../../docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md), [0004 proof of concept scope](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md), [0005 model behind a port](../../docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md).
 
 ## Risk and Mitigation
 
@@ -114,9 +127,59 @@ Targets are illustrative.
 
 | Phase | Timeframe | Scope | Milestone |
 |---|---|---|---|
-| 1. Prove | 0-3 months | Rules, check, and evidence for a few rules and two pilot teams, advisory mode; AI evaluation offline | Audit walkthrough of pilot evidence |
+| 1. Prove | 0-3 months | Rules, check, and evidence for a few rules and two pilot teams, advisory mode; AI evaluation offline (the proof of concept is the starting point) | Audit walkthrough of pilot evidence |
 | 2. Enforce | 3-6 months | Blocking at Release; exception workflow; AI pilot; more rules and teams | No deployment without evidence for onboarded teams |
 | 3. Default | 6-12 months | Paved road for all in-scope teams; assurance sampling; transition-path method on one domain | Metrics reviewed in governance forums |
+
+### Team, Effort and Budget
+
+The platform is engineered and run from Pune; the standards and the decisions stay with their owners in Frankfurt. Figures are indicative planning estimates, to be replaced with internal rates and confirmed in the Prove phase.
+
+**Who does what** (full-time equivalent per phase)
+
+| Role | Location | Responsibility | Prove | Enforce | Default |
+|---|---|---|---|---|---|
+| Head of Architecture India | Pune | Accountable for delivery, the India team, and the phase-gate evidence | 0.3 | 0.3 | 0.3 |
+| Lead architect and platform product owner | Pune | Rule and manifest schemas, backlog, pilot-team relationships | 1 | 1 | 1 |
+| Platform engineers | Pune | Rule evaluator, pipeline step, evidence store, templates | 2 | 3 | 3 |
+| AI engineer | Pune | Manifest assistant, evaluation set, monitoring | 1 | 1 | 1 |
+| Integration engineer | Pune | Vendor register, configuration database, and scan adapters | 0 | 1 | 1 |
+| Solution architects | Pune | Onboarding teams, paved road, first-line manifest review | 0.5 | 1 | 2 |
+| Site reliability engineer | Pune | Availability of the gate, alerting, on-call rota | 0 | 0.5 | 1 |
+| Global standards architect | Frankfurt | Rule catalogue, alignment with global standards and ADRs | 0.5 | 0.5 | 0.5 |
+| Rule owners, four control functions (10% each) | Frankfurt | Approve their rules and exceptions; security, data, third-party risk, resilience | 0.4 | 0.4 | 0.4 |
+| ARB chair and Global Head of Architecture (sponsor) | Frankfurt | Escalations, high-risk decisions, phase-gate decisions | 0.15 | 0.2 | 0.2 |
+| Internal audit liaison and compliance | Frankfurt | Evidence format sign-off; EU AI Act classification | 0.2 | 0.1 | 0.1 |
+| **Total** | | | **6.05** | **9.0** | **10.5** |
+
+Pilot and onboarded delivery teams spend about half a day per team per month on manifests and reviews, inside their own budgets.
+
+**Effort and budget by phase** (EUR thousand; assumed fully loaded rates of 6.5 per person-month in Pune and 15 in Frankfurt)
+
+| Phase | Months | Person-months, Pune / Frankfurt | People cost | Run cost (model use, CI, environments) | Enablement and travel | Contingency 15% | Total |
+|---|---|---|---|---|---|---|---|
+| 1. Prove | 0-3 | 14.4 / 3.75 | 150 | 15 | 10 | 26 | **about 200** |
+| 2. Enforce | 3-6 | 23.4 / 3.6 | 206 | 18 | 15 | 36 | **about 275** |
+| 3. Default | 6-12 | 55.8 / 7.2 | 471 | 48 | 20 | 81 | **about 620** |
+| **Twelve months** | | **93.6 / 14.55 (about 108)** | **827** | **81** | **45** | **143** | **about 1,100** |
+
+About 85% of the effort sits in Pune, at under half the cost of the same team in Frankfurt, while the 15% in Frankfurt is the decision-making time that must stay with the standard and control owners. Each phase is funded only after its exit criterion is met, so the committed spend at any time is one phase, at most about EUR 0.6 million.
+
+### Working Across Time Zones
+
+Pune (UTC+5:30) is 4.5 hours ahead of Frankfurt in winter and 3.5 hours in summer, which gives a shared window of about four hours: 13:00 to 17:00 in Pune is 08:30 to 12:30 in Frankfurt in winter (09:30 to 13:30 in summer). Delivery teams in the Americas have no overlap with Pune, so the operating model is asynchronous by default and uses the window only for decisions that need a conversation.
+
+| Cadence | When (Pune / Frankfurt, winter) | Who | Purpose |
+|---|---|---|---|
+| Daily platform stand-up | 13:00 / 08:30, 15 minutes | Pune team; standards architect optional | Blockers that need Frankfurt |
+| Rule review | Asynchronous in the pull request; answer within 2 working days | Rule owners, lead architect | Approve rule changes |
+| Architecture Review Board | Thursday 15:00 / 10:30, 60 minutes | ARB, Pune and Frankfurt members | Escalations, high-risk solutions, exceptions |
+| Steering | Monthly, 15:30 / 11:00 | India Head, Global Head of Architecture | Metrics, risks, funding |
+| Phase-gate review | Months 3, 6, and 12, in person | Steering group, audit liaison | Go or no-go for the next phase |
+
+- **Decisions live in writing.** Rule changes, exceptions, and design choices are made in pull requests and decision records, so nobody waits for a meeting in another time zone.
+- **Response times count in the approver's working days**, and every rule domain has a named deputy approver to cover holidays in either country.
+- **Support follows the working day.** Pune covers the gate from 08:30 to 17:30 IST, which includes the Frankfurt morning. The Frankfurt afternoon and the Americas are covered by an on-call rota from the Enforce phase, and by the fail-safe design: if the gate is unavailable, it blocks or routes to a person rather than passing.
 
 ### Paved Road
 

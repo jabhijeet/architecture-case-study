@@ -15,7 +15,7 @@
     <artifactId>manifest-assistant</artifactId>
     <version>0.1.0</version>
     <name>manifest-assistant</name>
-    <description>Challenge 5 PoC: AI-assisted drafting of a solution manifest from a design document, with deterministic guardrails and human confirmation.</description>
+    <description>Challenge 5 PoC: AI-assisted drafting of a solution manifest from a design document, with deterministic guardrails and human confirmation, handed to a deterministic Design gate that writes an evidence record.</description>
 
     <properties>
         <java.version>21</java.version>
@@ -30,6 +30,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- Reads the YAML rule files of the Design gate (Challenge 2 format). Version managed by the Spring Boot BOM. -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
         </dependency>
         <!-- Official Anthropic SDK, used only by the 'claude' adapter. -->
         <dependency>
