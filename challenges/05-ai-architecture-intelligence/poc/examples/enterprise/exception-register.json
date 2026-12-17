@@ -1,0 +1,13 @@
+{
+  "exceptions": [
+    {
+      "id": "EXC-0007",
+      "solution": "portfolio-risk-service",
+      "rule_id": "RES-004",
+      "status": "approved",
+      "approved_by": "head-of-operational-resilience",
+      "expires": "2027-03-31",
+      "condition": "Move to an active-active deployment before expiry."
+    }
+  ]
+}

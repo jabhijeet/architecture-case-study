@@ -75,7 +75,7 @@ Work in this order. Do not start a later phase until the author confirms the ear
 2. **Design all six challenges** in `challenges/NN-*/solution-design.md`, plus `challenges/00-overview/` showing how they connect. Follow the `solution-design` skill: fixed ten-section structure, small linked examples, and ask the author before making any choice they would have to defend. Record significant choices as ADRs in `docs/adr/`.
 3. **Author chooses one challenge** to implement. Do not pick it for them; offer a recommendation with reasons when asked.
 4. **Implement the PoC** in the chosen challenge's folder (`challenges/NN-*/poc/`), with tests, synthetic inputs, and recorded outputs. Stack: Java 21 LTS, Spring Boot 4.x, Maven; clean (hexagonal) architecture with SOLID principles. Follow the `poc-java-implementation` skill.
-   - **Chosen PoC: Challenge 5** (design document to draft manifest), in `challenges/05-ai-architecture-intelligence/poc/`.
+   - **Chosen PoC: Challenge 5** (design document to draft manifest), in `challenges/05-ai-architecture-intelligence/poc/`, extended with a Design-gate slice of Challenges 2 to 4 (four YAML rules, four outcomes, evidence record); see `docs/adr/0004`.
    - The model sits behind a port with two adapters, selected by `governance.ai.mode`: `recorded` (default; recorded responses, used by all tests) and `claude` (official Anthropic Java SDK, model `claude-opus-5-5`). No silent fallback: on API failure, show the error and switch the flag. Every draft records which mode produced it. Only synthetic documents are sent to the API.
 5. **Presentation**: `index.html` (generated from the designs) for the walkthrough; at most five supporting slides, format to be agreed with the author.
 
@@ -102,6 +102,7 @@ The log is a deliverable read by the reviewers, so it must contain only meaningf
 
 ## Repository layout
 
+- `README.md`: entry point for reviewers: what is where, what is built versus designed, how to run.
 - `Architecture_Case_Study_update_candidate version.docx`: the assignment brief (source of truth).
 - `AGENTS.md`: this file.
 - `CLAUDE.md`: Claude Code specifics; imports this file.
@@ -111,7 +112,7 @@ The log is a deliverable read by the reviewers, so it must contain only meaningf
 - `tools/build_site.py`: builds `index.html` and validates the section structure.
 - `vendor/mermaid/`: pinned Mermaid 12.4.1 build (MIT licence) so diagrams render offline.
 - `docs/ai-prompt-log.md`: the AI prompt log, also rendered as the last page of `index.html`.
-- `docs/adr/`: architecture decision records (created when the first decision is recorded).
+- `docs/adr/`: architecture decision records, indexed in `docs/adr/README.md`.
 - `.claude/skills/`: reusable procedures for the architecture function (listed in `CLAUDE.md`).
 
 ## Commands

@@ -163,6 +163,8 @@ Gate decision: **blocked**, because SEC-001 fails. The declaration said encrypte
 | High-risk solutions | Always ARB review | Automated pass | Keeps a human gate where impact is highest |
 | New rules | Advisory period before blocking | Immediate blocking | Avoids surprise failures; teams can prepare |
 
+Decision record: [ADR 0003, four outcomes with missing information as blocking](../../docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md). The Design gate logic runs in the proof of concept (`TollgateEvaluator` in `challenges/05-ai-architecture-intelligence/poc/`).
+
 ## Risk and Mitigation
 
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |

@@ -181,6 +181,8 @@ The four rules used across this case study:
 | Approval | Owner approval per domain through code review | Central architecture approves all | Keeps accountability with the control function |
 | Testing | Mandatory test cases per outcome | Review only | Prevents silent errors in rule logic |
 
+Decision record: [ADR 0001, represent governance rules as YAML with a small operator set](../../docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md). The four rules run in the proof of concept: `challenges/05-ai-architecture-intelligence/poc/examples/rules/`.
+
 ## Risk and Mitigation
 
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |

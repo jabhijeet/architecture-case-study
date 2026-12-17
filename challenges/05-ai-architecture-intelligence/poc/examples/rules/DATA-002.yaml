@@ -1,0 +1,33 @@
+id: DATA-002
+version: 1.0.0
+title: Data residency for confidential data in public cloud
+owner: chief-data-officer
+status: active
+effective_from: 2026-10-01
+review_by: 2027-10-01
+rationale: >
+  Confidential data hosted in public cloud must stay in approved jurisdictions,
+  so supervisory access and data protection obligations can be met.
+source:
+  standard: Data Management Standard, section 4.1 (synthetic)
+  regulatory_principle: Data protection and cloud outsourcing (GDPR, EBA/ESMA cloud guidelines)
+scope:
+  gates: [design, release]
+  applies_when:
+    all:
+      - equals: { field: hosting.model, value: public-cloud }
+      - in: { field: data.classification, values: [confidential, strictly-confidential] }
+inputs:
+  design: [hosting.model, hosting.region, data.classification]
+outcomes:
+  pass_when:
+    in: { field: hosting.region, values: [eu-central, eu-west, eu-north, eu-south] }
+  otherwise: fail
+exception:
+  allowed: false                                # residency is not waivable at the gate
+escalation:
+  fail: delivery-team
+  insufficient_information: solution-architect
+  response_working_days: 5
+messages:
+  fail: Confidential data in public cloud must be hosted in an approved EU region.

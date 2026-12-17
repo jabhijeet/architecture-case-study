@@ -1,0 +1,36 @@
+id: TPR-003
+version: 2.1.0
+title: Third-party risk assessment completed
+owner: head-of-third-party-risk
+status: active
+effective_from: 2026-10-01
+review_by: 2027-10-01
+rationale: >
+  ICT third-party dependencies must have a completed, current risk assessment
+  before a solution relies on them.
+source:
+  standard: Third-Party Risk Standard, section 3 (synthetic)
+  regulatory_principle: ICT third-party risk (DORA, EBA/ESMA outsourcing guidelines)
+scope:
+  gates: [design, release]
+  applies_when:
+    not_in: { field: dependencies.third_parties, values: [none] }
+inputs:
+  design: [dependencies.third_parties]
+  enrichment: [vendor_register.assessment_status]   # looked up per vendor, never self-declared
+outcomes:
+  insufficient_information_when:
+    any_in: { field: vendor_register.assessment_status, values: [in-progress, not-registered] }
+  pass_when:
+    all_in: { field: vendor_register.assessment_status, values: [approved] }
+  otherwise: fail
+exception:
+  allowed: true
+  max_duration_days: 90
+  approver: head-of-third-party-risk
+escalation:
+  fail: delivery-team
+  insufficient_information: third-party-risk-owner
+  response_working_days: 5
+messages:
+  fail: Every third-party dependency needs an approved, unexpired risk assessment in the vendor register.
