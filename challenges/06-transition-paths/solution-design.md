@@ -144,6 +144,17 @@ Timeframes are indicative.
 - **For architects**: validation checklist per option; decisions recorded as ADRs.
 - **Leaving the paved road**: workshop-only plans require ARB review of intermediate states.
 
+### Developer Tooling
+
+Every intermediate state of a migration is checked against the same rules as the target, from the architect's assistant.
+
+| Job | AI tool | Status |
+|---|---|---|
+| Propose the waves and pre-check every intermediate state | Skill [`plan-transition-wave`](../../developer-kit/skills/plan-transition-wave/SKILL.md) with MCP tool `precheck_manifest` | Built |
+| See real dependencies the manifest does not show | MCP tool `get_dependencies` from the configuration database | Designed |
+
+**Guardrail.** The plan is a proposal; the solution architect and the rule owners validate the sequence and any exception.
+
 ## What If Something Fails
 
 | Failure scenario | Detection | Immediate fallback | Recovery | Owner (role) |
