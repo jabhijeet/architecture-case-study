@@ -26,7 +26,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | Output | Check |
 |---|---|
 | Solution designs | Cross-checked against the brief and its evaluation criteria; worked examples checked rule by rule by hand; the build rejects any design that breaks the agreed structure; author review |
-| Proof of concept | 19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser. The Design gate added in 018 brings the suite to 40 tests; its 17 unit tests and the full gate flow were run against the real rule files, and the full Maven run is pending (018) |
+| Proof of concept | 19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser. After the Design gate (018), the MCP server (020), and the review fixes (021), the suite has 73 tests; all pass in the CI build on GitHub (021) |
 | Demo and worked example | Each demo step checked against the running application; every fact about the real project traced to a named file |
 
 **Still open.**
@@ -560,5 +560,5 @@ The brief allows AI assistants but asks how they were used and how their output 
 
 **Answer.** [ADR 0007](adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md); the [service catalogue](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json) and updated [exception register](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json); the regenerated [evidence record](../challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json); [CI workflow](../.github/workflows/verify.yml); Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.
 
-**Validation.** The suite grows from 57 to 73 tests. The 44 tests that need no framework were run and passed; the full suite, including the Spring end-to-end tests and the check that the evidence record matches the recorded output, runs in CI on the pull request. The `explain_rule` output in the worked example was regenerated from the code. Pending author review.
+**Validation.** The suite grows from 57 to 73 tests. The first CI build ran the full Maven suite on GitHub: 73 tests, no failures, including the Spring end-to-end tests and the check that the evidence record matches the recorded output field by field. The `index.html` freshness check also passed. The `explain_rule` output in the worked example was regenerated from the code. Pending author review.
 
