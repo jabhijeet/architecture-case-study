@@ -18,6 +18,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | Java 21, Spring Boot, and Maven as the stack; a review page for the demo | 003, 015 |
 | Close every gap the review found, including a Design gate in the proof of concept, delivered as a reviewable change | 018 |
 | A costed team plan, phased funding, and a time-zone working model | 019 |
+| Governance in the developer's AI assistant: a working MCP server and agent skills | 020 |
 
 **How output was checked.**
 
@@ -32,7 +33,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 - The live AI mode has not been run against the service; only the recorded mode is verified.
 - Assumed values in the real-project example (risk tier, data classification) need the author's confirmation.
 - Demo timings need a rehearsal.
-- The full Maven test run after the Design gate was added (018) is pending on the author's machine.
+- The full Maven test run after the Design gate (018) and the MCP server (020) were added is pending on the author's machine.
 - The decision records in `docs/adr/` are Proposed until the author accepts them.
 - Budget rates in 019 are planning assumptions, to be replaced with internal rates.
 
@@ -59,6 +60,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | 017 | Demonstration | Real-project example | Unknown facts left empty, so the gate blocks instead of passing |
 | 018 | Review | Gaps against the brief | Fix stale text; add README and decision records; extend the proof of concept to a Design gate with evidence |
 | 019 | Review | Team, effort, and budget | Engineering in Pune, decisions in Frankfurt; funded phase by phase; asynchronous by default |
+| 020 | Review | Developer tooling | Read-only MCP server over the gate's own engine, five agent skills, a worked example |
 
 ## Phase 1: Setup
 
@@ -510,4 +512,28 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Answer.** "Team, Effort and Budget" and "Working Across Time Zones" in the [overview](../challenges/00-overview/solution-design.md); the decision request now states the cost.
 
 **Validation.** Totals and phase sums recomputed by script. Rates and allocations are planning assumptions, to be confirmed with internal rates. Pending author review.
+
+### PROMPT-020: Governance in the developer's AI assistant
+
+*2026-12-18 · Claude, Claude Opus 5.5 · All challenges, proof of concept*
+
+**Context.** The designs automate governance for the pipeline, but developers increasingly ask an AI assistant in the IDE first. Without governance in that assistant, it answers from general knowledge.
+
+**Ask.**
+> Add a section to each challenge on how architects can make developers' lives easier with a supporting MCP server, agent skills, or other AI tools. Build a working MCP server in the proof of concept, add the skills, and include an example of how to use the MCP server, the skills, and other AI tools.
+
+**Decision.** A read-and-advise MCP server over the gate's own evaluator and rule bundle, with six tools, and five agent skills, one per governance procedure. No tool confirms, runs the binding gate, approves, or activates anything. The server supports the current protocol version and the earlier initialize-based versions so every assistant in use can connect.
+
+**Why this option and not that.**
+
+| Option | Verdict | Reason |
+|---|---|---|
+| Read-and-advise MCP server and versioned skills on open standards | Chosen | One answer everywhere, any assistant, decisions stay with people |
+| A plugin for one assistant or IDE | Rejected | Vendor lock-in and duplicated logic |
+| Let the assistant also confirm manifests and run the gate | Rejected | Moves control decisions to an agent and breaks segregation of duties |
+| An MCP library dependency | Rejected | Its versions for the current framework could not be confirmed; the protocol is small enough to implement and test directly |
+
+**Answer.** MCP server in the [proof of concept](../challenges/05-ai-architecture-intelligence/poc/README.md); [developer kit](../developer-kit/README.md) with five skills; [worked example](../examples/developer-tooling.md); a "Developer Tooling" subsection in every design; [ADR 0006](adr/0006-expose-governance-to-ai-assistants-through-a-read-only-mcp-server.md).
+
+**Validation.** Protocol details checked against the current MCP specification (2026-07-28) and the Claude Code documentation for adding servers and skills. The 13 MCP unit tests, with the evaluator and rule-loader tests, were run and passed (30 tests); the tool outputs in the worked example were produced by the code. The Spring end-to-end tests and the full suite of 57 are pending on the author's machine. Pending author review.
 

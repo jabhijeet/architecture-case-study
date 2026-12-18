@@ -203,6 +203,18 @@ Timeframes are indicative.
 - **Local dry run**: the same check can run on a developer's machine against the manifest before pushing.
 - **Leaving the paved road**: none for the check itself; disputes go through the exception route.
 
+### Developer Tooling
+
+Developers find out before the gate, not at it. The pre-check runs the gate's own evaluator, rule bundle, enrichment, and exceptions, so it can never disagree with the gate.
+
+| Job | AI tool | Status |
+|---|---|---|
+| "Will my change pass?" | MCP tool `precheck_manifest`: the four outcomes per rule and the predicted gate decision, marked advisory | Built |
+| Understand and fix each non-pass outcome | Skill [`precheck-design-gate`](../../developer-kit/skills/precheck-design-gate/SKILL.md): explains each fail, insufficient-information, and exception, names the owner, and never suggests hiding a fact | Built |
+| Check before pushing | The same check as a pre-commit hook and a pull-request comment | Designed |
+
+**Guardrail.** A pre-check is never stored and never counts as evidence; only the gate on a reviewer-confirmed manifest is binding.
+
 ## What If Something Fails
 
 | Failure scenario | Detection | Immediate fallback | Recovery | Owner (role) |

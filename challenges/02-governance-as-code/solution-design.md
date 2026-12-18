@@ -223,6 +223,18 @@ Timeframes are indicative.
 - **Leaving the paved road**: a standard that cannot be a rule is marked "manual review" in the catalogue, with the reviewing role named.
 - **Ownership**: the India platform team maintains the schema, evaluator, and templates.
 
+### Developer Tooling
+
+The rules are code, so developers and rule authors work on them with the same AI tools as on any other code, and the assistant explains them on demand.
+
+| Job | AI tool | Status |
+|---|---|---|
+| "Which rules apply to me, and why?" | MCP tools `list_rules` and `explain_rule` (rationale, scope, facts read, outcomes, exception policy, owner, escalation) | Built |
+| Turn a sentence of a standard into a draft rule with test cases | Skill [`propose-governance-rule`](../../developer-kit/skills/propose-governance-rule/SKILL.md): checks the requirement is checkable, drafts the YAML, flags missing manifest fields, prepares the pull request for the owner | Built |
+| Catch rule errors while writing | JSON Schema for rule files in the editor; the same schema runs in CI | Designed |
+
+**Guardrail.** The assistant drafts; only the rule owner approves the pull request that makes a rule active.
+
 ## What If Something Fails
 
 | Failure scenario | Detection | Immediate fallback | Recovery | Owner (role) |

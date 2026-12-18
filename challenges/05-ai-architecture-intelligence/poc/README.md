@@ -35,7 +35,7 @@ Commands run from the repository root. The application finds `examples/` relativ
 mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" clean verify
 ```
 
-There are 40 tests, all running in recorded mode with no network access: 19 for drafting and review, and 21 for the Design gate (rule evaluator, YAML rule loading, and an end-to-end run that finalises a manifest and checks the evidence record). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
+There are 57 tests, all running in recorded mode with no network access: 19 for drafting and review, 21 for the Design gate (rule evaluator, YAML rule loading, and an end-to-end run that finalises a manifest and checks the evidence record), and 17 for the MCP server (protocol handling in both protocol versions, every tool, the origin check, and an end-to-end run through Spring). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
 
 ## Run the demo (recorded mode, default)
 
@@ -76,6 +76,7 @@ mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" spring-boot:run 
 | `POST /api/v1/evaluations` | Score the model against the labelled set |
 | `POST /api/v1/drafts/{id}/design-gate` | Run the Design gate on a finalised manifest; returns the evidence record. Returns 409 while the draft is open |
 | `GET /api/v1/evidence/{evidenceId}` | Read an evidence record back |
+| `POST /mcp` | MCP endpoint for AI assistants (Streamable HTTP); see below |
 
 ## Recorded inputs and outputs
 
@@ -119,4 +120,26 @@ The code follows hexagonal architecture (`com.example.governance.assistant`):
 | Deterministic evaluator: scope, then insufficient-information, then pass, then exception lookup; missing facts never pass | Release gate checks against infrastructure scans (SEC-001 `scan.storage_encryption_enabled`) |
 | Enrichment from the mock vendor register; exception lookup with expiry against a mock register | Exception request and approval workflow; ARB routing by risk tier (the manifest has no risk tier yet) |
 | Evidence record with input hash, rule bundle and versions, per-rule results, gate decision, escalations, and manifest lineage | Signing, hash chaining, and an append-only central store; records are held in memory here |
+
+## MCP server for AI assistants
+
+The same service exposes its governance capabilities to AI assistants at `POST /mcp`, using the Model Context Protocol over Streamable HTTP. It speaks both the current protocol version (2026-07-28, stateless, with `server/discover`) and the earlier versions that start with `initialize` (2025-03-26 to 2025-11-25), so current and older assistants can connect.
+
+```bash
+claude mcp add --transport http architecture-governance http://localhost:8080/mcp
+```
+
+| Tool | Purpose | Writes? |
+|---|---|---|
+| `list_rules`, `explain_rule` | Understand the released rules | No |
+| `list_manifest_fields` | The manifest schema and accepted values | No |
+| `precheck_manifest` | Advisory Design gate run on draft values, with the gate's own evaluator | No |
+| `draft_manifest` | AI draft of `solution.yaml` from a synthetic design document, with citations | Creates an unconfirmed draft |
+| `get_evidence` | Read a Design gate evidence record | No |
+
+There is no tool to confirm fields, finalise, run the binding gate, or approve anything. Requests from a browser on another origin are refused (403), as the transport requires, and `GET /mcp` returns 405 because no server-initiated stream is offered. Skills that use these tools, setup for teams, and the guardrails are in [`developer-kit/`](../../../developer-kit/README.md); a worked example is in [`examples/developer-tooling.md`](../../../examples/developer-tooling.md).
+
+| Built | Designed only |
+|---|---|
+| Six tools, both protocol eras, header validation, origin check, unit and end-to-end tests | Authentication (OAuth or enterprise identity), per-tool audit log, rate limits, one shared endpoint per environment |
 

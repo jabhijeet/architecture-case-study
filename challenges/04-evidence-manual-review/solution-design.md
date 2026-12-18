@@ -181,6 +181,18 @@ Timeframes are indicative.
 - **For reviewers**: a review view showing the assessment, facts, rule rationale, and checklist; decisions recorded in the same place.
 - **For auditors**: read-only access and saved queries by solution, rule, and period.
 
+### Developer Tooling
+
+Evidence and exceptions stop being documents to chase and become answers the assistant can fetch and drafts it can prepare.
+
+| Job | AI tool | Status |
+|---|---|---|
+| Read what the gate decided, on which facts and rule versions | MCP tool `get_evidence` | Built |
+| Prepare a complete, time-limited exception request | Skill [`request-exception`](../../developer-kit/skills/request-exception/SKILL.md): checks the rule allows exceptions, keeps the duration within the rule's maximum, names the approver | Built |
+| Give approvers and auditors a summary of a request or an evidence trail | Exception-review assistant (Challenge 5, second use case) and an evidence summary for auditors | Designed |
+
+**Guardrail.** No tool approves an exception; the workflow enforces that the requester is not the approver.
+
 ## What If Something Fails
 
 | Failure scenario | Detection | Immediate fallback | Recovery | Owner (role) |

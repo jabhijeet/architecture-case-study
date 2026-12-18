@@ -14,6 +14,7 @@ import com.example.governance.assistant.adapter.out.persistence.InMemoryDraftRep
 import com.example.governance.assistant.adapter.out.rules.YamlRuleBundleSource;
 import com.example.governance.assistant.application.AssessDesignGateService;
 import com.example.governance.assistant.application.DraftManifestService;
+import com.example.governance.assistant.application.GovernanceQueryService;
 import com.example.governance.assistant.application.EvaluateExtractionService;
 import com.example.governance.assistant.application.ReviewDraftService;
 import com.example.governance.assistant.application.port.out.DraftRepository;
@@ -144,5 +145,12 @@ public class AssistantConfiguration {
         AtomicInteger sequence = new AtomicInteger();
         return new AssessDesignGateService(drafts, rules, vendors, exceptions, evidence, new TollgateEvaluator(),
                 clock, () -> "EVD-%06d".formatted(sequence.incrementAndGet()));
+    }
+
+    /** Read-only queries and the advisory pre-check for developer tooling (the MCP endpoint). */
+    @Bean
+    GovernanceQueryService governanceQueryService(RuleBundleSource rules, VendorAssessments vendors,
+                                                  ExceptionRegister exceptions, Clock clock) {
+        return new GovernanceQueryService(rules, vendors, exceptions, new TollgateEvaluator(), clock);
     }
 }

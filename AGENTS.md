@@ -108,6 +108,7 @@ The log is a deliverable read by the reviewers, so it must contain only meaningf
 - `CLAUDE.md`: Claude Code specifics; imports this file.
 - `challenges/00-overview/` to `challenges/06-transition-paths/`: one folder per challenge, each with `solution-design.md`; the PoC goes in the chosen challenge's folder.
 - `examples/`: free-form worked examples (no fixed section structure), rendered after the designs in `index.html`.
+- `developer-kit/`: MCP setup, tool catalogue, and agent skills for delivery teams (not the author's own `.claude/skills/`).
 - `index.html`: generated presentation of all designs. Never edit by hand.
 - `tools/build_site.py`: builds `index.html` and validates the section structure.
 - `vendor/mermaid/`: pinned Mermaid 12.4.1 build (MIT licence) so diagrams render offline.
