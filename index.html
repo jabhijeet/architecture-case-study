@@ -183,12 +183,12 @@
 <td><code>poc/examples/rules/</code></td>
 </tr>
 <tr>
-<td>Deterministic Design gate with pass, fail, exception, and insufficient-information, and a gate decision (Challenge 3)</td>
+<td>Deterministic Design gate with pass, fail, exception, and insufficient-information, and a gate decision, for a solution in the service catalogue; exceptions re-checked against each rule's policy (Challenge 3)</td>
 <td>Built, Design gate only</td>
 <td><code>TollgateEvaluator</code>; <code>poc/README.md</code></td>
 </tr>
 <tr>
-<td>Evidence record with input hash, rule versions, results, escalations, and manifest lineage (Challenge 4)</td>
+<td>Evidence record with input hash, rule versions and bundle digest, exceptions considered, results, escalations, and manifest lineage (Challenge 4)</td>
 <td>Built, unsigned and in memory</td>
 <td><code>poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json</code></td>
 </tr>
@@ -199,7 +199,7 @@
 </tr>
 <tr>
 <td>MCP server for AI assistants (six read-and-advise tools) and five agent skills for delivery teams</td>
-<td>Built, local and unauthenticated</td>
+<td>Built, bound to localhost and unauthenticated</td>
 <td><code>developer-kit/</code>; <code>poc/README.md</code></td>
 </tr>
 <tr>
@@ -240,7 +240,7 @@
 </tr>
 </tbody>
 </table>
-<p>Decision records: <a href="docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md">0001 rule format</a>, <a href="docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md">0002 checks in the pipeline</a>, <a href="docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md">0003 four outcomes</a>, <a href="docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md">0004 proof of concept scope</a>, <a href="docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md">0005 model behind a port</a>.</p>
+<p>Decision records: <a href="docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md">0001 rule format</a>, <a href="docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md">0002 checks in the pipeline</a>, <a href="docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md">0003 four outcomes</a>, <a href="docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md">0004 proof of concept scope</a>, <a href="docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md">0005 model behind a port</a>, <a href="docs/adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md">0007 catalogue solution IDs and exception re-checks</a>.</p>
 <h2 id="c00-risk-and-mitigation">Risk and Mitigation</h2>
 <table>
 <thead>
@@ -1963,7 +1963,8 @@ cases:
 <ul>
 <li>Enriched solution data (manifest plus enterprise facts, Challenge 1), hashed.</li>
 <li>Rule bundle at the centrally pinned version (Challenge 2).</li>
-<li>Exception register (Challenge 4).</li>
+<li>Exception register (Challenge 4). The gate does not trust it blindly: an exception covers a fail only if it was approved by the role the rule names, runs no longer than the rule's <code>max_duration_days</code>, was granted against the same major version of the rule, and has not expired. Otherwise the fail stands and the reason is recorded.</li>
+<li>Solution ID from the service catalogue, never a document or repository name. The gate runs only if the person who confirmed the manifest is an accountable reviewer for that solution, so a team cannot borrow another solution's exception.</li>
 <li>Solution risk tier.</li>
 </ul>
 <p>Example, the Challenge 1 solution at the Release gate (synthetic):</p>
@@ -2346,7 +2347,7 @@ exceptions:
 <ul>
 <li><strong>Four record types</strong>, all JSON with published schemas: assessment (automated gate run), exception, decision (human approval or rejection), and assurance (sample review). They link by ID.</li>
 <li><strong>Central architecture governance repository</strong>: append-only, written only by pipeline and workflow identities; records are signed and hash-chained per solution, so any change or deletion is detectable.</li>
-<li><strong>Reproducible</strong>: each assessment stores the input hash and the input snapshot, the rule bundle version, and the per-rule results, so it can be re-run and compared.</li>
+<li><strong>Reproducible</strong>: each assessment stores the input hash and the input snapshot, the rule bundle version and a digest of the released rule files, every exception the gate considered as it stood in the register, and the per-rule results, so it can be re-run and compared. A rule edited without a version change shows up as a different digest.</li>
 <li><strong>Manual review is designed, not left over</strong>: a defined list of review types, each with a trigger, a reviewer role, a checklist, and the record it produces.</li>
 <li><strong>Exception process</strong>: request, owner review, time-boxed approval with conditions, expiry tracking, re-assessment.</li>
 </ul>
@@ -2928,7 +2929,7 @@ provenance:
 <td><code>trade-surveillance-archive</code>; must be re-tested against the live model</td>
 </tr>
 <tr>
-<td>Hand-off to the Design gate: four YAML rules (Challenge 2), four outcomes and a gate decision (Challenge 3), an evidence record with input hash, rule versions, and manifest lineage (Challenge 4)</td>
+<td>Hand-off to the Design gate for a catalogue solution: four YAML rules with lifecycle and exception policy (Challenge 2), four outcomes, exceptions re-checked against the rule's policy, and a gate decision (Challenge 3), an evidence record with input hash, rule versions and bundle digest, exceptions considered, and manifest lineage (Challenge 4)</td>
 <td>Implemented, Design gate only</td>
 <td><code>TollgateEvaluator</code>; <code>examples/rules/</code>; <code>examples/outputs/portfolio-risk-service.design-gate-evidence.json</code></td>
 </tr>
@@ -2944,7 +2945,7 @@ provenance:
 </tr>
 </tbody>
 </table>
-<p>Validation: 57 automated tests (<code>mvn -f &quot;...\poc\pom.xml&quot; clean verify</code>). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and an end-to-end run from finalised manifest to evidence record, and the MCP server for AI assistants in both protocol versions. The <code>market-data-ingest</code> result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.</p>
+<p>Validation: 73 automated tests, run on every pull request by the repository's CI workflow (<code>mvn -f &quot;...\poc\pom.xml&quot; clean verify</code>). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and exception validity (wrong approver, too long, older major version), the catalogue binding (unknown solution, reviewer not accountable), an end-to-end run from finalised manifest to evidence record compared with the recorded output, and the MCP server for AI assistants in both protocol versions. The <code>market-data-ingest</code> result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.</p>
 <h2 id="c05-trade-offs">Trade-offs</h2>
 <h3 id="c05-alternative-designs">Alternative designs</h3>
 <table>
@@ -3692,7 +3693,8 @@ Passes when: every value of vendor_register.assessment_status is one of approved
 Otherwise: fail. Every third-party dependency needs an approved, unexpired risk assessment in the vendor register.
 Facts read: dependencies.third_parties, vendor_register.assessment_status
 Missing facts: insufficient-information, never pass
-Exceptions: allowed, approved by head-of-third-party-risk; only a fail can be covered
+In force from: 2026-10-01; owner review due by 2027-10-01
+Exceptions: allowed, approved by head-of-third-party-risk for at most 90 days; only a fail can be covered; an exception granted against an earlier major version of the rule does not apply
 Escalation: fail to delivery-team, insufficient-information to third-party-risk-owner, within 5 working days
 </code></pre>
 <blockquote>
@@ -4192,6 +4194,10 @@ resilience:
 <td>Governance in the developer's AI assistant: a working MCP server and agent skills</td>
 <td>020</td>
 </tr>
+<tr>
+<td>An independent code and architecture review of both changes, with every finding fixed before the demo</td>
+<td>021</td>
+</tr>
 </tbody>
 </table>
 <p><strong>How output was checked.</strong></p>
@@ -4222,7 +4228,7 @@ resilience:
 <li>The live AI mode has not been run against the service; only the recorded mode is verified.</li>
 <li>Assumed values in the real-project example (risk tier, data classification) need the author's confirmation.</li>
 <li>Demo timings need a rehearsal.</li>
-<li>The full Maven test run after the Design gate (018) and the MCP server (020) were added is pending on the author's machine.</li>
+<li>The full Maven test run now happens in CI on every pull request (021); the author should also run it once locally on Windows.</li>
 <li>The decision records in <code>docs/adr/</code> are Proposed until the author accepts them.</li>
 <li>Budget rates in 019 are planning assumptions, to be replaced with internal rates.</li>
 </ul>
@@ -4356,6 +4362,12 @@ resilience:
 <td>Review</td>
 <td>Developer tooling</td>
 <td>Read-only MCP server over the gate's own engine, five agent skills, a worked example</td>
+</tr>
+<tr>
+<td>021</td>
+<td>Review</td>
+<td>Independent review of the changes</td>
+<td>Gate keyed on catalogue solutions; exceptions re-checked against each rule; reproducible evidence; tests run in CI</td>
 </tr>
 </tbody>
 </table>
@@ -5114,6 +5126,43 @@ resilience:
 </table>
 <p><strong>Answer.</strong> MCP server in the <a href="challenges/05-ai-architecture-intelligence/poc/README.md">proof of concept</a>; <a href="developer-kit/README.md">developer kit</a> with five skills; <a href="examples/developer-tooling.md">worked example</a>; a &quot;Developer Tooling&quot; subsection in every design; <a href="docs/adr/0006-expose-governance-to-ai-assistants-through-a-read-only-mcp-server.md">ADR 0006</a>.</p>
 <p><strong>Validation.</strong> Protocol details checked against the current MCP specification (2026-07-28) and the Claude Code documentation for adding servers and skills. The 13 MCP unit tests, with the evaluator and rule-loader tests, were run and passed (30 tests); the tool outputs in the worked example were produced by the code. The Spring end-to-end tests and the full suite of 57 are pending on the author's machine. Pending author review.</p>
+<h3 id="log-prompt-021-independent-review-of-the-changes-then-fix-every-finding">PROMPT-021: Independent review of the changes, then fix every finding</h3>
+<p><em>2026-12-18 · Claude, Claude Opus 5.5 · Challenges 2 to 5, proof of concept</em></p>
+<p><strong>Context.</strong> Two large changes (the Design gate in 018 and the developer tooling in 020) had been merged or opened without a reviewer and without an automated build.</p>
+<p><strong>Ask.</strong></p>
+<blockquote>
+<p>Review both pull requests as an independent reviewer, from the position of a principal software engineer and architecture lead. Then fix every finding.</p>
+</blockquote>
+<p><strong>Decision.</strong> Eight findings fixed. The gate now runs for a solution ID from the service catalogue, and only if the person who confirmed the manifest is accountable for that solution. Every exception is re-checked at the gate against the rule's own policy: named approver, maximum duration, same major rule version, not expired. Evidence adds the rule bundle digest and every exception considered, and the input hash can no longer be imitated by separators in values. Rules carry status and dates that the loader and the gate enforce. The service listens on localhost only. A CI workflow runs the full test suite and checks that <code>index.html</code> is current.</p>
+<p><strong>Why this option and not that.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fix the controls in the gate itself, where the decision is taken</td>
+<td>Chosen</td>
+<td>Simple to explain; the evidence shows what was checked; does not depend on another system being right</td>
+</tr>
+<tr>
+<td>Trust the exception workflow to enforce approver and duration</td>
+<td>Rejected</td>
+<td>A register defect would waive a control silently, and it does not stop a team borrowing another solution's exception</td>
+</tr>
+<tr>
+<td>Signed exceptions and identity-bound reviewers now</td>
+<td>Rejected for now</td>
+<td>Needs enterprise identity and signing that the proof of concept does not have; kept as the production design</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Answer.</strong> <a href="docs/adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md">ADR 0007</a>; the <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json">service catalogue</a> and updated <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json">exception register</a>; the regenerated <a href="challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json">evidence record</a>; <a href=".github/workflows/verify.yml">CI workflow</a>; Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.</p>
+<p><strong>Validation.</strong> The suite grows from 57 to 73 tests. The 44 tests that need no framework were run and passed; the full suite, including the Spring end-to-end tests and the check that the evidence record matches the recorded output, runs in CI on the pull request. The <code>explain_rule</code> output in the worked example was regenerated from the code. Pending author review.</p>
 </article>
 </main>
 <script src="vendor/mermaid/mermaid.min.js"></script>

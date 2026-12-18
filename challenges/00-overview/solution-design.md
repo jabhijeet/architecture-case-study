@@ -86,10 +86,10 @@ Versioned rule bundles; tollgate decisions with four outcomes; linked evidence, 
 |---|---|---|
 | AI drafts the manifest with citations; guardrails; field-by-field human review; offline evaluation (Challenge 5) | Built | `challenges/05-ai-architecture-intelligence/poc/` |
 | Four rules as versioned YAML with owner, scope, outcome conditions, exception policy, and escalation (Challenge 2) | Built, four rules | `poc/examples/rules/` |
-| Deterministic Design gate with pass, fail, exception, and insufficient-information, and a gate decision (Challenge 3) | Built, Design gate only | `TollgateEvaluator`; `poc/README.md` |
-| Evidence record with input hash, rule versions, results, escalations, and manifest lineage (Challenge 4) | Built, unsigned and in memory | `poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
+| Deterministic Design gate with pass, fail, exception, and insufficient-information, and a gate decision, for a solution in the service catalogue; exceptions re-checked against each rule's policy (Challenge 3) | Built, Design gate only | `TollgateEvaluator`; `poc/README.md` |
+| Evidence record with input hash, rule versions and bundle digest, exceptions considered, results, escalations, and manifest lineage (Challenge 4) | Built, unsigned and in memory | `poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
 | Rules repository with schema checks and owner approval in CI; Release gate; signed, append-only evidence store; exception workflow; risk-tier routing to the ARB | Designed only | Challenges 1 to 4 |
-| MCP server for AI assistants (six read-and-advise tools) and five agent skills for delivery teams | Built, local and unauthenticated | `developer-kit/`; `poc/README.md` |
+| MCP server for AI assistants (six read-and-advise tools) and five agent skills for delivery teams | Built, bound to localhost and unauthenticated | `developer-kit/`; `poc/README.md` |
 | Exception-review assistant (second AI use case); transition-path method (Challenge 6) | Designed only | Challenges 5 and 6 |
 
 ## Trade-offs
@@ -100,7 +100,7 @@ Versioned rule bundles; tollgate decisions with four outcomes; linked evidence, 
 | **More advanced**: continuous compliance platform with an enterprise architecture knowledge graph, central policy service, and runtime monitoring | Real-time, estate-wide posture | High cost; needs mature data and organisation | Target direction once the foundations prove value |
 | **Status quo plus tooling**: ARB process with a portal and checklists | Low change | Not engineering-led; weak evidence | Rejected |
 
-Decision records: [0001 rule format](../../docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md), [0002 checks in the pipeline](../../docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md), [0003 four outcomes](../../docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md), [0004 proof of concept scope](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md), [0005 model behind a port](../../docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md).
+Decision records: [0001 rule format](../../docs/adr/0001-represent-governance-rules-as-yaml-with-a-small-operator-set.md), [0002 checks in the pipeline](../../docs/adr/0002-run-tollgate-checks-inside-each-delivery-pipeline.md), [0003 four outcomes](../../docs/adr/0003-treat-missing-information-as-a-blocking-outcome.md), [0004 proof of concept scope](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md), [0005 model behind a port](../../docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md), [0007 catalogue solution IDs and exception re-checks](../../docs/adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md).
 
 ## Risk and Mitigation
 

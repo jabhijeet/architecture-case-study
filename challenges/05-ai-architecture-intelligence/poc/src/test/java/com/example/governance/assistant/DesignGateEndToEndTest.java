@@ -6,15 +6,25 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * The confirmed manifest goes through the Design gate with the released rule bundle and the mock enterprise
- * registers, and leaves an evidence record. The clock is fixed so the exception expiry check is repeatable.
+ * The confirmed manifest goes through the Design gate for a catalogue solution with the released rule bundle and the
+ * mock enterprise registers, and leaves an evidence record. The clock is fixed so the exception checks are repeatable,
+ * and the evidence record is compared with the recorded output in {@code examples/outputs}, so the two cannot drift.
  */
 @SpringBootTest(properties = {"governance.ai.mode=recorded", "governance.clock=2026-12-04T12:00:00Z"})
 @AutoConfigureMockMvc
@@ -23,16 +33,42 @@ class DesignGateEndToEndTest {
     private static final String[] AI_FIELDS = {"hosting.model", "hosting.region", "data.classification",
             "data.personal_data", "security.encryption_at_rest", "dependencies.third_parties"};
 
+    private static final Path RECORDED_EVIDENCE =
+            Path.of("examples", "outputs", "portfolio-risk-service.design-gate-evidence.json");
+
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private ObjectMapper mapper;
 
     @Test
     void openDraftCannotGoToTheGate() throws Exception {
         String id = draft("portfolio-risk-service");
 
-        mvc.perform(post("/api/v1/drafts/" + id + "/design-gate"))
+        mvc.perform(gate(id, "portfolio-risk-service"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("review-rule-violated"));
+    }
+
+    @Test
+    void manifestConfirmedByReviewerNotAccountableForTheSolutionIsRefused() throws Exception {
+        String id = draft("portfolio-risk-service");
+        confirmAiFields(id, "architect.b");
+        finalise(id, "architect.b");
+
+        mvc.perform(gate(id, "portfolio-risk-service"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("reviewer-not-accountable"));
+    }
+
+    @Test
+    void solutionNotInTheCatalogueIsRefused() throws Exception {
+        String id = draft("portfolio-risk-service");
+
+        mvc.perform(gate(id, "renamed-copy-of-risk-service"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("Unknown solution")));
     }
 
     @Test
@@ -43,7 +79,7 @@ class DesignGateEndToEndTest {
         review(id, "{\"field\":\"resilience.rto_hours\",\"action\":\"EDIT\",\"value\":\"4\",\"reviewer\":\"architect.a\"}");
         finalise(id);
 
-        String evidence = mvc.perform(post("/api/v1/drafts/" + id + "/design-gate"))
+        String evidence = mvc.perform(gate(id, "portfolio-risk-service"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.gate").value("design"))
                 .andExpect(jsonPath("$.ruleBundle").value("governance-rules@1.4.0"))
@@ -59,7 +95,10 @@ class DesignGateEndToEndTest {
                 .andExpect(jsonPath("$.manifest.confirmedBy").value("architect.a"))
                 .andExpect(jsonPath("$.manifest.draftingMode").value("recorded"))
                 .andExpect(jsonPath("$.manifest.fieldSources['resilience.rto_hours']").value("HUMAN_ENTERED"))
+                .andExpect(jsonPath("$.exceptionsConsidered[0].ruleVersion").value("1.1.0"))
                 .andReturn().getResponse().getContentAsString();
+        assertThat(withoutEvidenceId(mapper.readTree(evidence)))
+                .isEqualTo(withoutEvidenceId(mapper.readTree(Files.readString(RECORDED_EVIDENCE))));
         String evidenceId = evidence.replaceAll("(?s).*\"evidenceId\":\"(EVD-\\d+)\".*", "$1");
 
         mvc.perform(get("/api/v1/evidence/" + evidenceId))
@@ -73,7 +112,7 @@ class DesignGateEndToEndTest {
         confirmAiFields(id);
         finalise(id);
 
-        mvc.perform(post("/api/v1/drafts/" + id + "/design-gate"))
+        mvc.perform(gate(id, "portfolio-risk-service"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.gateDecision").value("blocked"))
                 .andExpect(jsonPath("$.results[3].outcome").value("insufficient-information"))
@@ -97,15 +136,34 @@ class DesignGateEndToEndTest {
     }
 
     private void confirmAiFields(String id) throws Exception {
+        confirmAiFields(id, "architect.a");
+    }
+
+    private void confirmAiFields(String id, String reviewer) throws Exception {
         for (String field : AI_FIELDS) {
-            review(id, "{\"field\":\"" + field + "\",\"action\":\"CONFIRM\",\"reviewer\":\"architect.a\"}");
+            review(id, "{\"field\":\"" + field + "\",\"action\":\"CONFIRM\",\"reviewer\":\"" + reviewer + "\"}");
         }
     }
 
     private void finalise(String id) throws Exception {
+        finalise(id, "architect.a");
+    }
+
+    private void finalise(String id, String reviewer) throws Exception {
         mvc.perform(post("/api/v1/drafts/" + id + "/finalize").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"reviewer\":\"architect.a\"}"))
+                        .content("{\"reviewer\":\"" + reviewer + "\"}"))
                 .andExpect(status().isOk());
+    }
+
+    private static MockHttpServletRequestBuilder gate(String draftId, String solution) {
+        return post("/api/v1/drafts/" + draftId + "/design-gate").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"solution\":\"" + solution + "\"}");
+    }
+
+    /** The evidence ID depends on how many gate runs happened before in the same application context. */
+    private static JsonNode withoutEvidenceId(JsonNode evidence) {
+        ((ObjectNode) evidence).remove("evidenceId");
+        return evidence;
     }
 
     private void review(String id, String json) throws Exception {

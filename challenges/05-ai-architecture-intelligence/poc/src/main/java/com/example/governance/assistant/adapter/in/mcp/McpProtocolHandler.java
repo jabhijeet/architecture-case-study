@@ -49,15 +49,15 @@ final class McpProtocolHandler {
         this.serverVersion = serverVersion;
     }
 
-    /**
-     * @param body   the parsed JSON-RPC message
-     * @param header case-insensitive lookup of an HTTP request header
-     */
     /** Convenience for tests: headers as a plain map with exact names. */
     McpResponse handle(Map<String, Object> body, Map<String, String> headers) {
         return handle(body, name -> Optional.ofNullable(headers.get(name)));
     }
 
+    /**
+     * @param body   the parsed JSON-RPC message
+     * @param header case-insensitive lookup of an HTTP request header
+     */
     McpResponse handle(Map<String, Object> body, Function<String, Optional<String>> header) {
         if (body == null || !"2.0".equals(body.get("jsonrpc")) || !(body.get("method") instanceof String method)) {
             return error(400, null, INVALID_REQUEST, "Expected a JSON-RPC 2.0 request or notification", null);

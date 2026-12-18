@@ -62,7 +62,8 @@ final class GovernanceTools {
                                 + "enrichment, and exceptions as the real gate. Advisory only: nothing is stored and it "
                                 + "is not evidence. Missing facts return insufficient-information, never pass.",
                         schema(Map.of(
-                                "solution", prop("string", "Solution name, for example portfolio-risk-service"),
+                                "solution", prop("string", "Solution ID from the service catalogue, for "
+                                        + "example portfolio-risk-service"),
                                 "fields", Map.of("type", "object",
                                         "description", "Manifest values keyed by field, for example "
                                                 + "{\"hosting.model\": \"public-cloud\"}",
@@ -113,8 +114,12 @@ final class GovernanceTools {
                 + "Otherwise: fail. " + r.failMessage() + "\n"
                 + "Facts read: " + String.join(", ", r.fieldsUsed()) + "\n"
                 + "Missing facts: insufficient-information, never pass\n"
+                + "In force from: " + r.lifecycle().effectiveFrom() + "; owner review due by "
+                + r.lifecycle().reviewBy() + "\n"
                 + "Exceptions: " + (r.exceptionAllowed()
-                ? "allowed, approved by " + r.exceptionApprover() + "; only a fail can be covered"
+                ? "allowed, approved by " + r.exceptionApprover() + " for at most "
+                + r.exceptionPolicy().maxDurationDays() + " days; only a fail can be covered; an exception granted "
+                + "against an earlier major version of the rule does not apply"
                 : "not allowed") + "\n"
                 + "Escalation: fail to " + r.escalateFail() + ", insufficient-information to "
                 + r.escalateInsufficient() + ", within " + r.responseWorkingDays() + " working days\n";

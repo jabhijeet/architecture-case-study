@@ -3,7 +3,8 @@
   "solution": "portfolio-risk-service",
   "gate": "design",
   "ruleBundle": "governance-rules@1.4.0",
-  "inputsSha256": "112e1067aab3c6345e84b03f5fa199bfc9d0f55a50fcebf5befec07bce75bcd0",
+  "ruleBundleSha256": "a5db29890e88083525de89b79aa6b7a60edd5f8c6479b5f59be9b99250f3e608",
+  "inputsSha256": "b2ef185416ea03755299946dbac81e1e27b15a34c26379576891455b3f549fbe",
   "inputs": {
     "data.classification": ["confidential"],
     "data.personal_data": ["false"],
@@ -16,6 +17,7 @@
     "vendor_register.assessment_status": ["approved"]
   },
   "manifest": {
+    "documentName": "portfolio-risk-service",
     "documentSha256": "97863d28457d8d7c99994d4677e092e45aeda177c2268343bdd263cc4b3729b4",
     "draftingMode": "recorded",
     "model": "recorded-response",
@@ -33,6 +35,18 @@
       "resilience.rto_hours": "HUMAN_ENTERED"
     }
   },
+  "exceptionsConsidered": [
+    {
+      "id": "EXC-0007",
+      "solution": "portfolio-risk-service",
+      "ruleId": "RES-004",
+      "ruleVersion": "1.1.0",
+      "approvedBy": "head-of-operational-resilience",
+      "approvedOn": "2026-11-02",
+      "expires": "2027-03-31",
+      "condition": "Move to an active-active deployment before expiry."
+    }
+  ],
   "results": [
     {
       "ruleId": "SEC-001",
@@ -101,4 +115,3 @@
   "assessedAt": "2026-12-04T12:00:00Z",
   "integrity": "unsigned in the proof of concept; signing and the append-only store are designed only"
 }
-

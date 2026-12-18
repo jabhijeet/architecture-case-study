@@ -82,7 +82,8 @@ Check results carry the reason, the facts used, and the fix guidance from the ru
 
 - Enriched solution data (manifest plus enterprise facts, Challenge 1), hashed.
 - Rule bundle at the centrally pinned version (Challenge 2).
-- Exception register (Challenge 4).
+- Exception register (Challenge 4). The gate does not trust it blindly: an exception covers a fail only if it was approved by the role the rule names, runs no longer than the rule's `max_duration_days`, was granted against the same major version of the rule, and has not expired. Otherwise the fail stands and the reason is recorded.
+- Solution ID from the service catalogue, never a document or repository name. The gate runs only if the person who confirmed the manifest is an accountable reviewer for that solution, so a team cannot borrow another solution's exception.
 - Solution risk tier.
 
 Example, the Challenge 1 solution at the Release gate (synthetic):

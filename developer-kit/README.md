@@ -49,5 +49,5 @@ Deliberately not offered: confirming or editing fields, finalising a manifest, r
 - **Advice, not decisions.** Pre-checks say "advisory" in every answer; only the gate on a reviewer-confirmed manifest is binding.
 - **Same engine.** The pre-check uses the gate's own evaluator and rule bundle, so a developer is never told one thing by the assistant and another by the gate.
 - **Missing facts never pass.** The skills tell the assistant to leave unknown facts empty rather than guess them.
-- **Local and safe by default.** The endpoint refuses requests from other web origins (DNS-rebinding protection) and exposes no write tool beyond creating an unconfirmed draft. Production adds authentication and per-tool audit logging.
+- **Local by default.** The service listens on 127.0.0.1 only, so other machines cannot reach it; the endpoint also refuses requests from other web origins (DNS-rebinding protection) and exposes no write tool beyond creating an unconfirmed draft. It has no authentication, so do not expose it on a network. Production adds authentication through enterprise identity and per-tool audit logging.
 - **Owned like code.** The platform team owns the MCP server; skill changes go through pull-request review, like rules.

@@ -19,6 +19,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | Close every gap the review found, including a Design gate in the proof of concept, delivered as a reviewable change | 018 |
 | A costed team plan, phased funding, and a time-zone working model | 019 |
 | Governance in the developer's AI assistant: a working MCP server and agent skills | 020 |
+| An independent code and architecture review of both changes, with every finding fixed before the demo | 021 |
 
 **How output was checked.**
 
@@ -33,7 +34,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 - The live AI mode has not been run against the service; only the recorded mode is verified.
 - Assumed values in the real-project example (risk tier, data classification) need the author's confirmation.
 - Demo timings need a rehearsal.
-- The full Maven test run after the Design gate (018) and the MCP server (020) were added is pending on the author's machine.
+- The full Maven test run now happens in CI on every pull request (021); the author should also run it once locally on Windows.
 - The decision records in `docs/adr/` are Proposed until the author accepts them.
 - Budget rates in 019 are planning assumptions, to be replaced with internal rates.
 
@@ -61,6 +62,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | 018 | Review | Gaps against the brief | Fix stale text; add README and decision records; extend the proof of concept to a Design gate with evidence |
 | 019 | Review | Team, effort, and budget | Engineering in Pune, decisions in Frankfurt; funded phase by phase; asynchronous by default |
 | 020 | Review | Developer tooling | Read-only MCP server over the gate's own engine, five agent skills, a worked example |
+| 021 | Review | Independent review of the changes | Gate keyed on catalogue solutions; exceptions re-checked against each rule; reproducible evidence; tests run in CI |
 
 ## Phase 1: Setup
 
@@ -536,4 +538,27 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Answer.** MCP server in the [proof of concept](../challenges/05-ai-architecture-intelligence/poc/README.md); [developer kit](../developer-kit/README.md) with five skills; [worked example](../examples/developer-tooling.md); a "Developer Tooling" subsection in every design; [ADR 0006](adr/0006-expose-governance-to-ai-assistants-through-a-read-only-mcp-server.md).
 
 **Validation.** Protocol details checked against the current MCP specification (2026-07-28) and the Claude Code documentation for adding servers and skills. The 13 MCP unit tests, with the evaluator and rule-loader tests, were run and passed (30 tests); the tool outputs in the worked example were produced by the code. The Spring end-to-end tests and the full suite of 57 are pending on the author's machine. Pending author review.
+
+### PROMPT-021: Independent review of the changes, then fix every finding
+
+*2026-12-18 · Claude, Claude Opus 5.5 · Challenges 2 to 5, proof of concept*
+
+**Context.** Two large changes (the Design gate in 018 and the developer tooling in 020) had been merged or opened without a reviewer and without an automated build.
+
+**Ask.**
+> Review both pull requests as an independent reviewer, from the position of a principal software engineer and architecture lead. Then fix every finding.
+
+**Decision.** Eight findings fixed. The gate now runs for a solution ID from the service catalogue, and only if the person who confirmed the manifest is accountable for that solution. Every exception is re-checked at the gate against the rule's own policy: named approver, maximum duration, same major rule version, not expired. Evidence adds the rule bundle digest and every exception considered, and the input hash can no longer be imitated by separators in values. Rules carry status and dates that the loader and the gate enforce. The service listens on localhost only. A CI workflow runs the full test suite and checks that `index.html` is current.
+
+**Why this option and not that.**
+
+| Option | Verdict | Reason |
+|---|---|---|
+| Fix the controls in the gate itself, where the decision is taken | Chosen | Simple to explain; the evidence shows what was checked; does not depend on another system being right |
+| Trust the exception workflow to enforce approver and duration | Rejected | A register defect would waive a control silently, and it does not stop a team borrowing another solution's exception |
+| Signed exceptions and identity-bound reviewers now | Rejected for now | Needs enterprise identity and signing that the proof of concept does not have; kept as the production design |
+
+**Answer.** [ADR 0007](adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md); the [service catalogue](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json) and updated [exception register](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json); the regenerated [evidence record](../challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json); [CI workflow](../.github/workflows/verify.yml); Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.
+
+**Validation.** The suite grows from 57 to 73 tests. The 44 tests that need no framework were run and passed; the full suite, including the Spring end-to-end tests and the check that the evidence record matches the recorded output, runs in CI on the pull request. The `explain_rule` output in the worked example was regenerated from the code. Pending author review.
 
