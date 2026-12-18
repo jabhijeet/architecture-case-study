@@ -8,12 +8,14 @@ import com.example.governance.assistant.adapter.out.evidence.InMemoryEvidenceSto
 import com.example.governance.assistant.adapter.out.examples.ExampleFiles;
 import com.example.governance.assistant.adapter.out.examples.FileExampleCatalogue;
 import com.example.governance.assistant.adapter.out.examples.JsonExceptionRegister;
+import com.example.governance.assistant.adapter.out.examples.JsonSolutionCatalogue;
 import com.example.governance.assistant.adapter.out.examples.JsonVendorAssessments;
 import com.example.governance.assistant.adapter.out.examples.JsonVendorRegister;
 import com.example.governance.assistant.adapter.out.persistence.InMemoryDraftRepository;
 import com.example.governance.assistant.adapter.out.rules.YamlRuleBundleSource;
 import com.example.governance.assistant.application.AssessDesignGateService;
 import com.example.governance.assistant.application.DraftManifestService;
+import com.example.governance.assistant.application.GovernanceQueryService;
 import com.example.governance.assistant.application.EvaluateExtractionService;
 import com.example.governance.assistant.application.ReviewDraftService;
 import com.example.governance.assistant.application.port.out.DraftRepository;
@@ -22,6 +24,7 @@ import com.example.governance.assistant.application.port.out.ExampleCatalogue;
 import com.example.governance.assistant.application.port.out.ExceptionRegister;
 import com.example.governance.assistant.application.port.out.ManifestDraftingModel;
 import com.example.governance.assistant.application.port.out.RuleBundleSource;
+import com.example.governance.assistant.application.port.out.SolutionCatalogue;
 import com.example.governance.assistant.application.port.out.VendorAssessments;
 import com.example.governance.assistant.application.port.out.VendorRegister;
 import com.example.governance.assistant.domain.DraftGuardrails;
@@ -126,6 +129,11 @@ public class AssistantConfiguration {
     }
 
     @Bean
+    SolutionCatalogue solutionCatalogue(ExampleFiles files, ObjectMapper mapper) {
+        return new JsonSolutionCatalogue(files, mapper);
+    }
+
+    @Bean
     ExceptionRegister exceptionRegister(ExampleFiles files, ObjectMapper mapper) {
         return new JsonExceptionRegister(files, mapper);
     }
@@ -136,13 +144,21 @@ public class AssistantConfiguration {
     }
 
     @Bean
-    AssessDesignGateService assessDesignGateService(DraftRepository drafts, RuleBundleSource rules,
-                                                    VendorAssessments vendors, ExceptionRegister exceptions,
-                                                    EvidenceStore evidence, Clock clock) {
+    AssessDesignGateService assessDesignGateService(DraftRepository drafts, SolutionCatalogue catalogue,
+                                                    RuleBundleSource rules, VendorAssessments vendors,
+                                                    ExceptionRegister exceptions, EvidenceStore evidence, Clock clock) {
         // Load once at start-up so an invalid rule file stops the application, not the demo.
         rules.load();
         AtomicInteger sequence = new AtomicInteger();
-        return new AssessDesignGateService(drafts, rules, vendors, exceptions, evidence, new TollgateEvaluator(),
-                clock, () -> "EVD-%06d".formatted(sequence.incrementAndGet()));
+        return new AssessDesignGateService(drafts, catalogue, rules, vendors, exceptions, evidence,
+                new TollgateEvaluator(), clock, () -> "EVD-%06d".formatted(sequence.incrementAndGet()));
+    }
+
+    /** Read-only queries and the advisory pre-check for developer tooling (the MCP endpoint). */
+    @Bean
+    GovernanceQueryService governanceQueryService(SolutionCatalogue catalogue, RuleBundleSource rules,
+                                                  VendorAssessments vendors, ExceptionRegister exceptions,
+                                                  Clock clock) {
+        return new GovernanceQueryService(catalogue, rules, vendors, exceptions, new TollgateEvaluator(), clock);
     }
 }

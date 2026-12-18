@@ -30,8 +30,12 @@ public record Facts(Map<String, List<String>> values) {
         return Optional.ofNullable(values.get(field));
     }
 
+    /**
+     * The value of a single-valued fact. Empty when the fact is missing or holds anything other than exactly one
+     * value, so a single-value check on a list never silently reads only its first element.
+     */
     public Optional<String> single(String field) {
-        return list(field).filter(l -> !l.isEmpty()).map(l -> l.get(0));
+        return list(field).filter(l -> l.size() == 1).map(l -> l.get(0));
     }
 
     /** Readable value for evidence and messages, or {@code (missing)}. */
@@ -39,15 +43,26 @@ public record Facts(Map<String, List<String>> values) {
         return list(field).map(l -> String.join(", ", l)).orElse("(missing)");
     }
 
-    /** SHA-256 over the sorted facts, recorded in evidence so the assessment can be reproduced and compared later. */
+    /**
+     * SHA-256 over the sorted facts, recorded in evidence so the assessment can be reproduced and compared later.
+     * Every key and value is written with its length first, so no value can imitate a separator: the facts
+     * {@code ["a,b"]} and {@code ["a", "b"]} give different hashes.
+     */
     public String sha256() {
         StringBuilder canonical = new StringBuilder();
-        values.forEach((key, list) -> canonical.append(key).append('=').append(String.join(",", list)).append('\n'));
+        values.forEach((key, list) -> {
+            lengthPrefixed(canonical, key).append(list.size()).append(':');
+            list.forEach(v -> lengthPrefixed(canonical, v));
+        });
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(canonical.toString().getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required by every Java runtime", e);
         }
+    }
+
+    private static StringBuilder lengthPrefixed(StringBuilder out, String text) {
+        return out.append(text.length()).append(':').append(text);
     }
 }

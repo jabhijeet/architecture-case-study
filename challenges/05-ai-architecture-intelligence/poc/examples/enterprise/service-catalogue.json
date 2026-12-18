@@ -1,0 +1,28 @@
+{
+  "solutions": [
+    {
+      "id": "client-reporting-portal",
+      "name": "Client reporting portal",
+      "owner_team": "client-channels",
+      "accountable_reviewers": ["architect.a", "architect.c"]
+    },
+    {
+      "id": "market-data-ingest",
+      "name": "Market data ingest",
+      "owner_team": "market-data-platform",
+      "accountable_reviewers": ["architect.a", "architect.b"]
+    },
+    {
+      "id": "portfolio-risk-service",
+      "name": "Portfolio risk service",
+      "owner_team": "risk-engineering",
+      "accountable_reviewers": ["architect.a"]
+    },
+    {
+      "id": "trade-surveillance-archive",
+      "name": "Trade surveillance archive",
+      "owner_team": "surveillance-engineering",
+      "accountable_reviewers": ["architect.a", "architect.c"]
+    }
+  ]
+}

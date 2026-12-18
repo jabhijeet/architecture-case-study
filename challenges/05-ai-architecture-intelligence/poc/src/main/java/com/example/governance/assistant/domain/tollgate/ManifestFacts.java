@@ -27,8 +27,17 @@ public final class ManifestFacts {
     }
 
     public static Facts from(ConfirmedManifest manifest, Function<String, Optional<String>> vendorAssessmentStatus) {
+        return fromValues(manifest.values(), vendorAssessmentStatus);
+    }
+
+    /**
+     * Facts from manifest values that no reviewer has confirmed yet, used by the advisory pre-check only.
+     * The binding gate always starts from a {@link ConfirmedManifest}.
+     */
+    public static Facts fromValues(Map<ManifestField, String> manifestValues,
+                                   Function<String, Optional<String>> vendorAssessmentStatus) {
         Map<String, List<String>> values = new LinkedHashMap<>();
-        manifest.values().forEach((field, value) -> values.put(field.key(), split(field, value)));
+        manifestValues.forEach((field, value) -> values.put(field.key(), split(field, value)));
 
         List<String> vendors = values.getOrDefault(ManifestField.THIRD_PARTIES.key(), List.of());
         if (!vendors.isEmpty() && !vendors.equals(List.of("none"))) {

@@ -14,7 +14,12 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +29,8 @@ import java.util.stream.Collectors;
 /**
  * Loads the rule bundle from YAML files in the format of Challenge 2: {@code bundle.yaml} names the bundle, its
  * version and its rules; each rule is {@code <rule-id>.yaml}. An invalid rule stops loading with a clear message,
- * the equivalent of the schema check that blocks a rule release in CI.
+ * the equivalent of the schema check that blocks a rule release in CI. A released bundle holds only active rules,
+ * and each file's {@code id} must match its file name. The bundle digest covers the exact bytes of every file.
  */
 public class YamlRuleBundleSource implements RuleBundleSource {
 
@@ -36,16 +42,30 @@ public class YamlRuleBundleSource implements RuleBundleSource {
 
     @Override
     public RuleBundle load() {
-        Map<String, Object> bundle = read(rulesDir.resolve("bundle.yaml"));
+        MessageDigest digest = sha256();
+        Map<String, Object> bundle = parse(bytes(rulesDir.resolve("bundle.yaml"), digest), "bundle.yaml");
         List<GovernanceRule> rules = new ArrayList<>();
         for (Object id : list(bundle, "rules", "bundle.yaml")) {
-            rules.add(parseRule(read(rulesDir.resolve(id + ".yaml")), id.toString()));
+            String file = id.toString();
+            if (!file.matches("[A-Z]+-\\d+")) {
+                throw new IllegalStateException("bundle.yaml lists an invalid rule ID: " + file);
+            }
+            rules.add(parseRule(parse(bytes(rulesDir.resolve(file + ".yaml"), digest), file), file));
         }
-        return new RuleBundle(text(bundle, "bundle", "bundle.yaml"), text(bundle, "version", "bundle.yaml"), rules);
+        return new RuleBundle(text(bundle, "bundle", "bundle.yaml"), text(bundle, "version", "bundle.yaml"), rules,
+                HexFormat.of().formatHex(digest.digest()));
     }
 
     static GovernanceRule parseRule(Map<String, Object> rule, String file) {
         try {
+            String id = text(rule, "id", file);
+            if (!id.equals(file)) {
+                throw new IllegalArgumentException("id '" + id + "' does not match the file name");
+            }
+            String status = text(rule, "status", file);
+            if (!"active".equals(status)) {
+                throw new IllegalArgumentException("status is '" + status + "'; a released bundle holds only active rules");
+            }
             Map<String, Object> scope = map(rule, "scope", file);
             Map<String, Object> outcomes = map(rule, "outcomes", file);
             if (!"fail".equals(String.valueOf(outcomes.get("otherwise")))) {
@@ -58,18 +78,18 @@ public class YamlRuleBundleSource implements RuleBundleSource {
                     .map(g -> Gate.fromLabel(g.toString()))
                     .collect(Collectors.toSet());
             return new GovernanceRule(
-                    text(rule, "id", file),
+                    id,
                     text(rule, "version", file),
                     text(rule, "title", file),
                     text(rule, "owner", file),
                     String.valueOf(rule.getOrDefault("rationale", "")).trim(),
+                    new GovernanceRule.Lifecycle(date(rule, "effective_from", file), date(rule, "review_by", file)),
                     gates,
                     scope.containsKey("applies_when") ? condition(scope.get("applies_when"), file) : null,
                     outcomes.containsKey("insufficient_information_when")
                             ? condition(outcomes.get("insufficient_information_when"), file) : null,
                     condition(outcomes.get("pass_when"), file),
-                    Boolean.TRUE.equals(exception.get("allowed")),
-                    exception.containsKey("approver") ? exception.get("approver").toString() : null,
+                    exceptionPolicy(exception),
                     text(escalation, "fail", file),
                     text(escalation, "insufficient_information", file),
                     escalation.containsKey("response_working_days")
@@ -78,6 +98,31 @@ public class YamlRuleBundleSource implements RuleBundleSource {
         } catch (RuntimeException e) {
             throw new IllegalStateException("Invalid rule file " + file + ".yaml: " + e.getMessage(), e);
         }
+    }
+
+    private static GovernanceRule.ExceptionPolicy exceptionPolicy(Map<String, Object> exception) {
+        if (!Boolean.TRUE.equals(exception.get("allowed"))) {
+            return GovernanceRule.ExceptionPolicy.notAllowed();
+        }
+        Object approver = exception.get("approver");
+        Object days = exception.get("max_duration_days");
+        if (approver == null || days == null) {
+            throw new IllegalArgumentException("exception.allowed is true, so exception.approver and "
+                    + "exception.max_duration_days are required");
+        }
+        return new GovernanceRule.ExceptionPolicy(true, approver.toString(), Integer.parseInt(days.toString()));
+    }
+
+    /** SnakeYAML reads an unquoted ISO date as a date; a quoted one as text. Both are accepted. */
+    private static LocalDate date(Map<String, Object> node, String key, String file) {
+        Object value = node.get(key);
+        if (value instanceof java.util.Date d) {
+            return d.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
+        }
+        if (value == null) {
+            throw new IllegalArgumentException("'" + key + "' is required in " + file);
+        }
+        return LocalDate.parse(value.toString());
     }
 
     /** One operator per condition map, from the small rule language: exists checks are expressed with 'missing'. */
@@ -177,17 +222,34 @@ public class YamlRuleBundleSource implements RuleBundleSource {
         return node.get(key) instanceof Map<?, ?> child ? (Map<String, Object>) child : Map.of();
     }
 
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> read(Path file) {
+    /** Reads a file and adds its name and length-prefixed bytes to the bundle digest. */
+    private static byte[] bytes(Path file, MessageDigest digest) {
         try {
-            String text = Files.readString(file, StandardCharsets.UTF_8);
-            Object parsed = new Yaml(new SafeConstructor(new LoaderOptions())).load(text);
-            if (!(parsed instanceof Map<?, ?>)) {
-                throw new IllegalStateException("Expected a YAML mapping in " + file);
-            }
-            return (Map<String, Object>) parsed;
+            byte[] content = Files.readAllBytes(file);
+            String header = file.getFileName() + ":" + content.length + ":";
+            digest.update(header.getBytes(StandardCharsets.UTF_8));
+            digest.update(content);
+            return content;
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read rule file " + file, e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parse(byte[] content, String file) {
+        Object parsed = new Yaml(new SafeConstructor(new LoaderOptions()))
+                .load(new String(content, StandardCharsets.UTF_8));
+        if (!(parsed instanceof Map<?, ?>)) {
+            throw new IllegalStateException("Expected a YAML mapping in " + file);
+        }
+        return (Map<String, Object>) parsed;
+    }
+
+    private static MessageDigest sha256() {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required by every Java runtime", e);
         }
     }
 }

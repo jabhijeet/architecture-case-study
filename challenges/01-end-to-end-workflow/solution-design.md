@@ -264,6 +264,19 @@ Timeframes are indicative.
 - **Leaving the paved road**: a team that cannot use the shared step goes to the ARB for a one-off assessment and records equivalent evidence manually; this is tracked as an exception with an expiry.
 - **Ownership**: the India architecture platform team versions and maintains the template; changes follow the same review and release process as the rules.
 
+### Developer Tooling
+
+Developers see where their solution stands in the workflow from their AI assistant, through the governance MCP server, instead of asking the architecture team. The gate itself runs only in the pipeline.
+
+| Developer job | AI tool | Status |
+|---|---|---|
+| Write the manifest at the start of the workflow | Skill [`prepare-solution-manifest`](../../developer-kit/skills/prepare-solution-manifest/SKILL.md) with MCP tools `list_manifest_fields` and `draft_manifest` | Built |
+| See the last gate result and why | MCP tool `get_evidence` | Built |
+| See open escalations and what blocks the next gate | MCP tool `get_gate_status` (latest evidence per solution and gate, open escalations with owner and due date) | Designed |
+| Get the result where code is reviewed | Pipeline step posts a pull-request comment with the outcome per rule and a link to the evidence record | Designed |
+
+**Guardrail.** Assistants read the workflow state; they cannot move a solution through a gate. Setup and a worked example: [developer kit](../../developer-kit/README.md).
+
 ## What If Something Fails
 
 Principle: **automation failure never results in a silent pass.** When the governance step cannot decide, the gate is blocked or routed to a person.

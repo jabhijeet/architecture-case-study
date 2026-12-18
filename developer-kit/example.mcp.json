@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "architecture-governance": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    }
+  }
+}

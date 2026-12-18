@@ -118,11 +118,11 @@ The PoC in `poc/` (Java 21, Spring Boot, hexagonal architecture; run instruction
 | Field-by-field human review; finalise blocked until every AI proposal is decided; per-field provenance in `solution.yaml` | Implemented | `ManifestDraft`; `examples/outputs/portfolio-risk-service.solution.yaml` |
 | Offline evaluation against hand-labelled manifests (precision, recall, unsupported claims) | Implemented, 4 documents | `examples/outputs/evaluation-report.json`: precision 0.962, recall 0.962, 1 unsupported claim removed. With 4 documents and 27 proposals these figures show that the method works, not how good the model is: one more error moves precision by about 4 points. Release thresholds are set and tested on the 30-50 document set in Phase 1 |
 | Prompt-injection resistance | Shown with a recorded response only | `trade-surveillance-archive`; must be re-tested against the live model |
-| Hand-off to the Design gate: four YAML rules (Challenge 2), four outcomes and a gate decision (Challenge 3), an evidence record with input hash, rule versions, and manifest lineage (Challenge 4) | Implemented, Design gate only | `TollgateEvaluator`; `examples/rules/`; `examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
+| Hand-off to the Design gate for a catalogue solution: four YAML rules with lifecycle and exception policy (Challenge 2), four outcomes, exceptions re-checked against the rule's policy, and a gate decision (Challenge 3), an evidence record with input hash, rule versions and bundle digest, exceptions considered, and manifest lineage (Challenge 4) | Implemented, Design gate only | `TollgateEvaluator`; `examples/rules/`; `examples/outputs/portfolio-risk-service.design-gate-evidence.json` |
 | Signed, hash-chained, append-only evidence store; Release gate with scan evidence; exception workflow; ARB routing by risk tier; persistent drafts | Designed only | Drafts and evidence are held in memory; see [ADR 0004](../../docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md) |
 | Enterprise-hosted model, access control and reviewer identity, monitoring dashboards, 30-50 document evaluation set, release thresholds in CI | Designed only | Phases 2-3 of the roadmap |
 
-Validation: 40 automated tests (`mvn -f "...\poc\pom.xml" clean verify`). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and an end-to-end run from finalised manifest to evidence record. The `market-data-ingest` result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.
+Validation: 73 automated tests, run on every pull request by the repository's CI workflow (`mvn -f "...\poc\pom.xml" clean verify`). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and exception validity (wrong approver, too long, older major version), the catalogue binding (unknown solution, reviewer not accountable), an end-to-end run from finalised manifest to evidence record compared with the recorded output, and the MCP server for AI assistants in both protocol versions. The `market-data-ingest` result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.
 
 ## Trade-offs
 
@@ -183,6 +183,18 @@ Timeframes are indicative.
 - **For teams**: one command or pull-request label generates the draft manifest with citations and questions.
 - **For reviewers**: side-by-side view of field, citation, and confidence; confirm or edit per field.
 - **Leaving the paved road**: teams may write the manifest by hand; the gate treats both identically.
+
+### Developer Tooling
+
+The manifest assistant is available where developers work, not only in the review page, through the MCP server of the proof of concept.
+
+| Job | AI tool | Status |
+|---|---|---|
+| Draft `solution.yaml` from a design document, with a citation per value | MCP tool `draft_manifest`, used by the skill [`prepare-solution-manifest`](../../developer-kit/skills/prepare-solution-manifest/SKILL.md) | Built |
+| Know which fields exist and what they accept | MCP tool `list_manifest_fields` | Built |
+| Connect any MCP-capable assistant | Streamable HTTP endpoint `/mcp`, current and earlier protocol versions | Built |
+
+**Guardrail.** The tool creates an unconfirmed draft; confirming each field stays in the review page with a named reviewer. The model's mode and prompt version stay on the draft and flow into the evidence. See [ADR 0006](../../docs/adr/0006-expose-governance-to-ai-assistants-through-a-read-only-mcp-server.md).
 
 ## What If Something Fails
 

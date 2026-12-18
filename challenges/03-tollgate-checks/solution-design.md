@@ -82,7 +82,8 @@ Check results carry the reason, the facts used, and the fix guidance from the ru
 
 - Enriched solution data (manifest plus enterprise facts, Challenge 1), hashed.
 - Rule bundle at the centrally pinned version (Challenge 2).
-- Exception register (Challenge 4).
+- Exception register (Challenge 4). The gate does not trust it blindly: an exception covers a fail only if it was approved by the role the rule names, runs no longer than the rule's `max_duration_days`, was granted against the same major version of the rule, and has not expired. Otherwise the fail stands and the reason is recorded.
+- Solution ID from the service catalogue, never a document or repository name. The gate runs only if the person who confirmed the manifest is an accountable reviewer for that solution, so a team cannot borrow another solution's exception.
 - Solution risk tier.
 
 Example, the Challenge 1 solution at the Release gate (synthetic):
@@ -202,6 +203,18 @@ Timeframes are indicative.
 - **For teams**: the check runs automatically in the pipeline template; results show reason, facts, fix guidance, and a one-click exception request.
 - **Local dry run**: the same check can run on a developer's machine against the manifest before pushing.
 - **Leaving the paved road**: none for the check itself; disputes go through the exception route.
+
+### Developer Tooling
+
+Developers find out before the gate, not at it. The pre-check runs the gate's own evaluator, rule bundle, enrichment, and exceptions, so it can never disagree with the gate.
+
+| Job | AI tool | Status |
+|---|---|---|
+| "Will my change pass?" | MCP tool `precheck_manifest`: the four outcomes per rule and the predicted gate decision, marked advisory | Built |
+| Understand and fix each non-pass outcome | Skill [`precheck-design-gate`](../../developer-kit/skills/precheck-design-gate/SKILL.md): explains each fail, insufficient-information, and exception, names the owner, and never suggests hiding a fact | Built |
+| Check before pushing | The same check as a pre-commit hook and a pull-request comment | Designed |
+
+**Guardrail.** A pre-check is never stored and never counts as evidence; only the gate on a reviewer-confirmed manifest is binding.
 
 ## What If Something Fails
 

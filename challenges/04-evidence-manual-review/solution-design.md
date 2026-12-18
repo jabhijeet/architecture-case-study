@@ -22,7 +22,7 @@ The design must show:
 
 - **Four record types**, all JSON with published schemas: assessment (automated gate run), exception, decision (human approval or rejection), and assurance (sample review). They link by ID.
 - **Central architecture governance repository**: append-only, written only by pipeline and workflow identities; records are signed and hash-chained per solution, so any change or deletion is detectable.
-- **Reproducible**: each assessment stores the input hash and the input snapshot, the rule bundle version, and the per-rule results, so it can be re-run and compared.
+- **Reproducible**: each assessment stores the input hash and the input snapshot, the rule bundle version and a digest of the released rule files, every exception the gate considered as it stood in the register, and the per-rule results, so it can be re-run and compared. A rule edited without a version change shows up as a different digest.
 - **Manual review is designed, not left over**: a defined list of review types, each with a trigger, a reviewer role, a checklist, and the record it produces.
 - **Exception process**: request, owner review, time-boxed approval with conditions, expiry tracking, re-assessment.
 
@@ -180,6 +180,18 @@ Timeframes are indicative.
 - **For teams**: evidence is written automatically; exceptions are requested from the failing result in one step.
 - **For reviewers**: a review view showing the assessment, facts, rule rationale, and checklist; decisions recorded in the same place.
 - **For auditors**: read-only access and saved queries by solution, rule, and period.
+
+### Developer Tooling
+
+Evidence and exceptions stop being documents to chase and become answers the assistant can fetch and drafts it can prepare.
+
+| Job | AI tool | Status |
+|---|---|---|
+| Read what the gate decided, on which facts and rule versions | MCP tool `get_evidence` | Built |
+| Prepare a complete, time-limited exception request | Skill [`request-exception`](../../developer-kit/skills/request-exception/SKILL.md): checks the rule allows exceptions, keeps the duration within the rule's maximum, names the approver | Built |
+| Give approvers and auditors a summary of a request or an evidence trail | Exception-review assistant (Challenge 5, second use case) and an evidence summary for auditors | Designed |
+
+**Guardrail.** No tool approves an exception; the workflow enforces that the requester is not the approver.
 
 ## What If Something Fails
 

@@ -9,30 +9,34 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The record of one gate run (Challenge 4): the inputs and their hash, the rule bundle and every rule version,
- * the per-rule outcomes, the gate decision, the escalations, and how each manifest fact was decided.
+ * The record of one gate run (Challenge 4): the catalogue solution, the inputs and their hash, the rule bundle with
+ * its digest and every rule version, the exceptions considered, the per-rule outcomes, the gate decision, the
+ * escalations, and how each manifest fact was decided. Together these are enough to re-run the assessment.
  * In the proof of concept it is stored in memory and not signed; signing and the append-only store are designed only.
  */
 public record EvidenceRecord(String evidenceId, String solution, Gate gate, String ruleBundle,
-                             String inputsSha256, Map<String, List<String>> inputs, ManifestLineage manifest,
+                             String ruleBundleSha256, String inputsSha256, Map<String, List<String>> inputs,
+                             ManifestLineage manifest, List<ApprovedException> exceptionsConsidered,
                              List<RuleResult> results, GateDecision gateDecision, List<Escalation> escalations,
                              Instant assessedAt) {
 
     public EvidenceRecord {
         inputs = Collections.unmodifiableMap(new LinkedHashMap<>(inputs));
+        exceptionsConsidered = List.copyOf(exceptionsConsidered);
         results = List.copyOf(results);
         escalations = List.copyOf(escalations);
     }
 
-    public static EvidenceRecord of(String evidenceId, ConfirmedManifest manifest, Facts facts,
+    public static EvidenceRecord of(String evidenceId, Solution solution, ConfirmedManifest manifest, Facts facts,
                                     GateAssessment assessment, Instant assessedAt) {
         List<Escalation> escalations = assessment.results().stream()
                 .filter(r -> r.escalateTo() != null)
                 .map(r -> new Escalation(r.ruleId(), r.outcome(), r.escalateTo(), r.responseWorkingDays()))
                 .toList();
-        return new EvidenceRecord(evidenceId, manifest.documentName(), assessment.gate(), assessment.ruleBundle(),
-                facts.sha256(), facts.values(), ManifestLineage.of(manifest), assessment.results(),
-                assessment.decision(), escalations, assessedAt);
+        return new EvidenceRecord(evidenceId, solution.id(), assessment.gate(), assessment.ruleBundle(),
+                assessment.ruleBundleSha256(), facts.sha256(), facts.values(), ManifestLineage.of(manifest),
+                assessment.exceptionsConsidered(), assessment.results(), assessment.decision(), escalations,
+                assessedAt);
     }
 
     /** Where the escalation goes and how fast the owner must respond. */
@@ -40,13 +44,15 @@ public record EvidenceRecord(String evidenceId, String solution, Gate gate, Stri
     }
 
     /** Traceability back to the document, the model, and the reviewer (Challenge 5 lineage). */
-    public record ManifestLineage(String documentSha256, String draftingMode, String model, String promptVersion,
+    public record ManifestLineage(String documentName, String documentSha256, String draftingMode, String model,
+                                  String promptVersion,
                                   String confirmedBy, Instant confirmedAt, Map<String, String> fieldSources) {
 
         static ManifestLineage of(ConfirmedManifest m) {
             Map<String, String> sources = new LinkedHashMap<>();
             m.sources().forEach((field, source) -> sources.put(field.key(), source.name()));
-            return new ManifestLineage(m.documentSha256(), m.modelProvenance().mode(), m.modelProvenance().model(),
+            return new ManifestLineage(m.documentName(), m.documentSha256(), m.modelProvenance().mode(),
+                    m.modelProvenance().model(),
                     m.modelProvenance().promptVersion(), m.confirmedBy(), m.confirmedAt(),
                     Collections.unmodifiableMap(sources));
         }
