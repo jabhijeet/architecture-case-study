@@ -25,6 +25,7 @@ All data is synthetic and all enterprise interfaces are mocks.
 | [`examples/trade-store.md`](examples/trade-store.md) | One project followed through Challenges 1 to 5 |
 | [`examples/developer-tooling.md`](examples/developer-tooling.md) | The MCP server and skills used from an AI assistant, with real tool output |
 | [`developer-kit/`](developer-kit/README.md) | MCP setup, tool catalogue, and five agent skills for delivery teams |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | CI on every pull request: the full PoC test suite, and a check that `index.html` is current |
 | [`docs/demo-script.md`](docs/demo-script.md) | Walkthrough for the live demonstration |
 | [`docs/ai-prompt-log.md`](docs/ai-prompt-log.md) | How AI assistants were used and how their output was validated |
 | `docs/adr/` | Architecture decision records |
@@ -42,7 +43,7 @@ All data is synthetic and all enterprise interfaces are mocks.
 
 ## Validation
 
-- 57 automated tests run in recorded mode, with no network: `mvn -f "challenges/05-ai-architecture-intelligence/poc/pom.xml" clean verify`. They cover the guardrails, the review rules, every outcome path of the rule evaluator, rule loading from the released YAML files, the MCP server in both protocol versions, and three end-to-end runs: drafting with evaluation, a finalised manifest through the Design gate to an evidence record, and an assistant drafting and pre-checking over MCP.
+- 73 automated tests run in recorded mode, with no network, on every pull request (`.github/workflows/verify.yml`) and locally: `mvn -f "challenges/05-ai-architecture-intelligence/poc/pom.xml" clean verify`. They cover the guardrails, the review rules, every outcome path of the rule evaluator, exception re-checks against each rule's policy, the service-catalogue binding, rule loading and lifecycle checks from the released YAML files, the MCP server in both protocol versions, and three end-to-end runs: drafting with evaluation, a finalised manifest through the Design gate to an evidence record that must match the recorded output, and an assistant drafting and pre-checking over MCP.
 - Representative inputs and outputs are committed in `challenges/05-ai-architecture-intelligence/poc/examples/`.
 - Where automation stops and people decide is set out in Challenge 4 and in each design's "What If Something Fails" section.
 

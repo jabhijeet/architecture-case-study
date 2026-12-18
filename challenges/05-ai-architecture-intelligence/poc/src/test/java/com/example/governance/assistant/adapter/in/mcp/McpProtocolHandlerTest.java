@@ -5,9 +5,11 @@ import com.example.governance.assistant.application.EvidenceNotFoundException;
 import com.example.governance.assistant.application.GovernanceQueryService;
 import com.example.governance.assistant.application.port.in.AssessDesignGateUseCase;
 import com.example.governance.assistant.application.port.out.ExampleCatalogue;
+import com.example.governance.assistant.application.port.out.SolutionCatalogue;
 import com.example.governance.assistant.domain.DesignDocument;
 import com.example.governance.assistant.domain.evaluation.LabelledDocument;
 import com.example.governance.assistant.domain.tollgate.EvidenceRecord;
+import com.example.governance.assistant.domain.tollgate.Solution;
 import com.example.governance.assistant.domain.tollgate.TollgateEvaluator;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +30,7 @@ class McpProtocolHandlerTest {
     private static final String MODERN = McpProtocolHandler.MODERN_VERSION;
 
     private final McpProtocolHandler handler = new McpProtocolHandler(new GovernanceTools(
-            new GovernanceQueryService(new YamlRuleBundleSource(Path.of("examples", "rules")),
+            new GovernanceQueryService(new OneSolution(), new YamlRuleBundleSource(Path.of("examples", "rules")),
                     id -> Optional.ofNullable(Map.of("VND-017", "approved").get(id)),
                     solution -> List.of(), new TollgateEvaluator(),
                     Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)),
@@ -131,6 +133,26 @@ class McpProtocolHandlerTest {
     }
 
     @Test
+    void precheck_forSolutionNotInCatalogue_isAToolError() {
+        Map<String, Object> args = Map.of("solution", "renamed-copy-of-risk-service",
+                "fields", Map.of("hosting.model", "public-cloud"));
+
+        McpResponse r = handler.handle(call(2, "precheck_manifest", args), headers("tools/call", "precheck_manifest"));
+
+        assertThat(result(r).get("isError")).isEqualTo(true);
+        assertThat(text(r)).contains("Unknown solution 'renamed-copy-of-risk-service'", "portfolio-risk-service");
+    }
+
+    @Test
+    void explainRule_showsTheExceptionPolicyTheGateEnforces() {
+        McpResponse r = handler.handle(call(3, "explain_rule", Map.of("rule_id", "RES-004")),
+                headers("tools/call", "explain_rule"));
+
+        assertThat(text(r)).contains("approved by head-of-operational-resilience for at most 180 days",
+                "In force from: 2026-10-01; owner review due by 2027-10-01");
+    }
+
+    @Test
     void explainRule_givesOwnerScopeAndExceptionPolicy() {
         McpResponse r = handler.handle(call(3, "explain_rule", Map.of("rule_id", "data-002")),
                 headers("tools/call", "explain_rule"));
@@ -216,12 +238,25 @@ class McpProtocolHandlerTest {
     }
 
     private static final class NoEvidence implements AssessDesignGateUseCase {
-        public EvidenceRecord assessDesignGate(String draftId) {
+        public EvidenceRecord assessDesignGate(String draftId, String solutionId) {
             throw new UnsupportedOperationException();
         }
 
         public EvidenceRecord evidence(String evidenceId) {
             throw new EvidenceNotFoundException(evidenceId);
+        }
+    }
+
+    private static final class OneSolution implements SolutionCatalogue {
+        private final Solution solution = new Solution("portfolio-risk-service", "Portfolio risk service",
+                "risk-engineering", List.of("architect.a"));
+
+        public Optional<Solution> find(String solutionId) {
+            return solution.id().equals(solutionId) ? Optional.of(solution) : Optional.empty();
+        }
+
+        public List<Solution> all() {
+            return List.of(solution);
         }
     }
 

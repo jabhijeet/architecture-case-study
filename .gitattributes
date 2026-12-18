@@ -1,3 +1,9 @@
 # The PoC finds recorded responses by the SHA-256 of each example document's bytes.
 # Keep LF on every checkout so the hashes match on any platform or autocrlf setting.
 challenges/05-ai-architecture-intelligence/poc/examples/documents/** text eol=lf
+
+# Rule files are hashed into the bundle digest recorded in evidence; keep their bytes identical on every platform.
+challenges/05-ai-architecture-intelligence/poc/examples/rules/** text eol=lf
+
+# Generated from the designs by tools/build_site.py; collapse it in pull request diffs.
+index.html linguist-generated=true

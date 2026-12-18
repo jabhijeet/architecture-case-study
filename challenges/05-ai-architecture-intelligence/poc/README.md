@@ -35,7 +35,7 @@ Commands run from the repository root. The application finds `examples/` relativ
 mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" clean verify
 ```
 
-There are 57 tests, all running in recorded mode with no network access: 19 for drafting and review, 21 for the Design gate (rule evaluator, YAML rule loading, and an end-to-end run that finalises a manifest and checks the evidence record), and 17 for the MCP server (protocol handling in both protocol versions, every tool, the origin check, and an end-to-end run through Spring). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
+There are 73 tests, all running in recorded mode with no network access, and the repository's CI workflow runs them on every pull request: 19 for drafting and review, 35 for the Design gate (rule evaluator including exception re-checks and rule lifecycle, YAML rule loading and bundle digest, and end-to-end runs that check the catalogue binding and compare the evidence record with `examples/outputs/portfolio-risk-service.design-gate-evidence.json`), and 19 for the MCP server (protocol handling in both protocol versions, every tool, the origin check, and an end-to-end run through Spring). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
 
 ## Run the demo (recorded mode, default)
 
@@ -74,7 +74,8 @@ mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" spring-boot:run 
 | `POST /api/v1/drafts/{id}/reviews` `{"field", "action": "CONFIRM|EDIT|REJECT", "value", "reviewer"}` | One reviewer decision |
 | `POST /api/v1/drafts/{id}/finalize` `{"reviewer"}` | Confirmed manifest and YAML. Returns 409 while any proposal is unreviewed |
 | `POST /api/v1/evaluations` | Score the model against the labelled set |
-| `POST /api/v1/drafts/{id}/design-gate` | Run the Design gate on a finalised manifest; returns the evidence record. Returns 409 while the draft is open |
+| `GET /api/v1/solutions` | Solutions in the mock service catalogue, with their accountable reviewers |
+| `POST /api/v1/drafts/{id}/design-gate` `{"solution"}` | Run the Design gate on a finalised manifest for a catalogue solution; returns the evidence record. 400 for a solution not in the catalogue; 409 while the draft is open, or when the reviewer who finalised it is not accountable for the solution |
 | `GET /api/v1/evidence/{evidenceId}` | Read an evidence record back |
 | `POST /mcp` | MCP endpoint for AI assistants (Streamable HTTP); see below |
 
@@ -106,10 +107,11 @@ The code follows hexagonal architecture (`com.example.governance.assistant`):
 
 ## Limitations
 
-- Drafts are kept in memory and lost on restart. There is no authentication; the reviewer name is free text.
+- Drafts are kept in memory and lost on restart. There is no authentication; the reviewer name is free text, so the check that the reviewer is accountable for the solution is only as strong as that name. Production binds reviewers to enterprise identity.
+- The service listens on 127.0.0.1 only (`server.address` in `application.yml`), because neither the demo nor the MCP endpoint authenticates callers. Do not expose it on a network without an authenticating gateway.
 - The evaluation set has four documents. That shows the method but is not statistically meaningful. The design calls for 30 to 50.
 - Prompt-injection resistance is shown with a recorded response only. It must be re-tested against the live model.
-- No hand-off to the Challenge 3 tollgate, and no signed evidence records (Challenge 4).
+- Only the Design gate is built. Evidence records are unsigned and kept in memory (Challenge 4 designs the signed, append-only store).
 - Production needs an enterprise-approved, in-region model endpoint, identity-bound reviewers, an append-only evidence store, and monitoring. See the Challenge 5 design, Path to Implementation.
 
 ## Design gate: what is built and what is not

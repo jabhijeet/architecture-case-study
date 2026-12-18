@@ -4,8 +4,10 @@
       "id": "EXC-0007",
       "solution": "portfolio-risk-service",
       "rule_id": "RES-004",
+      "rule_version": "1.1.0",
       "status": "approved",
       "approved_by": "head-of-operational-resilience",
+      "approved_on": "2026-11-02",
       "expires": "2027-03-31",
       "condition": "Move to an active-active deployment before expiry."
     }

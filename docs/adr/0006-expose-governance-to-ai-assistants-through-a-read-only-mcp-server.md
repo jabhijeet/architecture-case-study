@@ -31,4 +31,4 @@ Use option A. Tools read and advise: `list_rules`, `explain_rule`, `list_manifes
 
 ## Validation
 
-Seventeen automated tests cover both protocol versions, every tool, and the origin check. In the pilot, measure pre-checks per gate run and the share of gate failures that a pre-check would have caught.
+Nineteen automated tests cover both protocol versions, every tool, the origin check, and a pre-check for a solution not in the catalogue. In the pilot, measure pre-checks per gate run and the share of gate failures that a pre-check would have caught.

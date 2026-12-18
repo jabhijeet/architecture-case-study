@@ -10,3 +10,4 @@ Significant design choices, each with the options considered and why the others 
 | [0004](0004-implement-challenge-5-with-a-design-gate-slice.md) | Implement Challenge 5, extended with a Design-gate slice of Challenges 2 to 4 | 5, 2-4 |
 | [0005](0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md) | Put the drafting model behind a port, with recorded and live adapters and no silent fallback | 5 |
 | [0006](0006-expose-governance-to-ai-assistants-through-a-read-only-mcp-server.md) | Expose governance to AI assistants through a read-only MCP server and agent skills | 1-6 |
+| [0007](0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md) | Bind gate runs to catalogue solutions and re-check every exception at the gate | 2, 3, 4 |

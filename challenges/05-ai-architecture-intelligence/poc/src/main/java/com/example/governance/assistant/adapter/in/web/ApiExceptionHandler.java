@@ -5,6 +5,7 @@ import com.example.governance.assistant.application.DraftNotFoundException;
 import com.example.governance.assistant.application.EvidenceNotFoundException;
 import com.example.governance.assistant.application.port.out.AiModelUnavailableException;
 import com.example.governance.assistant.domain.DomainException;
+import com.example.governance.assistant.domain.ReviewerNotAccountableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,12 @@ class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     ErrorView evidenceNotFound(EvidenceNotFoundException e) {
         return new ErrorView("evidence-not-found", e.getMessage());
+    }
+
+    @ExceptionHandler(ReviewerNotAccountableException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ErrorView reviewerNotAccountable(ReviewerNotAccountableException e) {
+        return new ErrorView("reviewer-not-accountable", e.getMessage());
     }
 
     @ExceptionHandler(DomainException.class)

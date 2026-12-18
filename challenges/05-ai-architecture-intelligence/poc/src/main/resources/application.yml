@@ -12,3 +12,8 @@ governance:
 spring:
   application:
     name: manifest-assistant
+
+# Listen on this machine only. The demo and the MCP endpoint have no authentication, so they must not be reachable
+# from the network. Override with SERVER_ADDRESS only behind an authenticating gateway.
+server:
+  address: 127.0.0.1

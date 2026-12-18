@@ -55,7 +55,8 @@ Passes when: every value of vendor_register.assessment_status is one of approved
 Otherwise: fail. Every third-party dependency needs an approved, unexpired risk assessment in the vendor register.
 Facts read: dependencies.third_parties, vendor_register.assessment_status
 Missing facts: insufficient-information, never pass
-Exceptions: allowed, approved by head-of-third-party-risk; only a fail can be covered
+In force from: 2026-10-01; owner review due by 2027-10-01
+Exceptions: allowed, approved by head-of-third-party-risk for at most 90 days; only a fail can be covered; an exception granted against an earlier major version of the rule does not apply
 Escalation: fail to delivery-team, insufficient-information to third-party-risk-owner, within 5 working days
 ```
 

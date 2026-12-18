@@ -22,7 +22,7 @@ The design must show:
 
 - **Four record types**, all JSON with published schemas: assessment (automated gate run), exception, decision (human approval or rejection), and assurance (sample review). They link by ID.
 - **Central architecture governance repository**: append-only, written only by pipeline and workflow identities; records are signed and hash-chained per solution, so any change or deletion is detectable.
-- **Reproducible**: each assessment stores the input hash and the input snapshot, the rule bundle version, and the per-rule results, so it can be re-run and compared.
+- **Reproducible**: each assessment stores the input hash and the input snapshot, the rule bundle version and a digest of the released rule files, every exception the gate considered as it stood in the register, and the per-rule results, so it can be re-run and compared. A rule edited without a version change shows up as a different digest.
 - **Manual review is designed, not left over**: a defined list of review types, each with a trigger, a reviewer role, a checklist, and the record it produces.
 - **Exception process**: request, owner review, time-boxed approval with conditions, expiry tracking, re-assessment.
 

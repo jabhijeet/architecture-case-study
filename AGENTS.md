@@ -110,6 +110,7 @@ The log is a deliverable read by the reviewers, so it must contain only meaningf
 - `developer-kit/`: MCP setup, tool catalogue, and agent skills for delivery teams (not the author's own `.claude/skills/`).
 - `index.html`: generated presentation of all designs. Never edit by hand.
 - `tools/build_site.py`: builds `index.html` and validates the section structure.
+- `.github/workflows/verify.yml`: CI on every pull request; runs the PoC tests and fails if `index.html` is stale.
 - `vendor/mermaid/`: pinned Mermaid 12.4.1 build (MIT licence) so diagrams render offline.
 - `docs/ai-prompt-log.md`: the AI prompt log, also rendered as the last page of `index.html`.
 - `docs/adr/`: architecture decision records, indexed in `docs/adr/README.md`.

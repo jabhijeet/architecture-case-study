@@ -11,8 +11,8 @@ An exception is a risk decision taken by the rule owner. The assistant prepares 
 
 1. Call `explain_rule` for the failing rule. If exceptions are not allowed, stop and say so: the design has to change.
 2. Gather from the user: the solution, why the rule cannot be met now, the risk while it is not met, compensating controls already in place, the fix and its date.
-3. Check the requested duration against the rule's maximum (`max_duration_days` in the rule file). Propose the shortest duration that covers the fix.
-4. Draft the request with: rule ID and version, solution, failing fact and value, risk statement, compensating controls, exit plan with date, requested expiry, approver role from the rule, and the requester.
+3. Check the requested duration against the rule's maximum, which `explain_rule` reports as "for at most N days". Propose the shortest duration that covers the fix. The gate ignores an exception that runs longer, is approved by anyone but the named approver, or was granted against an earlier major version of the rule.
+4. Draft the request with: rule ID and version, solution ID from the service catalogue, failing fact and value, risk statement, compensating controls, exit plan with date, requested expiry, approver role from the rule, and the requester.
 5. Tell the user that the request goes through the exception workflow to the named approver, and that the gate will show **exception** only once it is approved and until it expires.
 
 ## Do not

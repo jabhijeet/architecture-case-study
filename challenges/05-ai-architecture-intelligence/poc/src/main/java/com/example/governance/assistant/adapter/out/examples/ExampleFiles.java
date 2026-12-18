@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 /**
  * Reads the synthetic example set from disk:
  * {@code documents/*.md}, {@code labels/<name>.json}, {@code recorded/<name>.json}, {@code enterprise/vendor-register.json},
- * {@code enterprise/exception-register.json} and the rule bundle in {@code rules/}.
+ * {@code enterprise/exception-register.json}, {@code enterprise/service-catalogue.json} and the rule bundle in {@code rules/}.
  */
 public class ExampleFiles {
 
@@ -49,6 +49,10 @@ public class ExampleFiles {
 
     public String vendorRegister() {
         return read(root.resolve("enterprise").resolve("vendor-register.json"));
+    }
+
+    public String serviceCatalogue() {
+        return read(root.resolve("enterprise").resolve("service-catalogue.json"));
     }
 
     public String exceptionRegister() {

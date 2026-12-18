@@ -77,8 +77,9 @@
     <section id="yamlSection" hidden>
       <h2>Confirmed solution.yaml (input to the tollgate)</h2>
       <pre class="yaml" id="yaml"></pre>
-      <p><button class="primary" id="gateBtn">Run Design gate</button>
-        <span class="muted">Deterministic rules decide; the AI plays no part in the gate.</span></p>
+      <p><label>Solution (service catalogue) <select id="solution"></select></label>
+        <button class="primary" id="gateBtn">Run Design gate</button>
+        <span class="muted">Deterministic rules decide; the AI plays no part in the gate. The reviewer must be accountable for the solution.</span></p>
     </section>
     <section id="gateSection" hidden>
       <h2>Design gate result <span class="muted" id="gateMeta"></span></h2>
@@ -189,9 +190,9 @@ $('finalizeBtn').onclick = async () => {
 };
 
 $('gateBtn').onclick = async () => {
-  const e = await api('POST', `/drafts/${draft.id}/design-gate`);
+  const e = await api('POST', `/drafts/${draft.id}/design-gate`, { solution: $('solution').value });
   $('gateSection').hidden = false;
-  $('gateMeta').textContent = `${e.evidenceId} · ${e.ruleBundle} · inputs ${e.inputsSha256.slice(0, 12)}…`;
+  $('gateMeta').textContent = `${e.evidenceId} · ${e.solution} · ${e.ruleBundle} (${e.ruleBundleSha256.slice(0, 12)}…) · inputs ${e.inputsSha256.slice(0, 12)}…`;
   $('gateDecision').textContent = e.gateDecision;
   $('gateDecision').className = 'decision ' + e.gateDecision;
   $('gateRows').innerHTML = e.results.map(r => `<tr>
@@ -215,7 +216,11 @@ $('evalBtn').onclick = async () => {
     <td>${d.mismatches.map(m => `<code>${esc(m.field)}</code>: ${esc(m.expected ?? '(not stated)')} / ${esc(m.actual ?? '(none)')}`).join('<br>')}</td></tr>`).join('');
 };
 
-$('doc').onchange = () => showDocument();
+$('doc').onchange = () => {
+  showDocument();
+  // Suggest the catalogue entry with the same name; the person running the gate still chooses.
+  if ([...$('solution').options].some(o => o.value === $('doc').value)) $('solution').value = $('doc').value;
+};
 
 (async () => {
   const ex = await api('GET', '/examples');
@@ -223,7 +228,9 @@ $('doc').onchange = () => showDocument();
   $('mode').textContent = 'mode: ' + ex.mode;
   $('mode').className = 'badge ' + ex.mode;
   $('doc').innerHTML = documents.map(d => `<option>${esc(d.name)}</option>`).join('');
-  showDocument();
+  const solutions = await api('GET', '/solutions');
+  $('solution').innerHTML = solutions.map(s => `<option value="${esc(s.id)}">${esc(s.id)} (${esc(s.ownerTeam)})</option>`).join('');
+  $('doc').onchange();
 })();
 </script>
 </body>

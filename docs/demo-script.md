@@ -44,9 +44,10 @@ Then say: "What you will see runs end to end on synthetic documents. The hand-of
 
 ### 3b. Hand-off to the Design gate (2 minutes)
 
-- After finalising `portfolio-risk-service` (criticality `important`, RTO `4`), click **Run Design gate**.
-- Walk the table: SEC-001, DATA-002, and TPR-003 pass on confirmed facts plus the vendor register; RES-004 fails on RTO but is covered by exception EXC-0007 until 2027-03-31, so the gate proceeds and the exception is recorded for expiry tracking.
-- Point at the header: evidence ID, rule bundle `governance-rules@1.4.0`, and the input hash. "Every result carries the rule version, the facts used, and who confirmed each fact. The AI drafted the input; it took no part in the decision."
+- After finalising `portfolio-risk-service` (criticality `important`, RTO `4`), pick the solution `portfolio-risk-service` from the service catalogue list and click **Run Design gate**. "The gate runs for a catalogue solution, not a file name, and only if the reviewer is accountable for that solution."
+- Walk the table: SEC-001, DATA-002, and TPR-003 pass on confirmed facts plus the vendor register; RES-004 fails on RTO but is covered by exception EXC-0007 until 2027-03-31, so the gate proceeds and the exception is recorded for expiry tracking. The gate re-checked EXC-0007 against the rule: right approver, within 180 days, same major rule version.
+- Point at the header: evidence ID, solution, rule bundle `governance-rules@1.4.0` with its file digest, and the input hash. "Every result carries the rule version, the facts used, and who confirmed each fact. The AI drafted the input; it took no part in the decision."
+- Optional control: change the reviewer to `architect.b`, review and finalise again, run the gate. It is refused: `architect.b` is not accountable for `portfolio-risk-service`.
 - Optional fail-safe: draft again, finalise without the resilience fields, run the gate. RES-004 returns insufficient-information and the gate is blocked, routed to the solution architect within 5 working days.
 
 ### 4. Manipulated document: `trade-surveillance-archive` (30 seconds)
