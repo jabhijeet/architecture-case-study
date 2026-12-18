@@ -4215,7 +4215,7 @@ resilience:
 </tr>
 <tr>
 <td>Proof of concept</td>
-<td>19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser. The Design gate added in 018 brings the suite to 40 tests; its 17 unit tests and the full gate flow were run against the real rule files, and the full Maven run is pending (018)</td>
+<td>19 automated tests pass; evaluation results (precision and recall 0.962) checked by hand against labelled answers; review page checked in a browser. After the Design gate (018), the MCP server (020), and the review fixes (021), the suite has 73 tests; all pass in the CI build on GitHub (021)</td>
 </tr>
 <tr>
 <td>Demo and worked example</td>
@@ -5162,7 +5162,7 @@ resilience:
 </tbody>
 </table>
 <p><strong>Answer.</strong> <a href="docs/adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md">ADR 0007</a>; the <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json">service catalogue</a> and updated <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json">exception register</a>; the regenerated <a href="challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json">evidence record</a>; <a href=".github/workflows/verify.yml">CI workflow</a>; Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.</p>
-<p><strong>Validation.</strong> The suite grows from 57 to 73 tests. The 44 tests that need no framework were run and passed; the full suite, including the Spring end-to-end tests and the check that the evidence record matches the recorded output, runs in CI on the pull request. The <code>explain_rule</code> output in the worked example was regenerated from the code. Pending author review.</p>
+<p><strong>Validation.</strong> The suite grows from 57 to 73 tests. The first CI build ran the full Maven suite on GitHub: 73 tests, no failures, including the Spring end-to-end tests and the check that the evidence record matches the recorded output field by field. The <code>index.html</code> freshness check also passed. The <code>explain_rule</code> output in the worked example was regenerated from the code. Pending author review.</p>
 </article>
 </main>
 <script src="vendor/mermaid/mermaid.min.js"></script>
