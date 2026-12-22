@@ -4,7 +4,7 @@
 
 Architecture governance today relies on documents, meetings, and individual judgement: it slows delivery, varies by reviewer, and is hard to evidence. We propose one connected system in which standards become owned, versioned rules; every delivery pipeline checks them automatically at a Design and a Release gate; every result and human decision is stored as tamper-evident evidence; AI improves the quality of the inputs under human confirmation; and the same rules check migration plans. Routine compliant change flows in minutes, experts spend their time on genuine risk, and every decision can be traced for audit. The India architecture team engineers and runs the platform, while global architecture and the control functions keep ownership of the standards. The main risk, control functions not taking ownership of their rules, is contained by starting with willing owners and having the India team do the engineering for them.
 
-**Ask.** Approve the three-month Prove phase: about EUR 0.2 million, a core team of about five people in Pune, a half-time standards architect in Frankfurt, and about 10% of the time of a named rule owner in each of the four control functions. Two volunteer delivery teams run in advisory mode, and an internal audit walkthrough of the pilot evidence is the exit test. Funding is released phase by phase: the full twelve months are estimated at about EUR 1.1 million, and the India Head and the Global Head of Architecture decide at month three, on the evidence, whether to fund the Enforce phase and let the Release gate start blocking.
+**Ask.** Approve the three-month Prove phase: about EUR 0.2 million, a core team of about five people in Pune, a half-time standards architect in Frankfurt, and about 10% of the time of a named rule owner in each of the four control functions. Two volunteer delivery teams run in advisory mode, and an internal audit walkthrough of the pilot evidence is the exit test. Funding is released phase by phase: the full twelve months are estimated at about EUR 1.1 million, and the Platform Architecture Lead and the Global Head of Architecture decide at month three, on the evidence, whether to fund the Enforce phase and let the Release gate start blocking.
 
 ## Challenge
 
@@ -107,7 +107,7 @@ Decision records: [0001 rule format](../../docs/adr/0001-represent-governance-ru
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |
 |---|---|---|---|---|---|---|
 | R1 | Control functions do not take ownership of rules | Adoption | Medium | High | Start with willing owners; India team does the engineering for them | Global Head of Architecture |
-| R2 | Teams see governance as friction and bypass it | Adoption | Medium | High | Paved road; fast feedback; deployment requires evidence | Head of Architecture India |
+| R2 | Teams see governance as friction and bypass it | Adoption | Medium | High | Paved road; fast feedback; deployment requires evidence | Platform Architecture Lead |
 | R3 | Automated passes create false confidence | Control | Medium | High | High-risk ARB review; assurance sampling | Architecture assurance |
 | R4 | Poor enterprise data quality | Data | High | Medium | Insufficient-information outcome makes gaps visible and owned | Source system owners |
 
@@ -117,10 +117,10 @@ Targets are illustrative.
 
 | Metric | Type | Target | Owner (role) |
 |---|---|---|---|
-| Gate decision time for low and medium risk | Speed | Minutes, not weeks | Head of Architecture India |
+| Gate decision time for low and medium risk | Speed | Minutes, not weeks | Platform Architecture Lead |
 | Production deployments with valid evidence | Control | 100% | Release management |
 | ARB time on exceptions and high-risk items | Control | Above 80% | ARB chair |
-| Teams on the paved road | Adoption | All in-scope teams within 12 months | Head of Architecture India |
+| Teams on the paved road | Adoption | All in-scope teams within 12 months | Platform Architecture Lead |
 
 ## Path to Implementation
 
@@ -140,7 +140,7 @@ The platform is engineered and run from Pune; the standards and the decisions st
 
 | Role | Location | Responsibility | Prove | Enforce | Default |
 |---|---|---|---|---|---|
-| Head of Architecture India | Pune | Accountable for delivery, the India team, and the phase-gate evidence | 0.3 | 0.3 | 0.3 |
+| Platform Architecture Lead | Pune | Accountable for delivery, the India team, and the phase-gate evidence | 0.3 | 0.3 | 0.3 |
 | Lead architect and platform product owner | Pune | Rule and manifest schemas, backlog, pilot-team relationships | 1 | 1 | 1 |
 | Platform engineers | Pune | Rule evaluator, pipeline step, evidence store, templates | 2 | 3 | 3 |
 | AI engineer | Pune | Manifest assistant, evaluation set, monitoring | 1 | 1 | 1 |
@@ -175,7 +175,7 @@ Pune (UTC+5:30) is 4.5 hours ahead of Frankfurt in winter and 3.5 hours in summe
 | Daily platform stand-up | 13:00 / 08:30, 15 minutes | Pune team; standards architect optional | Blockers that need Frankfurt |
 | Rule review | Asynchronous in the pull request; answer within 2 working days | Rule owners, lead architect | Approve rule changes |
 | Architecture Review Board | Thursday 15:00 / 10:30, 60 minutes | ARB, Pune and Frankfurt members | Escalations, high-risk solutions, exceptions |
-| Steering | Monthly, 15:30 / 11:00 | India Head, Global Head of Architecture | Metrics, risks, funding |
+| Steering | Monthly, 15:30 / 11:00 | Platform Architecture Lead, Global Head of Architecture | Metrics, risks, funding |
 | Phase-gate review | Months 3, 6, and 12, in person | Steering group, audit liaison | Go or no-go for the next phase |
 
 - **Decisions live in writing.** Rule changes, exceptions, and design choices are made in pull requests and decision records, so nobody waits for a meeting in another time zone.

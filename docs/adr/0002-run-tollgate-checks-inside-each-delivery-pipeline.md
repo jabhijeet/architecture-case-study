@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-17
 - **Challenge(s):** 1, 3, 4
-- **Decision owner:** Head of Architecture India (platform), with release management
+- **Decision owner:** Platform Architecture Lead (platform), with release management
 
 ## Context
 

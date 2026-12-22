@@ -5,7 +5,7 @@ description: Implement the case study proof of concept in Java 21 and Spring Boo
 
 # Implement the proof of concept (Java, Spring Boot)
 
-The PoC must run, be testable, and be explainable by the author in their own words to the India Head and the Global Head of Architecture. Clean and obvious beats clever.
+The PoC must run, be testable, and be explainable by the author in their own words to the Platform Architecture Lead and the Global Head of Architecture. Clean and obvious beats clever.
 
 ## Stack (agreed with the author)
 

@@ -73,7 +73,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Context.** The repository held only the brief. Before any design work, the audience, the expected seniority, and the disclosure duty had to be fixed so that every later output is consistent.
 
 **Ask.**
-> Pitch every answer, design, and recommendation at the level of Head of Architecture, India. Set up the context, the architecture-function practices, and the assistant instructions that enforce this. Record every AI prompt used in this assignment with its context, ask, decision, rejected alternatives, and outcome, because the brief requires AI use to be disclosed. Once all solutions are designed, I will select one to implement.
+> Pitch every answer, design, and recommendation at the level of a senior architecture leader. Set up the context, the architecture-function practices, and the assistant instructions that enforce this. Record every AI prompt used in this assignment with its context, ask, decision, rejected alternatives, and outcome, because the brief requires AI use to be disclosed. Once all solutions are designed, I will select one to implement.
 
 **Decision.** One instruction file shared by every assistant sets the audience, the regulatory frame, the constraints, and a phased plan in which the author, not the assistant, picks what to build. Three architecture-function practices become reusable procedures: decision records, leadership-level review, and this log. The log adds a **Validation** field because the brief asks how AI output was checked.
 
@@ -87,7 +87,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 
 **Answer.** [`AGENTS.md`](../AGENTS.md), the procedures in `.claude/skills/`, and this log.
 
-**Validation.** Deliverables, challenges, and evaluation criteria were cross-checked against the brief. Regulations are cited at the level of principle only. The author set the audience as the India Head and the Global Head of Architecture.
+**Validation.** Deliverables, challenges, and evaluation criteria were cross-checked against the brief. Regulations are cited at the level of principle only. The author set the audience as the Platform Architecture Lead and the Global Head of Architecture.
 
 ### PROMPT-002: Design structure and presentation format
 
@@ -452,7 +452,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Context.** The designs used only synthetic examples. The author wanted to show a real project, their public trade-store repository, going through the workflow.
 
 **Ask.**
-> Apply the Challenge 1 to 5 approach to my public project, https://github.com/jabhijeet/trade-store. Show what changes on the architecture side for the India Head of Architecture and on the engineering side for implementation, and add the example at the end of `index.html`.
+> Apply the Challenge 1 to 5 approach to my public project, https://github.com/jabhijeet/trade-store. Show what changes on the architecture side for the Platform Architecture Lead and on the engineering side for implementation, and add the example at the end of `index.html`.
 
 **Decision.** Use the existing rules unchanged. Facts the repository does not state (hosting, data classification, encryption, recovery targets) are left empty, so the Design gate blocks and escalates instead of the example inventing a pass. Two good practices found in the repository are put to the security owner as candidate rules.
 
@@ -473,10 +473,10 @@ The brief allows AI assistants but asks how they were used and how their output 
 
 *2026-12-17 · Claude, Claude Opus 5.5 · All challenges, proof of concept*
 
-**Context.** All deliverables existed. The author asked for a critical review from the point of view of the India Head and the Global Head of Architecture, followed by fixes for every gap found.
+**Context.** All deliverables existed. The author asked for a critical review from the point of view of the Platform Architecture Lead and the Global Head of Architecture, followed by fixes for every gap found.
 
 **Ask.**
-> Review the repository against the brief and its evaluation criteria, as the India Head and the Global Head of Architecture would read it, and list the gaps. Then fix all of them: stale text, a missing entry point, missing decision records, a proof of concept that stops before governance, no resourcing in the decision request, and an unqualified evaluation figure. Deliver the changes on a new branch as a pull request for my review.
+> Review the repository against the brief and its evaluation criteria, as the Platform Architecture Lead and the Global Head of Architecture would read it, and list the gaps. Then fix all of them: stale text, a missing entry point, missing decision records, a proof of concept that stops before governance, no resourcing in the decision request, and an unqualified evaluation figure. Deliver the changes on a new branch as a pull request for my review.
 
 **Decision.** Extend the proof of concept so the confirmed manifest goes through a deterministic Design gate: the four Challenge 2 rules as YAML, the Challenge 3 four-outcome logic, and a Challenge 4 evidence record, with the AI kept out of the gate decision. Record the five most defended choices as decision records, add a README, mark built versus designed at the top level, and state plainly that four documents show the evaluation method, not model quality.
 

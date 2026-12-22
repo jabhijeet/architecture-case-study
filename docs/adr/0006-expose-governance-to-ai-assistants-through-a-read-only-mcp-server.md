@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-18
 - **Challenge(s):** 1 to 6
-- **Decision owner:** Head of Architecture India (platform), with the CISO office for access and audit
+- **Decision owner:** Platform Architecture Lead (platform), with the CISO office for access and audit
 
 ## Context
 

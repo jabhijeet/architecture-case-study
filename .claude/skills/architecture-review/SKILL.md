@@ -5,7 +5,7 @@ description: Review a case study artefact (design document, governance rule, tol
 
 # Head of Architecture review
 
-Review the artefact as its two readers would: the India Head (how the function runs and scales from India) and the Global Head of Architecture (fit with global standards, governance, and controls). Report findings; do not rewrite the artefact unless asked.
+Review the artefact as its two readers would: the Platform Architecture Lead (how the function runs and scales across regions) and the Global Head of Architecture (fit with global standards, governance, and controls). Report findings; do not rewrite the artefact unless asked.
 
 ## Lenses
 

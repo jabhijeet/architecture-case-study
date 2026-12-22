@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-18
 - **Challenge(s):** 2, 3, 4
-- **Decision owner:** Head of Architecture India, with the rule owners and the second line for the exception policy
+- **Decision owner:** Platform Architecture Lead, with the rule owners and the second line for the exception policy
 
 ## Context
 

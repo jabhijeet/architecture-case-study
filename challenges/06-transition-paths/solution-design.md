@@ -111,7 +111,7 @@ Explicit for each option: **assumptions** (connectivity in place by wave 1; team
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |
 |---|---|---|---|---|---|---|
 | R1 | Missing dependency breaks a service mid-migration | Data quality | Medium | High | Confidence scores; discovery for low-confidence edges; owner confirmation | Domain architect |
-| R2 | Intermediate state breaches residency or resilience | Control | Low | High | Every wave checked with tollgate rules before approval | Head of Architecture India |
+| R2 | Intermediate state breaches residency or resilience | Control | Low | High | Every wave checked with tollgate rules before approval | Platform Architecture Lead |
 | R3 | Plan ignores capacity and business calendar | Delivery | Medium | Medium | Freeze windows and capacity as explicit constraints; business validation | Programme lead |
 | R4 | Over-trust in generated plans | Over-reliance | Medium | Medium | Plans labelled as proposals; named validation points | Global Head of Architecture |
 
@@ -122,7 +122,7 @@ Targets are illustrative.
 | Metric | Type | Target | How measured | Owner (role) |
 |---|---|---|---|---|
 | Dependencies discovered after planning | Quality (lagging) | Below 5% of edges | Post-wave review | Domain architects |
-| Intermediate states passing governance checks | Control | 100% before approval | Check results per wave | Head of Architecture India |
+| Intermediate states passing governance checks | Control | 100% before approval | Check results per wave | Platform Architecture Lead |
 | Share of edges confirmed by two sources | Data quality (leading) | Above 90% before wave 1 | Graph statistics | Domain architects |
 | Waves delivered without unplanned rollback | Outcome (lagging) | Above 90% | Programme records | Programme lead |
 
@@ -134,7 +134,7 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Method | 0-3 months | Data model for current and target state; method on one small domain | Plan validated by domain architects | Head of Architecture India | Inventory data; rules (Challenge 2) |
+| 1. Method | 0-3 months | Data model for current and target state; method on one small domain | Plan validated by domain architects | Platform Architecture Lead | Inventory data; rules (Challenge 2) |
 | 2. Tooling | 3-6 months | Graph analysis and intermediate-state checks automated | Two domains planned with the method | Platform team (India) | Tollgate check (Challenge 3) |
 | 3. Portfolio | 6-12 months | Used for all major migrations; plans recorded as evidence | Metrics reviewed in governance forum | Global Head of Architecture | Evidence repository (Challenge 4) |
 

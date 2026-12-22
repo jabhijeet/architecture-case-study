@@ -170,7 +170,7 @@ Decision record: [ADR 0003, four outcomes with missing information as blocking](
 
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |
 |---|---|---|---|---|---|---|
-| R1 | Many insufficient-information results frustrate teams | Adoption | High (early) | Medium | Prevent: manifest validation in pull requests; Challenge 5 assistant pre-fills gaps | Head of Architecture India |
+| R1 | Many insufficient-information results frustrate teams | Adoption | High (early) | Medium | Prevent: manifest validation in pull requests; Challenge 5 assistant pre-fills gaps | Platform Architecture Lead |
 | R2 | False passes due to stale enrichment data | Control | Medium | High | Prevent: freshness limit per source; stale data gives insufficient-information | Platform team (India) |
 | R3 | Escalations ignored | Control | Medium | High | Detect: response-time tracking; correct: automatic escalation to the next level | ARB chair |
 | R4 | Exception becomes the default route | Control | Medium | Medium | Detect: exception rate per rule and team; owner reviews rules above threshold | Rule owners |
@@ -194,7 +194,7 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Advisory | 0-3 months | Evaluator with all four outcomes; both gates advisory | Outcomes match manual review on pilot solutions | Head of Architecture India | Rules (Challenge 2) |
+| 1. Advisory | 0-3 months | Evaluator with all four outcomes; both gates advisory | Outcomes match manual review on pilot solutions | Platform Architecture Lead | Rules (Challenge 2) |
 | 2. Blocking | 3-6 months | Fail and insufficient-information block the Release gate; escalation matrix live | Response-time targets met for two months | ARB chair; rule owners | Exception register (Challenge 4) |
 | 3. Scale | 6-12 months | Both gates blocking for all onboarded teams; freshness rules per source | Metrics reviewed monthly in governance forum | Global Head of Architecture | Enterprise source APIs |
 

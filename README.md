@@ -1,6 +1,6 @@
 # Engineering-Led Architecture Governance: Case Study
 
-A response to an architecture case study for a regulated, EU-supervised asset manager, written from the position of Head of Architecture, India. The goal: make architecture governance engineering-led, automated, and evidence-based, while keeping technology, data, security, risk, and regulatory controls intact.
+A response to an architecture case study for a regulated, EU-supervised asset manager. The goal: make architecture governance engineering-led, automated, and evidence-based, while keeping technology, data, security, risk, and regulatory controls intact.
 
 All data is synthetic and all enterprise interfaces are mocks.
 

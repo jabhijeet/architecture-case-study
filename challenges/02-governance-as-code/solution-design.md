@@ -189,7 +189,7 @@ Decision record: [ADR 0001, represent governance rules as YAML with a small oper
 |---|---|---|---|---|---|---|
 | R1 | A rule does not match the written standard | Control | Medium | High | Prevent: source reference and owner approval required; detect: annual rule review against standards | Rule owner |
 | R2 | Rule logic error passes non-compliant solutions | Control | Low | High | Prevent: mandatory test cases for every outcome; detect: assurance sampling (Challenge 4) | Rule owner; architecture assurance |
-| R3 | Control owners do not engage with pull requests | Adoption | Medium | Medium | Prevent: simple review view, training, India team prepares changes for owner sign-off | Head of Architecture India |
+| R3 | Control owners do not engage with pull requests | Adoption | Medium | Medium | Prevent: simple review view, training, India team prepares changes for owner sign-off | Platform Architecture Lead |
 | R4 | Rule sprawl: too many low-value rules slow teams | Delivery | Medium | Medium | Prevent: each rule needs a rationale and source; review rules with high exception rates | Global architecture |
 | R5 | A major rule change suddenly blocks many teams | Delivery | Medium | High | Prevent: effective dates with advisory period; impact report from past evidence before release | Rule owner |
 
@@ -212,7 +212,7 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Foundation | 0-3 months | Rule schema, evaluator, repository, the four example rules plus four more | Rules released as a bundle and used by the pilot teams | Head of Architecture India; global architecture | Manifest schema (Challenge 1) |
+| 1. Foundation | 0-3 months | Rule schema, evaluator, repository, the four example rules plus four more | Rules released as a bundle and used by the pilot teams | Platform Architecture Lead; global architecture | Manifest schema (Challenge 1) |
 | 2. Expand | 3-6 months | 20-30 rules across security, data, third-party, resilience; owner review in place for each domain | Each control function has approved its own rules | Control owners | Owner training |
 | 3. Govern | 6-12 months | Rule catalogue published; impact reports before major changes; annual review cycle | All in-scope checkable standards covered or explicitly marked manual | Global Head of Architecture | Evidence data for impact reports (Challenge 4) |
 

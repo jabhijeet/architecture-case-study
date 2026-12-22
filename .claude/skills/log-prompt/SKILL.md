@@ -5,7 +5,7 @@ description: Append an entry to docs/ai-prompt-log.md recording an AI prompt use
 
 # Log an AI prompt
 
-The case study brief requires the author to disclose how AI assistants were used and how their outputs were validated. This log is that evidence. Its readers are the India Head and the Global Head of Architecture, so every entry must be meaningful to them.
+The case study brief requires the author to disclose how AI assistants were used and how their outputs were validated. This log is that evidence. Its readers are the Platform Architecture Lead and the Global Head of Architecture, so every entry must be meaningful to them.
 
 ## What to log
 
@@ -14,7 +14,7 @@ Log a prompt only if it shaped the design, the PoC, a decision, or the presentat
 ## Steps
 
 1. Open `docs/ai-prompt-log.md` and find the highest `PROMPT-NNN` id. The new id is that number plus one, zero-padded to three digits.
-2. Add the new entry at the end of the matching phase section (Setup, Solution Design, Proof of Concept, Demonstration), using exactly the template below, and add its row to the **At a Glance** table. If the author made a decision in it, add a row to **What stayed with the author**; if something is left unverified, add it to **Still open**. Write for the India Head: decisions and their consequences, not tool names, file formats, or implementation detail. Do not rewrite earlier entries; if one is wrong, add a new entry that corrects it and reference the old id. Ask, design decision, and rationale never name a real company or the setting in which the case study is assessed; the readers are the India Head and the Global Head of Architecture.
+2. Add the new entry at the end of the matching phase section (Setup, Solution Design, Proof of Concept, Demonstration), using exactly the template below, and add its row to the **At a Glance** table. If the author made a decision in it, add a row to **What stayed with the author**; if something is left unverified, add it to **Still open**. Write for the Platform Architecture Lead: decisions and their consequences, not tool names, file formats, or implementation detail. Do not rewrite earlier entries; if one is wrong, add a new entry that corrects it and reference the old id. Ask, design decision, and rationale never name a real company or the setting in which the case study is assessed; the readers are the Platform Architecture Lead and the Global Head of Architecture.
 3. Fill every field. If a field does not apply, write "Not applicable" and say why in one clause.
 
 ## Template

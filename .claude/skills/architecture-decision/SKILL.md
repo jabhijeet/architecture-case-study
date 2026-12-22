@@ -33,7 +33,7 @@ Do not write ADRs for routine implementation detail.
 - **Status:** Proposed
 - **Date:** YYYY-MM-DD
 - **Challenge(s):** <1-6>
-- **Decision owner:** <role, e.g. Head of Architecture India; Chief Data Officer for data rules>
+- **Decision owner:** <role, e.g. Platform Architecture Lead; Chief Data Officer for data rules>
 
 ## Context
 

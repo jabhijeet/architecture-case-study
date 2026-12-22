@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-17
 - **Challenge(s):** 5
-- **Decision owner:** Head of Architecture India, with the CISO office for model hosting
+- **Decision owner:** Platform Architecture Lead, with the CISO office for model hosting
 
 ## Context
 

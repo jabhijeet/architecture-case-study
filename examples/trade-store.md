@@ -82,7 +82,7 @@ The four rules of bundle `governance-rules@1.4.0` apply unchanged; no project-sp
 | TPR-003 | third_parties = [] | not-applicable | Out of scope; recorded, no effect on the decision |
 | RES-004 | criticality and rto_hours missing | **insufficient-information** | The rule always applies and has no facts |
 
-**Gate decision: blocked.** Three escalations are routed with response times: the hosting and region decision to the solution architect and the Head of Architecture India, encryption to the security architect, and criticality and recovery time to the operational resilience owner. Because the solution is high risk, the gate also needs an ARB review even after every rule passes.
+**Gate decision: blocked.** Three escalations are routed with response times: the hosting and region decision to the solution architect and the Platform Architecture Lead, encryption to the security architect, and criticality and recovery time to the operational resilience owner. Because the solution is high risk, the gate also needs an ARB review even after every rule passes.
 
 ## Step 5, Challenge 4: The Evidence Record
 
@@ -120,12 +120,12 @@ At the **Release gate**, the same rules run again against observed facts: SEC-00
 
 ## Changes on the Architecture Side
 
-For the Head of Architecture India and the architecture function.
+For the Platform Architecture Lead and the architecture function.
 
 | Change | Why it is needed | Who decides |
 |---|---|---|
-| Register the solution and assign `SOL-0107` and a risk tier | Every rule, result, and evidence record keys on the solution ID; the tier sets whether the ARB must review | Head of Architecture India, with risk |
-| Decide the hosting model and region for production | Blocks DATA-002 and SEC-001; also decides whether managed services make TPR-003 apply | Solution architect; Head of Architecture India approves |
+| Register the solution and assign `SOL-0107` and a risk tier | Every rule, result, and evidence record keys on the solution ID; the tier sets whether the ARB must review | Platform Architecture Lead, with risk |
+| Decide the hosting model and region for production | Blocks DATA-002 and SEC-001; also decides whether managed services make TPR-003 apply | Solution architect; Platform Architecture Lead approves |
 | Obtain the data classification from the data owner | Determines which security and residency rules apply | Data owner |
 | Agree criticality and recovery time with operational resilience | Blocks RES-004; a trade system of record is likely to be an important business service | Operational resilience owner |
 | Turn the trade-offs in `docs/architecture.md` §9 into ADRs | Decisions such as the outbox, the single writer, and PostgreSQL plus MongoDB become traceable records the ARB can cite | Solution architect; reviewed by the India architecture team |

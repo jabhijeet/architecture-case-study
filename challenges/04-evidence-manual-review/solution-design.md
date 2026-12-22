@@ -171,7 +171,7 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Record | 0-3 months | Assessment records with signing; format agreed with audit | Audit walkthrough of pilot records | Head of Architecture India; internal audit liaison | Check results (Challenge 3) |
+| 1. Record | 0-3 months | Assessment records with signing; format agreed with audit | Audit walkthrough of pilot records | Platform Architecture Lead; internal audit liaison | Check results (Challenge 3) |
 | 2. Decide | 3-6 months | Exception and decision workflow; reminders; ARB records | All exceptions and ARB outcomes recorded | ARB chair; rule owners | Identity integration |
 | 3. Assure | 6-12 months | Monthly assurance sampling; dashboards; migration plan to enterprise store | First quarterly assurance report | Second-line function | Volume and retention needs |
 

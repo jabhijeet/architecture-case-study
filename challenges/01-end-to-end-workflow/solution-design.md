@@ -223,12 +223,12 @@ Decision record: [ADR 0002, run tollgate checks inside each delivery pipeline](.
 
 | ID | Risk | Category | Likelihood | Impact | Mitigation | Owner (role) |
 |---|---|---|---|---|---|---|
-| R1 | Teams bypass or alter the in-pipeline governance step | Control | Medium | High | Prevent: centrally owned template teams cannot edit. Detect: deployment requires a valid signed evidence record; periodic reconciliation of deployments against evidence | Head of Architecture India (platform); release management |
+| R1 | Teams bypass or alter the in-pipeline governance step | Control | Medium | High | Prevent: centrally owned template teams cannot edit. Detect: deployment requires a valid signed evidence record; periodic reconciliation of deployments against evidence | Platform Architecture Lead (platform); release management |
 | R2 | Manifest misdeclares a solution (for example, wrong data classification) | Data quality | Medium | High | Detect: enrichment cross-checks against systems of record; Release gate re-checks implemented facts; sample audits by the architecture team | Delivery team lead; architecture assurance |
 | R3 | Automated passes create false confidence in design quality | Control | Medium | Medium | Prevent: rules scoped to objective, checkable facts; high-risk tier always reviewed by the ARB; rules reviewed against incidents | Global architecture |
 | R4 | The ARB becomes a bottleneck for escalations | Delivery | Medium | Medium | Correct: response-time targets, delegated approvers per domain, weekly triage; metrics on queue age | ARB chair |
 | R5 | Pipelines use outdated rule bundles | Control | Low | High | Prevent: bundle version set centrally per gate; minimum version enforced at evidence write | Rules repository owner |
-| R6 | Diverse pipeline technologies slow adoption | Adoption | High | Medium | Prevent: the step ships as a container with templates for the main CI platforms; India platform team supports onboarding | Head of Architecture India |
+| R6 | Diverse pipeline technologies slow adoption | Adoption | High | Medium | Prevent: the step ships as a container with templates for the main CI platforms; India platform team supports onboarding | Platform Architecture Lead |
 | R7 | Evidence does not meet audit expectations | Regulatory | Low | High | Prevent: record format agreed with internal audit and control functions before scale-up (Challenge 4) | Global architecture; internal audit liaison |
 
 ## Success Metrics
@@ -237,11 +237,11 @@ Targets are illustrative, since no real baseline exists.
 
 | Metric | Type | Target | How measured | Owner (role) |
 |---|---|---|---|---|
-| Median time from gate request to decision for low and medium risk solutions | Speed (lagging) | Down by at least 80% versus manual review | Timestamps in evidence records | Head of Architecture India |
+| Median time from gate request to decision for low and medium risk solutions | Speed (lagging) | Down by at least 80% versus manual review | Timestamps in evidence records | Platform Architecture Lead |
 | Production deployments with a valid evidence record | Control (lagging) | 100%; any gap investigated | Reconciliation of deployments against evidence repository | Release management |
 | Share of ARB agenda spent on exceptions, escalations, and high-risk items | Control (leading) | Above 80% | ARB agenda tagged by evidence ID | ARB chair |
 | Insufficient-information outcomes resolved within the agreed time | Control (leading) | Above 90% | Escalation records against due dates | Rule owners |
-| Delivery teams running the governance step at both gates | Adoption (leading) | Pilot teams by month 3, all in-scope teams by month 12 | Pipeline inventory against evidence records | Head of Architecture India |
+| Delivery teams running the governance step at both gates | Adoption (leading) | Pilot teams by month 3, all in-scope teams by month 12 | Pipeline inventory against evidence records | Platform Architecture Lead |
 
 ## Path to Implementation
 
@@ -251,8 +251,8 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Pilot | 0-3 months | Five to eight rules; two volunteer teams; both gates in advisory mode (results recorded, nothing blocked) | Evidence records produced for every pilot release; rule false-fail rate understood | Head of Architecture India, with global architecture | Rule format (Challenge 2); evidence format (Challenge 4) |
-| 2. Enforce | 3-6 months | Fail blocks at the Release gate; exception process live; ten or more teams; enrichment from vendor register and configuration database | No deployment without evidence for onboarded teams; exception decisions recorded | Head of Architecture India; ARB chair | Check logic (Challenge 3); data access to enterprise sources |
+| 1. Pilot | 0-3 months | Five to eight rules; two volunteer teams; both gates in advisory mode (results recorded, nothing blocked) | Evidence records produced for every pilot release; rule false-fail rate understood | Platform Architecture Lead, with global architecture | Rule format (Challenge 2); evidence format (Challenge 4) |
+| 2. Enforce | 3-6 months | Fail blocks at the Release gate; exception process live; ten or more teams; enrichment from vendor register and configuration database | No deployment without evidence for onboarded teams; exception decisions recorded | Platform Architecture Lead; ARB chair | Check logic (Challenge 3); data access to enterprise sources |
 | 3. Default | 6-12 months | Paved road is the default for all in-scope teams; reconciliation running; metrics reviewed in governance forums | Adoption and control targets met; audit walkthrough passed | Global Head of Architecture; control functions | Organisation-wide pipeline templates |
 
 **Operating model.** Global architecture and the control functions (security, data, third-party risk, operational resilience) own the standards and approve rule changes. The India architecture team engineers and runs the shared governance step, the rules and evidence repositories, and onboarding, and contributes rule changes through the same review process. The ARB, with members from both, decides escalations.

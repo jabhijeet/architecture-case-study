@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-17
 - **Challenge(s):** 5, with 2, 3, 4
-- **Decision owner:** The author (Head of Architecture India)
+- **Decision owner:** The author
 
 ## Context
 

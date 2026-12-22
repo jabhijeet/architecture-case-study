@@ -5,7 +5,7 @@ description: Write the Executive Summary section of a challenge solution design.
 
 # Section: Executive Summary
 
-The first thing the reader sees. The India Head and the Global Head of Architecture should understand the whole solution from this section alone, without reading further.
+The first thing the reader sees. The Platform Architecture Lead and the Global Head of Architecture should understand the whole solution from this section alone, without reading further.
 
 ## Content
 

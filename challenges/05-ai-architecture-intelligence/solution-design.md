@@ -153,7 +153,7 @@ Decision records: [ADR 0004, proof of concept scope](../../docs/adr/0004-impleme
 | R2 | Confidential data leaves the approved environment | Data | Low | High | Enterprise-hosted model; no retention; access control | Platform team (India); CISO office |
 | R3 | Prompt injection through document content | Security | Low | Medium | No tools; schema-only output; documents treated as data | Platform team (India) |
 | R4 | Quality degrades after a model update | Model | Medium | Medium | Evaluation set run on every change; edit-rate monitoring | Platform team (India) |
-| R5 | Teams stop writing design documents and rely on AI | Adoption | Low | Medium | Assistant only extracts; open questions push teams back to the document | Head of Architecture India |
+| R5 | Teams stop writing design documents and rely on AI | Adoption | Low | Medium | Assistant only extracts; open questions push teams back to the document | Platform Architecture Lead |
 
 ## Success Metrics
 
@@ -163,8 +163,8 @@ Targets are illustrative.
 |---|---|---|---|---|
 | Field precision on evaluation set | AI quality | At least 95% on key fields | Offline evaluation | Platform team (India) |
 | Human edit rate per field in production | AI quality (leading) | Below 10% and stable | Pull request diffs | Platform team (India) |
-| Insufficient-information outcomes at Design gate | Outcome (lagging) | Down 50% for teams using the assistant | Evidence records | Head of Architecture India |
-| Time to prepare a manifest | Speed | Down from hours to under 30 minutes | Team survey and timestamps | Head of Architecture India |
+| Insufficient-information outcomes at Design gate | Outcome (lagging) | Down 50% for teams using the assistant | Evidence records | Platform Architecture Lead |
+| Time to prepare a manifest | Speed | Down from hours to under 30 minutes | Team survey and timestamps | Platform Architecture Lead |
 
 ## Path to Implementation
 
@@ -174,7 +174,7 @@ Timeframes are indicative.
 
 | Phase | Timeframe | Scope | Milestone (exit criterion) | Owner (role) | Dependencies |
 |---|---|---|---|---|---|
-| 1. Evaluate | 0-3 months | Evaluation set; prompt and schema; offline tests only | Thresholds met on evaluation set; compliance classification confirmed | Head of Architecture India; compliance | Manifest schema; approved model environment |
+| 1. Evaluate | 0-3 months | Evaluation set; prompt and schema; offline tests only | Thresholds met on evaluation set; compliance classification confirmed | Platform Architecture Lead; compliance | Manifest schema; approved model environment |
 | 2. Pilot | 3-6 months | Pilot teams; drafts in pull requests; monitoring live | Edit rate within target for two months | Platform team (India) | Pilot teams on the paved road |
 | 3. Scale and second use case | 6-12 months | All teams; start exception-review assistant evaluation | Insufficient-information reduction achieved | Global Head of Architecture | Evidence history (Challenge 4) |
 

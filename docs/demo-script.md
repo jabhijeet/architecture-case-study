@@ -1,6 +1,6 @@
 # Demo script: Challenge 5 proof of concept
 
-Target length: 12 to 14 minutes, plus questions. Audience: the India Head and the Global Head of Architecture.
+Target length: 12 to 14 minutes, plus questions. Audience: the Platform Architecture Lead and the Global Head of Architecture.
 
 ## Before the session
 

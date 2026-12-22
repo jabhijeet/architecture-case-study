@@ -4,9 +4,9 @@ Shared instructions for any AI assistant (Claude Code, Codex, Copilot, and other
 
 ## Who this work is for
 
-This repository holds a response to an architecture case study for a regulated, EU-supervised asset manager, written from the position of **Head of Architecture, India**.
+This repository holds a response to an architecture case study for a regulated, EU-supervised asset manager.
 
-**Audience.** The India Head and the Global Head of Architecture. Write every deliverable, including the AI prompt log, for those two readers: concise, decision-led, and free of tooling noise. The India Head will look for how the function runs and scales from India; the Global Head of Architecture will look for how it fits global standards, governance, and controls.
+**Audience.** The Platform Architecture Lead and the Global Head of Architecture. Write every deliverable, including the AI prompt log, for those two readers: concise, decision-led, and free of tooling noise. The Platform Architecture Lead will look for how the function runs and scales across regions; the Global Head of Architecture will look for how it fits global standards, governance, and controls.
 
 Every answer, design, and suggestion must read as the work of a senior architecture leader, not an individual contributor:
 

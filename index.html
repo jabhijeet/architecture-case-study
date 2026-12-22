@@ -41,7 +41,7 @@
 <h1 id="c00-overview-engineering-led-architecture-governance">Overview: Engineering-Led Architecture Governance</h1>
 <h2 id="c00-executive-summary">Executive Summary</h2>
 <p>Architecture governance today relies on documents, meetings, and individual judgement: it slows delivery, varies by reviewer, and is hard to evidence. We propose one connected system in which standards become owned, versioned rules; every delivery pipeline checks them automatically at a Design and a Release gate; every result and human decision is stored as tamper-evident evidence; AI improves the quality of the inputs under human confirmation; and the same rules check migration plans. Routine compliant change flows in minutes, experts spend their time on genuine risk, and every decision can be traced for audit. The India architecture team engineers and runs the platform, while global architecture and the control functions keep ownership of the standards. The main risk, control functions not taking ownership of their rules, is contained by starting with willing owners and having the India team do the engineering for them.</p>
-<p><strong>Ask.</strong> Approve the three-month Prove phase: about EUR 0.2 million, a core team of about five people in Pune, a half-time standards architect in Frankfurt, and about 10% of the time of a named rule owner in each of the four control functions. Two volunteer delivery teams run in advisory mode, and an internal audit walkthrough of the pilot evidence is the exit test. Funding is released phase by phase: the full twelve months are estimated at about EUR 1.1 million, and the India Head and the Global Head of Architecture decide at month three, on the evidence, whether to fund the Enforce phase and let the Release gate start blocking.</p>
+<p><strong>Ask.</strong> Approve the three-month Prove phase: about EUR 0.2 million, a core team of about five people in Pune, a half-time standards architect in Frankfurt, and about 10% of the time of a named rule owner in each of the four control functions. Two volunteer delivery teams run in advisory mode, and an internal audit walkthrough of the pilot evidence is the exit test. Funding is released phase by phase: the full twelve months are estimated at about EUR 1.1 million, and the Platform Architecture Lead and the Global Head of Architecture decide at month three, on the evidence, whether to fund the Enforce phase and let the Release gate start blocking.</p>
 <h2 id="c00-challenge">Challenge</h2>
 <blockquote>
 <p>The organization aims to make architecture more engineering-led, automated, and evidence-based while maintaining effective technology, data, security, risk, and regulatory controls.</p>
@@ -271,7 +271,7 @@
 <td>Medium</td>
 <td>High</td>
 <td>Paved road; fast feedback; deployment requires evidence</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>R3</td>
@@ -309,7 +309,7 @@
 <td>Gate decision time for low and medium risk</td>
 <td>Speed</td>
 <td>Minutes, not weeks</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>Production deployments with valid evidence</td>
@@ -327,7 +327,7 @@
 <td>Teams on the paved road</td>
 <td>Adoption</td>
 <td>All in-scope teams within 12 months</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 </tbody>
 </table>
@@ -379,7 +379,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 <td>Pune</td>
 <td>Accountable for delivery, the India team, and the phase-gate evidence</td>
 <td>0.3</td>
@@ -568,7 +568,7 @@
 <tr>
 <td>Steering</td>
 <td>Monthly, 15:30 / 11:00</td>
-<td>India Head, Global Head of Architecture</td>
+<td>Platform Architecture Lead, Global Head of Architecture</td>
 <td>Metrics, risks, funding</td>
 </tr>
 <tr>
@@ -1062,7 +1062,7 @@ resilience:
 <td>Medium</td>
 <td>High</td>
 <td>Prevent: centrally owned template teams cannot edit. Detect: deployment requires a valid signed evidence record; periodic reconciliation of deployments against evidence</td>
-<td>Head of Architecture India (platform); release management</td>
+<td>Platform Architecture Lead (platform); release management</td>
 </tr>
 <tr>
 <td>R2</td>
@@ -1107,7 +1107,7 @@ resilience:
 <td>High</td>
 <td>Medium</td>
 <td>Prevent: the step ships as a container with templates for the main CI platforms; India platform team supports onboarding</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>R7</td>
@@ -1138,7 +1138,7 @@ resilience:
 <td>Speed (lagging)</td>
 <td>Down by at least 80% versus manual review</td>
 <td>Timestamps in evidence records</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>Production deployments with a valid evidence record</td>
@@ -1166,7 +1166,7 @@ resilience:
 <td>Adoption (leading)</td>
 <td>Pilot teams by month 3, all in-scope teams by month 12</td>
 <td>Pipeline inventory against evidence records</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 </tbody>
 </table>
@@ -1190,7 +1190,7 @@ resilience:
 <td>0-3 months</td>
 <td>Five to eight rules; two volunteer teams; both gates in advisory mode (results recorded, nothing blocked)</td>
 <td>Evidence records produced for every pilot release; rule false-fail rate understood</td>
-<td>Head of Architecture India, with global architecture</td>
+<td>Platform Architecture Lead, with global architecture</td>
 <td>Rule format (Challenge 2); evidence format (Challenge 4)</td>
 </tr>
 <tr>
@@ -1198,7 +1198,7 @@ resilience:
 <td>3-6 months</td>
 <td>Fail blocks at the Release gate; exception process live; ten or more teams; enrichment from vendor register and configuration database</td>
 <td>No deployment without evidence for onboarded teams; exception decisions recorded</td>
-<td>Head of Architecture India; ARB chair</td>
+<td>Platform Architecture Lead; ARB chair</td>
 <td>Check logic (Challenge 3); data access to enterprise sources</td>
 </tr>
 <tr>
@@ -1631,7 +1631,7 @@ cases:
 <td>Medium</td>
 <td>Medium</td>
 <td>Prevent: simple review view, training, India team prepares changes for owner sign-off</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>R4</td>
@@ -1716,7 +1716,7 @@ cases:
 <td>0-3 months</td>
 <td>Rule schema, evaluator, repository, the four example rules plus four more</td>
 <td>Rules released as a bundle and used by the pilot teams</td>
-<td>Head of Architecture India; global architecture</td>
+<td>Platform Architecture Lead; global architecture</td>
 <td>Manifest schema (Challenge 1)</td>
 </tr>
 <tr>
@@ -2132,7 +2132,7 @@ exceptions:
 <td>High (early)</td>
 <td>Medium</td>
 <td>Prevent: manifest validation in pull requests; Challenge 5 assistant pre-fills gaps</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>R2</td>
@@ -2226,7 +2226,7 @@ exceptions:
 <td>0-3 months</td>
 <td>Evaluator with all four outcomes; both gates advisory</td>
 <td>Outcomes match manual review on pilot solutions</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 <td>Rules (Challenge 2)</td>
 </tr>
 <tr>
@@ -2694,7 +2694,7 @@ exceptions:
 <td>0-3 months</td>
 <td>Assessment records with signing; format agreed with audit</td>
 <td>Audit walkthrough of pilot records</td>
-<td>Head of Architecture India; internal audit liaison</td>
+<td>Platform Architecture Lead; internal audit liaison</td>
 <td>Check results (Challenge 3)</td>
 </tr>
 <tr>
@@ -3073,7 +3073,7 @@ provenance:
 <td>Low</td>
 <td>Medium</td>
 <td>Assistant only extracts; open questions push teams back to the document</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 </tbody>
 </table>
@@ -3109,14 +3109,14 @@ provenance:
 <td>Outcome (lagging)</td>
 <td>Down 50% for teams using the assistant</td>
 <td>Evidence records</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>Time to prepare a manifest</td>
 <td>Speed</td>
 <td>Down from hours to under 30 minutes</td>
 <td>Team survey and timestamps</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 </tbody>
 </table>
@@ -3140,7 +3140,7 @@ provenance:
 <td>0-3 months</td>
 <td>Evaluation set; prompt and schema; offline tests only</td>
 <td>Thresholds met on evaluation set; compliance classification confirmed</td>
-<td>Head of Architecture India; compliance</td>
+<td>Platform Architecture Lead; compliance</td>
 <td>Manifest schema; approved model environment</td>
 </tr>
 <tr>
@@ -3475,7 +3475,7 @@ provenance:
 <td>Low</td>
 <td>High</td>
 <td>Every wave checked with tollgate rules before approval</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>R3</td>
@@ -3522,7 +3522,7 @@ provenance:
 <td>Control</td>
 <td>100% before approval</td>
 <td>Check results per wave</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 </tr>
 <tr>
 <td>Share of edges confirmed by two sources</td>
@@ -3560,7 +3560,7 @@ provenance:
 <td>0-3 months</td>
 <td>Data model for current and target state; method on one small domain</td>
 <td>Plan validated by domain architects</td>
-<td>Head of Architecture India</td>
+<td>Platform Architecture Lead</td>
 <td>Inventory data; rules (Challenge 2)</td>
 </tr>
 <tr>
@@ -3993,7 +3993,7 @@ resilience:
 </tr>
 </tbody>
 </table>
-<p><strong>Gate decision: blocked.</strong> Three escalations are routed with response times: the hosting and region decision to the solution architect and the Head of Architecture India, encryption to the security architect, and criticality and recovery time to the operational resilience owner. Because the solution is high risk, the gate also needs an ARB review even after every rule passes.</p>
+<p><strong>Gate decision: blocked.</strong> Three escalations are routed with response times: the hosting and region decision to the solution architect and the Platform Architecture Lead, encryption to the security architect, and criticality and recovery time to the operational resilience owner. Because the solution is high risk, the gate also needs an ARB review even after every rule passes.</p>
 <h2 id="x02-step-5-challenge-4-the-evidence-record">Step 5, Challenge 4: The Evidence Record</h2>
 <pre><code class="language-json">{
   &quot;evidence_id&quot;: &quot;EVD-2026-000318&quot;,
@@ -4024,7 +4024,7 @@ resilience:
 <p>Automation cannot judge everything here. These reviews stay manual and are recorded against the same evidence ID: the ARB review of a high-risk system of record; a resilience review of the outbox, retry, and dead-letter design (for example, the documented gap that an outage longer than ten minutes sends Kafka records to the dead-letter topic); and the data owner's confirmation of the classification.</p>
 <p>At the <strong>Release gate</strong>, the same rules run again against observed facts: SEC-001 checks the infrastructure scan instead of the declaration, and DATA-002 checks the deployed region. Today the project has no deployment, so it cannot reach the Release gate. That gap is the first engineering change below.</p>
 <h2 id="x02-changes-on-the-architecture-side">Changes on the Architecture Side</h2>
-<p>For the Head of Architecture India and the architecture function.</p>
+<p>For the Platform Architecture Lead and the architecture function.</p>
 <table>
 <thead>
 <tr>
@@ -4037,12 +4037,12 @@ resilience:
 <tr>
 <td>Register the solution and assign <code>SOL-0107</code> and a risk tier</td>
 <td>Every rule, result, and evidence record keys on the solution ID; the tier sets whether the ARB must review</td>
-<td>Head of Architecture India, with risk</td>
+<td>Platform Architecture Lead, with risk</td>
 </tr>
 <tr>
 <td>Decide the hosting model and region for production</td>
 <td>Blocks DATA-002 and SEC-001; also decides whether managed services make TPR-003 apply</td>
-<td>Solution architect; Head of Architecture India approves</td>
+<td>Solution architect; Platform Architecture Lead approves</td>
 </tr>
 <tr>
 <td>Obtain the data classification from the data owner</td>
@@ -4377,7 +4377,7 @@ resilience:
 <p><strong>Context.</strong> The repository held only the brief. Before any design work, the audience, the expected seniority, and the disclosure duty had to be fixed so that every later output is consistent.</p>
 <p><strong>Ask.</strong></p>
 <blockquote>
-<p>Pitch every answer, design, and recommendation at the level of Head of Architecture, India. Set up the context, the architecture-function practices, and the assistant instructions that enforce this. Record every AI prompt used in this assignment with its context, ask, decision, rejected alternatives, and outcome, because the brief requires AI use to be disclosed. Once all solutions are designed, I will select one to implement.</p>
+<p>Pitch every answer, design, and recommendation at the level of a senior architecture leader. Set up the context, the architecture-function practices, and the assistant instructions that enforce this. Record every AI prompt used in this assignment with its context, ask, decision, rejected alternatives, and outcome, because the brief requires AI use to be disclosed. Once all solutions are designed, I will select one to implement.</p>
 </blockquote>
 <p><strong>Decision.</strong> One instruction file shared by every assistant sets the audience, the regulatory frame, the constraints, and a phased plan in which the author, not the assistant, picks what to build. Three architecture-function practices become reusable procedures: decision records, leadership-level review, and this log. The log adds a <strong>Validation</strong> field because the brief asks how AI output was checked.</p>
 <p><strong>Why this option and not that.</strong></p>
@@ -4408,7 +4408,7 @@ resilience:
 </tbody>
 </table>
 <p><strong>Answer.</strong> <a href="AGENTS.md"><code>AGENTS.md</code></a>, the procedures in <code>.claude/skills/</code>, and this log.</p>
-<p><strong>Validation.</strong> Deliverables, challenges, and evaluation criteria were cross-checked against the brief. Regulations are cited at the level of principle only. The author set the audience as the India Head and the Global Head of Architecture.</p>
+<p><strong>Validation.</strong> Deliverables, challenges, and evaluation criteria were cross-checked against the brief. Regulations are cited at the level of principle only. The author set the audience as the Platform Architecture Lead and the Global Head of Architecture.</p>
 <h3 id="log-prompt-002-design-structure-and-presentation-format">PROMPT-002: Design structure and presentation format</h3>
 <p><em>2026-12-04 · Claude Code, Claude Opus 5.5 · All challenges, presentation</em></p>
 <p><strong>Context.</strong> The six challenges needed one shape before any content was written, so readers can compare them and the walkthrough can reuse the same material.</p>
@@ -4982,7 +4982,7 @@ resilience:
 <p><strong>Context.</strong> The designs used only synthetic examples. The author wanted to show a real project, their public trade-store repository, going through the workflow.</p>
 <p><strong>Ask.</strong></p>
 <blockquote>
-<p>Apply the Challenge 1 to 5 approach to my public project, https://github.com/jabhijeet/trade-store. Show what changes on the architecture side for the India Head of Architecture and on the engineering side for implementation, and add the example at the end of <code>index.html</code>.</p>
+<p>Apply the Challenge 1 to 5 approach to my public project, https://github.com/jabhijeet/trade-store. Show what changes on the architecture side for the Platform Architecture Lead and on the engineering side for implementation, and add the example at the end of <code>index.html</code>.</p>
 </blockquote>
 <p><strong>Decision.</strong> Use the existing rules unchanged. Facts the repository does not state (hosting, data classification, encryption, recovery targets) are left empty, so the Design gate blocks and escalates instead of the example inventing a pass. Two good practices found in the repository are put to the security owner as candidate rules.</p>
 <p><strong>Why this option and not that.</strong></p>
@@ -5012,10 +5012,10 @@ resilience:
 <h2 id="log-phase-5-review">Phase 5: Review</h2>
 <h3 id="log-prompt-018-review-the-repository-against-the-brief-and-close-the-gaps">PROMPT-018: Review the repository against the brief and close the gaps</h3>
 <p><em>2026-12-17 · Claude, Claude Opus 5.5 · All challenges, proof of concept</em></p>
-<p><strong>Context.</strong> All deliverables existed. The author asked for a critical review from the point of view of the India Head and the Global Head of Architecture, followed by fixes for every gap found.</p>
+<p><strong>Context.</strong> All deliverables existed. The author asked for a critical review from the point of view of the Platform Architecture Lead and the Global Head of Architecture, followed by fixes for every gap found.</p>
 <p><strong>Ask.</strong></p>
 <blockquote>
-<p>Review the repository against the brief and its evaluation criteria, as the India Head and the Global Head of Architecture would read it, and list the gaps. Then fix all of them: stale text, a missing entry point, missing decision records, a proof of concept that stops before governance, no resourcing in the decision request, and an unqualified evaluation figure. Deliver the changes on a new branch as a pull request for my review.</p>
+<p>Review the repository against the brief and its evaluation criteria, as the Platform Architecture Lead and the Global Head of Architecture would read it, and list the gaps. Then fix all of them: stale text, a missing entry point, missing decision records, a proof of concept that stops before governance, no resourcing in the decision request, and an unqualified evaluation figure. Deliver the changes on a new branch as a pull request for my review.</p>
 </blockquote>
 <p><strong>Decision.</strong> Extend the proof of concept so the confirmed manifest goes through a deterministic Design gate: the four Challenge 2 rules as YAML, the Challenge 3 four-outcome logic, and a Challenge 4 evidence record, with the AI kept out of the gate decision. Record the five most defended choices as decision records, add a README, mark built versus designed at the top level, and state plainly that four documents show the evaluation method, not model quality.</p>
 <p><strong>Why this option and not that.</strong></p>

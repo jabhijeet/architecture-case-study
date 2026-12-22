@@ -7,7 +7,7 @@ description: Write or revise a challenge solution design in challenges/NN-*/solu
 
 Each challenge folder under `challenges/` holds one `solution-design.md`. These files are the single source for the presentation: `tools/build_site.py` turns them into `index.html`. Never edit `index.html` by hand.
 
-Readers are the India Head and the Global Head of Architecture. Write decision-first, concise, and defensible under questioning.
+Readers are the Platform Architecture Lead and the Global Head of Architecture. Write decision-first, concise, and defensible under questioning.
 
 ## Before writing
 
