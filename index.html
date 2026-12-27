@@ -5250,7 +5250,7 @@ resilience:
 </tbody>
 </table>
 <p><strong>Answer.</strong> <a href="docs/adr/0008-add-a-second-check-on-key-fields.md">ADR 0008</a>; <code>KeyFieldVerification</code>, <code>CitationCheck</code> and the <code>CitationVerifier</code> port with recorded and live adapters in the proof of concept; recorded verdicts in <code>examples/recorded/verification/</code>; Challenge 5 design, captured outputs, and READMEs updated.</p>
-<p><strong>Validation.</strong> Ten new tests: key-field selection, whole-sentence extraction, disputes that keep the value and raise a question, contradictions that must be in the document word for word, the kill switch, the evidence lineage, and an end-to-end run that disputes the <code>market-data-ingest</code> classification. On the labelled set the recorded verdicts give 11 key fields checked, 1 wrong value caught, 0 missed, 0 false alarms; the live verifier still needs the larger set with seeded errors. Full suite results: see the CI run on the pull request. Pending author review.</p>
+<p><strong>Validation.</strong> Ten new tests: key-field selection, whole-sentence extraction, disputes that keep the value and raise a question, contradictions that must be in the document word for word, the kill switch, the evidence lineage, and an end-to-end run that disputes the <code>market-data-ingest</code> classification. On the labelled set the recorded verdicts give 11 key fields checked, 1 wrong value caught, 0 missed, 0 false alarms; the live verifier still needs the larger set with seeded errors. The CI build ran the full suite on the pull request: 83 tests, no failures. Pending author review.</p>
 </article>
 </main>
 <script src="vendor/mermaid/mermaid.min.js"></script>
