@@ -27,6 +27,13 @@ public final class ManifestDraft {
 
     public ManifestDraft(String id, DesignDocument document, Instant createdAt, ModelProvenance provenance,
                          List<AcceptedField> accepted, List<DiscardedField> discarded, List<OpenQuestion> openQuestions) {
+        this(id, document, createdAt, provenance, accepted, Map.of(), discarded, openQuestions);
+    }
+
+    /** @param verifications result of the second check per key field; fields without one are marked not checked */
+    public ManifestDraft(String id, DesignDocument document, Instant createdAt, ModelProvenance provenance,
+                         List<AcceptedField> accepted, Map<ManifestField, Verification> verifications,
+                         List<DiscardedField> discarded, List<OpenQuestion> openQuestions) {
         this.id = Objects.requireNonNull(id);
         this.documentName = document.name();
         this.documentSha256 = document.sha256();
@@ -34,7 +41,8 @@ public final class ManifestDraft {
         this.provenance = Objects.requireNonNull(provenance);
         this.discarded = List.copyOf(discarded);
         this.openQuestions = List.copyOf(openQuestions);
-        accepted.forEach(a -> fields.put(a.field(), ReviewedField.proposed(a)));
+        accepted.forEach(a -> fields.put(a.field(), ReviewedField.proposed(a,
+                verifications.getOrDefault(a.field(), Verification.notChecked("Not a key field")))));
     }
 
     public void confirm(ManifestField field, String reviewer) {
@@ -69,15 +77,19 @@ public final class ManifestDraft {
         }
         Map<ManifestField, String> values = new LinkedHashMap<>();
         Map<ManifestField, FieldSource> sources = new LinkedHashMap<>();
+        Map<ManifestField, Verification.Status> verification = new LinkedHashMap<>();
         for (ManifestField field : ManifestField.values()) {
             ReviewedField reviewed = fields.get(field);
             if (reviewed != null && reviewed.status() != ReviewStatus.REJECTED) {
                 values.put(field, reviewed.finalValue());
                 sources.put(field, reviewed.source());
+                if (reviewed.verification().status() != Verification.Status.NOT_CHECKED) {
+                    verification.put(field, reviewed.verification().status());
+                }
             }
         }
-        confirmedManifest = new ConfirmedManifest(documentName, documentSha256, values, sources, provenance,
-                requireReviewer(reviewer), now);
+        confirmedManifest = new ConfirmedManifest(documentName, documentSha256, values, sources, verification,
+                provenance, requireReviewer(reviewer), now);
         return confirmedManifest;
     }
 

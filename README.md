@@ -43,7 +43,7 @@ All data is synthetic and all enterprise interfaces are mocks.
 
 ## Validation
 
-- 73 automated tests run in recorded mode, with no network, on every pull request (`.github/workflows/verify.yml`) and locally: `mvn -f "challenges/05-ai-architecture-intelligence/poc/pom.xml" clean verify`. They cover the guardrails, the review rules, every outcome path of the rule evaluator, exception re-checks against each rule's policy, the service-catalogue binding, rule loading and lifecycle checks from the released YAML files, the MCP server in both protocol versions, and three end-to-end runs: drafting with evaluation, a finalised manifest through the Design gate to an evidence record that must match the recorded output, and an assistant drafting and pre-checking over MCP.
+- 83 automated tests run in recorded mode, with no network, on every pull request (`.github/workflows/verify.yml`) and locally: `mvn -f "challenges/05-ai-architecture-intelligence/poc/pom.xml" clean verify`. They cover the guardrails, the second check on key fields, the review rules, every outcome path of the rule evaluator, exception re-checks against each rule's policy, the service-catalogue binding, rule loading and lifecycle checks from the released YAML files, the MCP server in both protocol versions, and three end-to-end runs: drafting with evaluation, a finalised manifest through the Design gate to an evidence record that must match the recorded output, and an assistant drafting and pre-checking over MCP.
 - Representative inputs and outputs are committed in `challenges/05-ai-architecture-intelligence/poc/examples/`.
 - Where automation stops and people decide is set out in Challenge 4 and in each design's "What If Something Fails" section.
 

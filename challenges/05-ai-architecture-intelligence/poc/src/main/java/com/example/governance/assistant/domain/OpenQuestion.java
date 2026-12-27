@@ -12,6 +12,8 @@ public record OpenQuestion(Source source, String text) {
         /** A manifest field has no value after the guardrails. */
         COMPLETENESS_CHECK,
         /** A vendor named in the document is not in the enterprise vendor register. */
-        VENDOR_REGISTER_CHECK
+        VENDOR_REGISTER_CHECK,
+        /** The second check could not confirm that a key field's cited sentence supports its value. */
+        CITATION_CHECK
     }
 }

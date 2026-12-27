@@ -7,6 +7,7 @@ import com.example.governance.assistant.application.port.in.GovernanceQueryUseCa
 import com.example.governance.assistant.application.port.out.ExampleCatalogue;
 import com.example.governance.assistant.domain.DesignDocument;
 import com.example.governance.assistant.domain.ManifestDraft;
+import com.example.governance.assistant.domain.Verification;
 import com.example.governance.assistant.domain.ManifestField;
 import com.example.governance.assistant.domain.tollgate.EvidenceRecord;
 import com.example.governance.assistant.domain.tollgate.GateAssessment;
@@ -177,7 +178,10 @@ final class GovernanceTools {
                 + d.provenance().mode() + "). Proposed values, each with its citation:\n");
         d.fields().forEach(f -> text.append("- ").append(f.field().key()).append(" = ").append(f.proposedValue())
                 .append(" (").append(f.confidence().name().toLowerCase(Locale.ROOT)).append(") \"")
-                .append(f.citation()).append("\"\n"));
+                .append(f.citation()).append("\"")
+                .append(f.verification().status() == Verification.Status.DISPUTED
+                        ? " [second check disputes this value; see open questions]" : "")
+                .append("\n"));
         if (!d.discarded().isEmpty()) {
             text.append("Removed by guardrails:\n");
             d.discarded().forEach(x -> text.append("- ").append(x.fieldKey()).append(": ")

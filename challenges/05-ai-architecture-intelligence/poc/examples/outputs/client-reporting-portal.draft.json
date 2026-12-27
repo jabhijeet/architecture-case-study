@@ -15,6 +15,11 @@
       "proposedValue": "private-cloud",
       "citation": "deployed to the private cloud platform",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence says the portal is deployed to the private cloud platform.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -25,6 +30,11 @@
       "proposedValue": "eu-west",
       "citation": "in the eu-west region",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence names the eu-west region for the deployment.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -35,6 +45,11 @@
       "proposedValue": "confidential",
       "citation": "Reports are classified confidential",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence states that the reports are classified confidential.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -45,6 +60,11 @@
       "proposedValue": "true",
       "citation": "so it processes personal data",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -55,6 +75,11 @@
       "proposedValue": "none",
       "citation": "The portal has no external vendors",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -65,6 +90,11 @@
       "proposedValue": "important",
       "citation": "an important business service",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -75,6 +105,11 @@
       "proposedValue": "2",
       "citation": "must recover within 2 hours",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null

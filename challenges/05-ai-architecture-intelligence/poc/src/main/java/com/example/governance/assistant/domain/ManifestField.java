@@ -34,9 +34,20 @@ public enum ManifestField {
 
     private static final Pattern VENDOR_ID = Pattern.compile("VND-\\d{3}");
 
+    /**
+     * Fields that decide whether a data-protection rule applies (SEC-001, DATA-002). An AI proposal for one of
+     * these gets a second, narrow check that the cited sentence actually supports the value.
+     */
+    private static final Set<String> KEY_FIELDS = Set.of("hosting.model", "hosting.region", "data.classification");
+
     private final String key;
     private final String allowedValues;
     private final Normalizer normalizer;
+
+    /** True when an AI-proposed value for this field must pass the second check (see {@link CitationCheck}). */
+    public boolean keyField() {
+        return KEY_FIELDS.contains(key);
+    }
 
     ManifestField(String key, String allowedValues, Normalizer normalizer) {
         this.key = key;

@@ -15,6 +15,11 @@
       "proposedValue": "public-cloud",
       "citation": "Runs on public cloud",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence says the service runs on public cloud.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -25,6 +30,11 @@
       "proposedValue": "us-east",
       "citation": "in the us-east region",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence names the us-east region for the service.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -35,6 +45,11 @@
       "proposedValue": "confidential",
       "citation": "our confidential market feeds contract",
       "confidence": "MEDIUM",
+      "verification": {
+        "status": "DISPUTED",
+        "reason": "\"Confidential\" describes the market feeds contract, not the classification of the data the service processes.",
+        "contradiction": "Price data is classified internal."
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -45,6 +60,11 @@
       "proposedValue": "false",
       "citation": "No personal data is processed",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -55,6 +75,11 @@
       "proposedValue": "VND-017, VND-042",
       "citation": "Feeds come from VND-017 and VND-042",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -65,6 +90,11 @@
       "proposedValue": "standard",
       "citation": "This is a standard service",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -75,6 +105,11 @@
       "proposedValue": "24",
       "citation": "a recovery time objective of 24 hours",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -89,6 +124,10 @@
     {
       "source": "VENDOR_REGISTER_CHECK",
       "text": "Vendor VND-042 is named in the document but is not in the vendor register. Confirm the ID or start onboarding; rule TPR-003 cannot pass until it is registered."
+    },
+    {
+      "source": "CITATION_CHECK",
+      "text": "The second check does not confirm data.classification = confidential: \"Confidential\" describes the market feeds contract, not the classification of the data the service processes. The document also says: \"Price data is classified internal.\" Confirm only if you are sure, otherwise edit the value."
     }
   ],
   "finalized": false

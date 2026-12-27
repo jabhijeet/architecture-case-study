@@ -46,15 +46,18 @@ public record EvidenceRecord(String evidenceId, String solution, Gate gate, Stri
     /** Traceability back to the document, the model, and the reviewer (Challenge 5 lineage). */
     public record ManifestLineage(String documentName, String documentSha256, String draftingMode, String model,
                                   String promptVersion,
-                                  String confirmedBy, Instant confirmedAt, Map<String, String> fieldSources) {
+                                  String confirmedBy, Instant confirmedAt, Map<String, String> fieldSources,
+                                  Map<String, String> fieldVerification) {
 
         static ManifestLineage of(ConfirmedManifest m) {
             Map<String, String> sources = new LinkedHashMap<>();
             m.sources().forEach((field, source) -> sources.put(field.key(), source.name()));
+            Map<String, String> verification = new LinkedHashMap<>();
+            m.verification().forEach((field, status) -> verification.put(field.key(), status.name()));
             return new ManifestLineage(m.documentName(), m.documentSha256(), m.modelProvenance().mode(),
                     m.modelProvenance().model(),
                     m.modelProvenance().promptVersion(), m.confirmedBy(), m.confirmedAt(),
-                    Collections.unmodifiableMap(sources));
+                    Collections.unmodifiableMap(sources), Collections.unmodifiableMap(verification));
         }
     }
 }

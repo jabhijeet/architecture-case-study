@@ -23,6 +23,7 @@
   th { font-size:12px; color:var(--muted); font-weight:600; }
   td.citation { font-style:italic; color:var(--muted); max-width:220px; }
   .status { font-size:12px; font-weight:600; }
+  .disputed { font-size:12px; color:#b45309; font-weight:600; max-width:260px; }
   .PROPOSED { color:var(--warn); } .CONFIRMED, .ADDED { color:var(--ok); } .EDITED { color:var(--accent); } .REJECTED { color:var(--bad); }
   button { font:inherit; padding:3px 8px; border:1px solid var(--line); background:#fff; border-radius:4px; cursor:pointer; }
   button:hover { border-color:var(--accent); }
@@ -59,7 +60,7 @@
   <div class="stack">
     <section id="draftSection" hidden>
       <h2>Proposed fields <span class="muted" id="provenance"></span></h2>
-      <p class="muted">The AI proposes; every field needs a named reviewer to confirm, edit, or reject it before the manifest can be finalised. Click a citation to highlight it in the document.</p>
+      <p class="muted">The AI proposes; every field needs a named reviewer to confirm, edit, or reject it before the manifest can be finalised. Key fields (hosting model, region, classification) get a second check that the cited sentence really supports the value; a dispute never changes the value. Click a citation to highlight it in the document.</p>
       <table>
         <thead><tr><th>Field</th><th>Value</th><th>Citation</th><th>Conf.</th><th>Status</th><th></th></tr></thead>
         <tbody id="fields"></tbody>
@@ -133,7 +134,7 @@ function render() {
       <td><code>${esc(f.field)}</code></td>
       <td>${esc(f.finalValue ?? f.proposedValue)}${f.status === 'EDITED' ? `<div class="muted">AI said: ${esc(f.proposedValue)}</div>` : ''}</td>
       <td class="citation">${f.citation ? `<a href="#" data-cite="${esc(f.citation)}">"${esc(f.citation)}"</a>` : '<span class="muted">human entered</span>'}</td>
-      <td>${esc(f.confidence ?? '')}</td>
+      <td>${esc(f.confidence ?? '')}${f.verification && f.verification.status === 'DISPUTED' ? `<div class="disputed">Second check disputes: ${esc(f.verification.reason)}${f.verification.contradiction ? ` The document also says: "${esc(f.verification.contradiction)}"` : ''}</div>` : f.verification && f.verification.status === 'VERIFIED' ? '<div class="muted">second check: supported</div>' : ''}</td>
       <td><span class="status ${f.status}">${f.status}</span>${f.reviewer ? `<div class="muted">${esc(f.reviewer)}</div>` : ''}</td>
       <td>${draft.finalized ? '' : `
         <button data-act="CONFIRM" data-field="${f.field}">Confirm</button>

@@ -1,0 +1,22 @@
+{
+  "verdicts": [
+    {
+      "field": "hosting.model",
+      "verdict": "entailed",
+      "reason": "The sentence says the portal is deployed to the private cloud platform.",
+      "contradiction": ""
+    },
+    {
+      "field": "hosting.region",
+      "verdict": "entailed",
+      "reason": "The sentence names the eu-west region for the deployment.",
+      "contradiction": ""
+    },
+    {
+      "field": "data.classification",
+      "verdict": "entailed",
+      "reason": "The sentence states that the reports are classified confidential.",
+      "contradiction": ""
+    }
+  ]
+}

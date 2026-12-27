@@ -47,6 +47,11 @@ public class ExampleFiles {
         return readIfExists(root.resolve("recorded").resolve(documentName + ".json"));
     }
 
+    /** Recorded verdicts of the second check for one example document, if any. */
+    public Optional<String> recordedVerification(String documentName) {
+        return readIfExists(root.resolve("recorded").resolve("verification").resolve(documentName + ".json"));
+    }
+
     public String vendorRegister() {
         return read(root.resolve("enterprise").resolve("vendor-register.json"));
     }

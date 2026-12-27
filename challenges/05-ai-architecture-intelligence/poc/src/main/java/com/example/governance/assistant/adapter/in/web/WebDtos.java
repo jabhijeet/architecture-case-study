@@ -6,6 +6,7 @@ import com.example.governance.assistant.domain.ManifestDraft;
 import com.example.governance.assistant.domain.ModelProvenance;
 import com.example.governance.assistant.domain.OpenQuestion;
 import com.example.governance.assistant.domain.ReviewedField;
+import com.example.governance.assistant.domain.Verification;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -40,11 +41,11 @@ final class WebDtos {
     }
 
     record FieldView(String field, String allowedValues, String proposedValue, String citation, String confidence,
-                     String status, String finalValue, String reviewer) {
+                     Verification verification, String status, String finalValue, String reviewer) {
         static FieldView from(ReviewedField f) {
             return new FieldView(f.field().key(), f.field().allowedValues(), f.proposedValue(), f.citation(),
-                    f.confidence() == null ? null : f.confidence().name(), f.status().name(), f.finalValue(),
-                    f.reviewer());
+                    f.confidence() == null ? null : f.confidence().name(), f.verification(), f.status().name(),
+                    f.finalValue(), f.reviewer());
         }
     }
 

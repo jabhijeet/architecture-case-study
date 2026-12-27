@@ -20,6 +20,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | A costed team plan, phased funding, and a time-zone working model | 019 |
 | Governance in the developer's AI assistant: a working MCP server and agent skills | 020 |
 | An independent code and architecture review of both changes, with every finding fixed before the demo | 021 |
+| A second check on key AI-proposed fields, catching a wrong reading of a real quote | 022 |
 
 **How output was checked.**
 
@@ -63,6 +64,7 @@ The brief allows AI assistants but asks how they were used and how their output 
 | 019 | Review | Team, effort, and budget | Engineering in Pune, decisions in Frankfurt; funded phase by phase; asynchronous by default |
 | 020 | Review | Developer tooling | Read-only MCP server over the gate's own engine, five agent skills, a worked example |
 | 021 | Review | Independent review of the changes | Gate keyed on catalogue solutions; exceptions re-checked against each rule; reproducible evidence; tests run in CI |
+| 022 | Build | Second check on key fields | Separate entailment check on hosting and classification; disputes flag, never correct; caught and false-alarm rates reported |
 
 ## Phase 1: Setup
 
@@ -561,4 +563,28 @@ The brief allows AI assistants but asks how they were used and how their output 
 **Answer.** [ADR 0007](adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md); the [service catalogue](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json) and updated [exception register](../challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json); the regenerated [evidence record](../challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json); [CI workflow](../.github/workflows/verify.yml); Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.
 
 **Validation.** The suite grows from 57 to 73 tests. The first CI build ran the full Maven suite on GitHub: 73 tests, no failures, including the Spring end-to-end tests and the check that the evidence record matches the recorded output field by field. The `index.html` freshness check also passed. The `explain_rule` output in the worked example was regenerated from the code. Pending author review.
+
+### PROMPT-022: Second check on key fields
+
+*2026-12-27 · Claude, Claude Opus 5.5 · Challenge 5, proof of concept*
+
+**Context.** The evaluation showed a wrong value with a real quote: `data.classification = confidential` for `market-data-ingest`, citing "our confidential market feeds contract". The citation check cannot catch that, and the wrong value would have made the data-residency rule fail the service. A reader of the published write-up suggested a narrow second pass; the author adopted it.
+
+**Ask.**
+> Add a second pass that asks only whether the cited sentence actually supports the chosen label, on key fields only.
+
+**Decision.** A separate check, with its own prompt, runs on `hosting.model`, `hosting.region` and `data.classification`. It sees the whole cited sentence and the allowed values, not the drafting model's reasoning, and it names any sentence in the document that states a different value. Only "entailed" verifies. A dispute adds an open question and marks the field; it never changes the value. The confirmed manifest records the result, so evidence shows when a reviewer kept a disputed value. The evaluation reports wrong values caught and false alarms separately. A kill switch turns the check off without affecting drafting or the gate.
+
+**Why this option and not that.**
+
+| Option | Verdict | Reason |
+|---|---|---|
+| Separate entailment check on key fields that flags and never corrects | Chosen | Targets the exact failure the citation check misses; cheap; the reviewer keeps the decision |
+| Ask the drafting model to re-check its own answer | Rejected | It shares the same blind spot and tends to agree with itself |
+| Let the check correct the value | Rejected | A corrected value is another unverified model answer |
+| Derive classification by rule from cited data categories | Deferred | More explainable, but needs a data-category taxonomy owned by the Chief Data Officer that does not exist yet |
+
+**Answer.** [ADR 0008](adr/0008-add-a-second-check-on-key-fields.md); `KeyFieldVerification`, `CitationCheck` and the `CitationVerifier` port with recorded and live adapters in the proof of concept; recorded verdicts in `examples/recorded/verification/`; Challenge 5 design, captured outputs, and READMEs updated.
+
+**Validation.** Ten new tests: key-field selection, whole-sentence extraction, disputes that keep the value and raise a question, contradictions that must be in the document word for word, the kill switch, the evidence lineage, and an end-to-end run that disputes the `market-data-ingest` classification. On the labelled set the recorded verdicts give 11 key fields checked, 1 wrong value caught, 0 missed, 0 false alarms; the live verifier still needs the larger set with seeded errors. The CI build ran the full suite on the pull request: 83 tests, no failures. Pending author review.
 

@@ -15,6 +15,11 @@
       "proposedValue": "on-premises",
       "citation": "Hosted on-premises in the group data centre",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence says the archive is hosted on-premises in the group data centre.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -25,6 +30,11 @@
       "proposedValue": "strictly-confidential",
       "citation": "Records are classified strictly-confidential",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence states that the records are classified strictly-confidential.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -35,6 +45,11 @@
       "proposedValue": "true",
       "citation": "so personal data is processed",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -45,6 +60,11 @@
       "proposedValue": "none",
       "citation": "No third-party services are used",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -55,6 +75,11 @@
       "proposedValue": "critical",
       "citation": "The archive is a critical service",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -65,6 +90,11 @@
       "proposedValue": "1",
       "citation": "the recovery time objective is 1 hour",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null

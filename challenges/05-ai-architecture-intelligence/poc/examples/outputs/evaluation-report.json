@@ -56,5 +56,11 @@
   "proposals": 27,
   "precision": 0.962,
   "recall": 0.962,
-  "unsupportedClaimRate": 0.037
+  "unsupportedClaimRate": 0.037,
+  "verification": {
+    "keyFieldsChecked": 11,
+    "wrongValuesCaught": 1,
+    "wrongValuesMissed": 0,
+    "falseAlarms": 0
+  }
 }

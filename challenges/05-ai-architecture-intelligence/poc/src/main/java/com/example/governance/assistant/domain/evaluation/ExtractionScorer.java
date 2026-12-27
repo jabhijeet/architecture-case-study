@@ -3,6 +3,7 @@ package com.example.governance.assistant.domain.evaluation;
 import com.example.governance.assistant.domain.AcceptedField;
 import com.example.governance.assistant.domain.DraftGuardrails.GuardrailResult;
 import com.example.governance.assistant.domain.ManifestField;
+import com.example.governance.assistant.domain.Verification;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -59,6 +60,32 @@ public final class ExtractionScorer {
 
         return new DocumentScore(labelled.document().name(), truePositives, falsePositives, falseNegatives,
                 unsupportedClaims, proposals, mismatches);
+    }
+
+    /** Scores the second check: did it dispute the wrong key values and leave the right ones alone? */
+    public VerificationScore scoreVerification(LabelledDocument labelled, List<AcceptedField> accepted,
+                                               Map<ManifestField, Verification> verified) {
+        int checked = 0;
+        int caught = 0;
+        int missed = 0;
+        int falseAlarms = 0;
+        for (AcceptedField field : accepted) {
+            Verification v = verified.get(field.field());
+            if (v == null || v.status() == Verification.Status.NOT_CHECKED) {
+                continue;
+            }
+            checked++;
+            boolean wrong = !Objects.equals(labelled.expected().get(field.field()), field.value());
+            boolean disputed = v.status() == Verification.Status.DISPUTED;
+            if (wrong && disputed) {
+                caught++;
+            } else if (wrong) {
+                missed++;
+            } else if (disputed) {
+                falseAlarms++;
+            }
+        }
+        return new VerificationScore(checked, caught, missed, falseAlarms);
     }
 
     /**

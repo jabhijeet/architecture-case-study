@@ -2798,7 +2798,7 @@ exceptions:
 <article class="challenge" id="c05">
 <h1 id="c05-challenge-5-ai-and-architecture-intelligence">Challenge 5: AI and Architecture Intelligence</h1>
 <h2 id="c05-executive-summary">Executive Summary</h2>
-<p>The weakest input to automated governance is the solution manifest, which teams fill in by hand from long design documents, so facts are missed or wrong and gates end in insufficient-information. We propose an AI assistant that reads a team's design document, drafts the manifest with a source quote for every field, and lists the questions it could not answer; a solution architect confirms every field before anything reaches the tollgate. Teams save effort, input quality rises, and the AI never makes a governance decision. The main risks, wrong extractions and confidential content in prompts, are contained by mandatory human confirmation, citation checks, an evaluation set, and an enterprise-approved model environment. A second use case, an exception-review assistant for the ARB, is outlined.</p>
+<p>The weakest input to automated governance is the solution manifest, which teams fill in by hand from long design documents, so facts are missed or wrong and gates end in insufficient-information. We propose an AI assistant that reads a team's design document, drafts the manifest with a source quote for every field, and lists the questions it could not answer; a solution architect confirms every field before anything reaches the tollgate. Teams save effort, input quality rises, and the AI never makes a governance decision. The main risks, wrong extractions and confidential content in prompts, are contained by mandatory human confirmation, citation checks, a second check on key fields, an evaluation set, and an enterprise-approved model environment. A second use case, an exception-review assistant for the ARB, is outlined.</p>
 <p><strong>Ask.</strong> Approve a three-month offline evaluation in an enterprise-approved model environment, using synthetic and approved documents only. Ask compliance to confirm the EU AI Act classification before any pilot team uses the assistant. If the evaluation thresholds are not met, the assistant does not move to the pilot.</p>
 <h2 id="c05-challenge">Challenge</h2>
 <blockquote>
@@ -2809,7 +2809,7 @@ exceptions:
 <h2 id="c05-solution-summary">Solution Summary</h2>
 <ul>
 <li><strong>Capability 1 (designed)</strong>: design document to draft manifest. A large language model, hosted in an enterprise-approved environment, extracts manifest fields into the manifest JSON Schema, with a source quote and confidence per field, plus open questions.</li>
-<li><strong>Guardrails</strong>: schema-constrained output; every field must cite text from the document, or it is dropped; drafts are checked against enterprise data and contradictions flagged.</li>
+<li><strong>Guardrails</strong>: schema-constrained output; every field must cite text from the document, or it is dropped; drafts are checked against enterprise data and contradictions flagged. Key fields (hosting model, region, classification) get a second, narrow check that the cited sentence actually supports the value; a dispute flags the field for the reviewer and never changes it.</li>
 <li><strong>Human in the loop</strong>: fields are marked AI-proposed until a solution architect confirms them in the pull request; only confirmed manifests go to the gate.</li>
 <li><strong>Lineage</strong>: document hash, model and prompt versions, and per-field citations are stored with the manifest and referenced in evidence (Challenge 4).</li>
 <li><strong>Capability 2 (outlined)</strong>: exception-review assistant that summarises an exception request and similar past decisions for the approver.</li>
@@ -2820,15 +2820,17 @@ exceptions:
     D[Design document&lt;br/&gt;team repository] --&gt; Q[Quality pre-check&lt;br/&gt;completeness, size, format]
     Q --&gt; L[LLM extraction&lt;br/&gt;schema-constrained, with citations]
     L --&gt; V[Validation&lt;br/&gt;schema, citation present in doc,&lt;br/&gt;cross-check enterprise data]
-    V --&gt; PR[Pull request with draft manifest&lt;br/&gt;fields marked AI-proposed]
+    V --&gt; C[Second check on key fields&lt;br/&gt;does the cited sentence&lt;br/&gt;support the value?]
+    C --&gt; PR[Pull request with draft manifest&lt;br/&gt;fields marked AI-proposed,&lt;br/&gt;disputes flagged]
     PR --&gt; H{Solution architect&lt;br/&gt;confirms or edits each field}
     H --&gt; M[Confirmed solution.yaml]
     M --&gt; G[Tollgate check&lt;br/&gt;Challenge 3]
     H -. edits and rejections .-&gt; E[Evaluation data]
 </pre>
 <p><strong>Data quality.</strong> A pre-check rejects documents that are too short, unstructured, or missing key sections, and tells the team what to add. During validation, a field without a citation found verbatim in the document is discarded, and conflicts with enterprise sources (for example, a vendor not in the vendor register) become open questions.</p>
+<p><strong>Second check on key fields.</strong> A real quote can still be read wrongly: in one example the model proposed <code>data.classification = confidential</code> citing &quot;our confidential market feeds contract&quot;. The quote is real, so the citation check passes, but &quot;confidential&quot; describes the contract, not the data, and the same document says &quot;Price data is classified internal.&quot; For the fields that decide whether a data-protection rule applies (<code>hosting.model</code>, <code>hosting.region</code>, <code>data.classification</code>), a separate call with its own prompt asks one question: does the cited sentence, read on its own, establish this value? It sees the whole cited sentence and the allowed values, not the drafting model's reasoning, and it names any sentence in the document that states a different value. Only &quot;entailed&quot; verifies; &quot;not entailed&quot; and &quot;cannot tell&quot; both dispute. A contradicting sentence is shown only if it is in the document word for word. A dispute never changes the value: it marks the field, adds an open question with the reason, and the reviewer decides. The confirmed manifest records the check's result per key field, so evidence shows when a reviewer kept a disputed value. The check can be switched off without affecting drafting or the gate.</p>
 <p><strong>Lineage.</strong> Each draft records: document path and SHA-256 hash, model identifier and version, prompt template version, timestamp, and for each field its citation and confidence. The confirmed manifest keeps a <code>provenance</code> block, so evidence shows which facts were AI-proposed and who confirmed them.</p>
-<p><strong>Evaluation.</strong> Before release and on every model or prompt change: a curated set of synthetic and anonymised design documents with human-labelled manifests is used to measure field-level precision and recall, unsupported-claim rate (fields whose citation does not support the value), and open-question usefulness. Release thresholds are agreed with the architecture team (for example, precision of at least 95% on classification and hosting fields).</p>
+<p><strong>Evaluation.</strong> Before release and on every model or prompt change: a curated set of synthetic and anonymised design documents with human-labelled manifests is used to measure field-level precision and recall, unsupported-claim rate (fields whose citation does not support the value), open-question usefulness, and for the second check two numbers that pull in opposite directions: wrong key values it caught and right values it flagged by mistake (false alarms, which cost reviewer time and teach reviewers to ignore the flag). Release thresholds are agreed with the architecture team (for example, precision of at least 95% on classification and hosting fields).</p>
 <p><strong>Human oversight.</strong> The AI never sets a gate outcome or confirms a fact. Every AI-proposed field needs an explicit human confirmation, recorded with the confirmer's identity. Users can report bad drafts in one click.</p>
 <p><strong>Monitoring.</strong> In production: per-field human edit rate, rejection rate, unsupported-claim rate, latency, and cost; alerts when the edit rate drifts above the evaluation baseline, triggering re-evaluation.</p>
 <p><strong>Safe production use.</strong></p>
@@ -2914,6 +2916,11 @@ provenance:
 <td><code>DraftManifestService</code>; VND-042 flagged in <code>market-data-ingest</code></td>
 </tr>
 <tr>
+<td>Second check on key fields: cited sentence must support the value; contradiction search; disputes flag, never change; result kept in evidence lineage; kill switch <code>governance.ai.verification.enabled</code></td>
+<td>Implemented</td>
+<td><code>KeyFieldVerification</code>, <code>CitationCheck</code>, port <code>CitationVerifier</code> with recorded and live adapters (prompt <code>citation-verify@1.0.0</code>); disputes the <code>market-data-ingest</code> classification, citing &quot;Price data is classified internal.&quot; On the labelled set: 11 key fields checked, 1 wrong value caught, 0 missed, 0 false alarms. Recorded verdicts only: the live verifier must be evaluated on the 30-50 document set, with seeded wrong values, before its numbers mean anything</td>
+</tr>
+<tr>
 <td>Field-by-field human review; finalise blocked until every AI proposal is decided; per-field provenance in <code>solution.yaml</code></td>
 <td>Implemented</td>
 <td><code>ManifestDraft</code>; <code>examples/outputs/portfolio-risk-service.solution.yaml</code></td>
@@ -2945,7 +2952,7 @@ provenance:
 </tr>
 </tbody>
 </table>
-<p>Validation: 73 automated tests, run on every pull request by the repository's CI workflow (<code>mvn -f &quot;...\poc\pom.xml&quot; clean verify</code>). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and exception validity (wrong approver, too long, older major version), the catalogue binding (unknown solution, reviewer not accountable), an end-to-end run from finalised manifest to evidence record compared with the recorded output, and the MCP server for AI assistants in both protocol versions. The <code>market-data-ingest</code> result is a deliberate example of a wrong value with a real citation: the guardrails cannot catch it, so human review stays mandatory.</p>
+<p>Validation: 83 automated tests, run on every pull request by the repository's CI workflow (<code>mvn -f &quot;...\poc\pom.xml&quot; clean verify</code>). They cover the guardrails, the review rules, the service with fakes, the web error mapping, an end-to-end run in recorded mode that asserts the evaluation baseline above, and the Design gate: every outcome path of the rule evaluator, the YAML rule loader against the released rule files, and exception validity (wrong approver, too long, older major version), the catalogue binding (unknown solution, reviewer not accountable), an end-to-end run from finalised manifest to evidence record compared with the recorded output, and the MCP server for AI assistants in both protocol versions. The <code>market-data-ingest</code> result is a deliberate example of a wrong value with a real citation: the citation check cannot catch it, so it is the case the second check exists for, and human review stays mandatory either way.</p>
 <h2 id="c05-trade-offs">Trade-offs</h2>
 <h3 id="c05-alternative-designs">Alternative designs</h3>
 <table>
@@ -3013,9 +3020,15 @@ provenance:
 <td>Spot checks</td>
 <td>Facts drive control decisions</td>
 </tr>
+<tr>
+<td>Wrong value with a real quote</td>
+<td>Second check on key fields, which flags and never corrects</td>
+<td>Same model asked twice; derive classification from cited data categories by rule; rely on the reviewer alone</td>
+<td>Asking the same model again repeats its blind spot. A rule from data categories is more explainable but needs a category taxonomy owned by the Chief Data Officer; it is the next step once that exists. The reviewer alone was the gap this closes. Letting the check correct the value would replace one unverified answer with another</td>
+</tr>
 </tbody>
 </table>
-<p>Decision records: <a href="docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md">ADR 0004, proof of concept scope</a>; <a href="docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md">ADR 0005, model behind a port with recorded and live adapters</a>.</p>
+<p>Decision records: <a href="docs/adr/0008-add-a-second-check-on-key-fields.md">ADR 0008, second check on key fields</a>; <a href="docs/adr/0004-implement-challenge-5-with-a-design-gate-slice.md">ADR 0004, proof of concept scope</a>; <a href="docs/adr/0005-put-the-drafting-model-behind-a-port-with-recorded-and-live-adapters.md">ADR 0005, model behind a port with recorded and live adapters</a>.</p>
 <h2 id="c05-risk-and-mitigation">Risk and Mitigation</h2>
 <table>
 <thead>
@@ -3036,8 +3049,17 @@ provenance:
 <td>AI over-reliance</td>
 <td>Medium</td>
 <td>High</td>
-<td>Citation shown next to each field; release gate re-checks facts; assurance sampling</td>
+<td>Citation shown next to each field; second check flags key fields whose quote does not support the value; release gate re-checks facts; assurance sampling</td>
 <td>Solution architect; architecture assurance</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Reviewers learn to ignore second-check flags because of false alarms</td>
+<td>AI over-reliance</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>False-alarm rate is a release threshold; key fields only; reason and contradicting sentence shown, not just a flag</td>
+<td>Platform team (India)</td>
 </tr>
 <tr>
 <td>R2</td>
@@ -3095,6 +3117,13 @@ provenance:
 <td>AI quality</td>
 <td>At least 95% on key fields</td>
 <td>Offline evaluation</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Second check on key fields</td>
+<td>AI quality</td>
+<td>Catches at least 80% of seeded wrong values; false alarms on no more than 5% of right values</td>
+<td>Offline evaluation with seeded errors</td>
 <td>Platform team (India)</td>
 </tr>
 <tr>
@@ -3220,6 +3249,13 @@ provenance:
 <td>Edit-rate alert or assurance finding</td>
 <td>Disable affected field extraction</td>
 <td>Fix prompt or model; re-evaluate</td>
+<td>Platform team (India)</td>
+</tr>
+<tr>
+<td>Second check unavailable or raising too many false alarms</td>
+<td>Request error; false-alarm rate in monitoring</td>
+<td>Switch it off: key fields show &quot;not checked&quot;, drafting and the gate continue</td>
+<td>Fix prompt; re-evaluate against thresholds</td>
 <td>Platform team (India)</td>
 </tr>
 <tr>
@@ -4198,6 +4234,10 @@ resilience:
 <td>An independent code and architecture review of both changes, with every finding fixed before the demo</td>
 <td>021</td>
 </tr>
+<tr>
+<td>A second check on key AI-proposed fields, catching a wrong reading of a real quote</td>
+<td>022</td>
+</tr>
 </tbody>
 </table>
 <p><strong>How output was checked.</strong></p>
@@ -4368,6 +4408,12 @@ resilience:
 <td>Review</td>
 <td>Independent review of the changes</td>
 <td>Gate keyed on catalogue solutions; exceptions re-checked against each rule; reproducible evidence; tests run in CI</td>
+</tr>
+<tr>
+<td>022</td>
+<td>Build</td>
+<td>Second check on key fields</td>
+<td>Separate entailment check on hosting and classification; disputes flag, never correct; caught and false-alarm rates reported</td>
 </tr>
 </tbody>
 </table>
@@ -5163,6 +5209,48 @@ resilience:
 </table>
 <p><strong>Answer.</strong> <a href="docs/adr/0007-bind-gate-runs-to-catalogue-solutions-and-re-check-exceptions.md">ADR 0007</a>; the <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/service-catalogue.json">service catalogue</a> and updated <a href="challenges/05-ai-architecture-intelligence/poc/examples/enterprise/exception-register.json">exception register</a>; the regenerated <a href="challenges/05-ai-architecture-intelligence/poc/examples/outputs/portfolio-risk-service.design-gate-evidence.json">evidence record</a>; <a href=".github/workflows/verify.yml">CI workflow</a>; Challenge 3, 4, and 5 designs, READMEs, the demo script, and the developer kit updated.</p>
 <p><strong>Validation.</strong> The suite grows from 57 to 73 tests. The first CI build ran the full Maven suite on GitHub: 73 tests, no failures, including the Spring end-to-end tests and the check that the evidence record matches the recorded output field by field. The <code>index.html</code> freshness check also passed. The <code>explain_rule</code> output in the worked example was regenerated from the code. Pending author review.</p>
+<h3 id="log-prompt-022-second-check-on-key-fields">PROMPT-022: Second check on key fields</h3>
+<p><em>2026-12-27 · Claude, Claude Opus 5.5 · Challenge 5, proof of concept</em></p>
+<p><strong>Context.</strong> The evaluation showed a wrong value with a real quote: <code>data.classification = confidential</code> for <code>market-data-ingest</code>, citing &quot;our confidential market feeds contract&quot;. The citation check cannot catch that, and the wrong value would have made the data-residency rule fail the service. A reader of the published write-up suggested a narrow second pass; the author adopted it.</p>
+<p><strong>Ask.</strong></p>
+<blockquote>
+<p>Add a second pass that asks only whether the cited sentence actually supports the chosen label, on key fields only.</p>
+</blockquote>
+<p><strong>Decision.</strong> A separate check, with its own prompt, runs on <code>hosting.model</code>, <code>hosting.region</code> and <code>data.classification</code>. It sees the whole cited sentence and the allowed values, not the drafting model's reasoning, and it names any sentence in the document that states a different value. Only &quot;entailed&quot; verifies. A dispute adds an open question and marks the field; it never changes the value. The confirmed manifest records the result, so evidence shows when a reviewer kept a disputed value. The evaluation reports wrong values caught and false alarms separately. A kill switch turns the check off without affecting drafting or the gate.</p>
+<p><strong>Why this option and not that.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Separate entailment check on key fields that flags and never corrects</td>
+<td>Chosen</td>
+<td>Targets the exact failure the citation check misses; cheap; the reviewer keeps the decision</td>
+</tr>
+<tr>
+<td>Ask the drafting model to re-check its own answer</td>
+<td>Rejected</td>
+<td>It shares the same blind spot and tends to agree with itself</td>
+</tr>
+<tr>
+<td>Let the check correct the value</td>
+<td>Rejected</td>
+<td>A corrected value is another unverified model answer</td>
+</tr>
+<tr>
+<td>Derive classification by rule from cited data categories</td>
+<td>Deferred</td>
+<td>More explainable, but needs a data-category taxonomy owned by the Chief Data Officer that does not exist yet</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Answer.</strong> <a href="docs/adr/0008-add-a-second-check-on-key-fields.md">ADR 0008</a>; <code>KeyFieldVerification</code>, <code>CitationCheck</code> and the <code>CitationVerifier</code> port with recorded and live adapters in the proof of concept; recorded verdicts in <code>examples/recorded/verification/</code>; Challenge 5 design, captured outputs, and READMEs updated.</p>
+<p><strong>Validation.</strong> Ten new tests: key-field selection, whole-sentence extraction, disputes that keep the value and raise a question, contradictions that must be in the document word for word, the kill switch, the evidence lineage, and an end-to-end run that disputes the <code>market-data-ingest</code> classification. On the labelled set the recorded verdicts give 11 key fields checked, 1 wrong value caught, 0 missed, 0 false alarms; the live verifier still needs the larger set with seeded errors. The CI build ran the full suite on the pull request: 83 tests, no failures. Pending author review.</p>
 </article>
 </main>
 <script src="vendor/mermaid/mermaid.min.js"></script>

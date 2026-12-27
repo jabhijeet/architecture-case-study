@@ -33,6 +33,11 @@
       "dependencies.third_parties": "AI_PROPOSED_HUMAN_CONFIRMED",
       "resilience.criticality": "HUMAN_ENTERED",
       "resilience.rto_hours": "HUMAN_ENTERED"
+    },
+    "fieldVerification": {
+      "hosting.model": "VERIFIED",
+      "hosting.region": "VERIFIED",
+      "data.classification": "VERIFIED"
     }
   },
   "exceptionsConsidered": [

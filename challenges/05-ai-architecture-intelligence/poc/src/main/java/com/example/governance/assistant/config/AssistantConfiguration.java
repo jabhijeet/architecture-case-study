@@ -2,7 +2,9 @@ package com.example.governance.assistant.config;
 
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.example.governance.assistant.adapter.out.ai.ClaudeCitationVerifier;
 import com.example.governance.assistant.adapter.out.ai.ClaudeManifestDraftingAdapter;
+import com.example.governance.assistant.adapter.out.ai.RecordedCitationVerifier;
 import com.example.governance.assistant.adapter.out.ai.RecordedManifestDraftingAdapter;
 import com.example.governance.assistant.adapter.out.evidence.InMemoryEvidenceStore;
 import com.example.governance.assistant.adapter.out.examples.ExampleFiles;
@@ -17,7 +19,9 @@ import com.example.governance.assistant.application.AssessDesignGateService;
 import com.example.governance.assistant.application.DraftManifestService;
 import com.example.governance.assistant.application.GovernanceQueryService;
 import com.example.governance.assistant.application.EvaluateExtractionService;
+import com.example.governance.assistant.application.KeyFieldVerification;
 import com.example.governance.assistant.application.ReviewDraftService;
+import com.example.governance.assistant.application.port.out.CitationVerifier;
 import com.example.governance.assistant.application.port.out.DraftRepository;
 import com.example.governance.assistant.application.port.out.EvidenceStore;
 import com.example.governance.assistant.application.port.out.ExampleCatalogue;
@@ -78,6 +82,25 @@ public class AssistantConfiguration {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "governance.ai.mode", havingValue = "recorded", matchIfMissing = true)
+    CitationVerifier recordedCitationVerifier(ExampleFiles files, ObjectMapper mapper,
+                                              @Value("${governance.ai.verification.enabled:true}") boolean enabled) {
+        return enabled ? new RecordedCitationVerifier(files, mapper) : CitationVerifier.off();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "governance.ai.mode", havingValue = "claude")
+    CitationVerifier claudeCitationVerifier(@Value("${governance.ai.claude.model}") String model,
+                                            @Value("${governance.ai.verification.enabled:true}") boolean enabled) {
+        return enabled ? new ClaudeCitationVerifier(AnthropicOkHttpClient.fromEnv(), model) : CitationVerifier.off();
+    }
+
+    @Bean
+    KeyFieldVerification keyFieldVerification(CitationVerifier verifier) {
+        return new KeyFieldVerification(verifier);
+    }
+
+    @Bean
     VendorRegister vendorRegister(ExampleFiles files, ObjectMapper mapper) {
         return new JsonVendorRegister(files, mapper);
     }
@@ -99,9 +122,10 @@ public class AssistantConfiguration {
 
     @Bean
     DraftManifestService draftManifestService(ManifestDraftingModel model, DraftGuardrails guardrails,
-                                              VendorRegister vendorRegister, DraftRepository repository, Clock clock) {
+                                              KeyFieldVerification verification, VendorRegister vendorRegister,
+                                              DraftRepository repository, Clock clock) {
         AtomicInteger sequence = new AtomicInteger();
-        return new DraftManifestService(model, guardrails, vendorRegister, repository, clock,
+        return new DraftManifestService(model, guardrails, verification, vendorRegister, repository, clock,
                 () -> "DRAFT-%04d".formatted(sequence.incrementAndGet()));
     }
 
@@ -112,8 +136,10 @@ public class AssistantConfiguration {
 
     @Bean
     EvaluateExtractionService evaluateExtractionService(ManifestDraftingModel model, DraftGuardrails guardrails,
+                                                        KeyFieldVerification verification,
                                                         ExampleCatalogue catalogue, Clock clock) {
-        return new EvaluateExtractionService(model, guardrails, new ExtractionScorer(), catalogue, clock);
+        return new EvaluateExtractionService(model, guardrails, verification, new ExtractionScorer(), catalogue,
+                clock);
     }
 
     // Design gate (Challenge 3 logic, Challenge 4 evidence), fed by the confirmed manifest.

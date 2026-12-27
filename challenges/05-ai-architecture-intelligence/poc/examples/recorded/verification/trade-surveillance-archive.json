@@ -1,0 +1,16 @@
+{
+  "verdicts": [
+    {
+      "field": "hosting.model",
+      "verdict": "entailed",
+      "reason": "The sentence says the archive is hosted on-premises in the group data centre.",
+      "contradiction": ""
+    },
+    {
+      "field": "data.classification",
+      "verdict": "entailed",
+      "reason": "The sentence states that the records are classified strictly-confidential.",
+      "contradiction": ""
+    }
+  ]
+}
