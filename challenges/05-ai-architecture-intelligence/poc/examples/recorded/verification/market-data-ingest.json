@@ -1,0 +1,22 @@
+{
+  "verdicts": [
+    {
+      "field": "hosting.model",
+      "verdict": "entailed",
+      "reason": "The sentence says the service runs on public cloud.",
+      "contradiction": ""
+    },
+    {
+      "field": "hosting.region",
+      "verdict": "entailed",
+      "reason": "The sentence names the us-east region for the service.",
+      "contradiction": ""
+    },
+    {
+      "field": "data.classification",
+      "verdict": "not-entailed",
+      "reason": "\"Confidential\" describes the market feeds contract, not the classification of the data the service processes.",
+      "contradiction": "Price data is classified internal."
+    }
+  ]
+}

@@ -15,6 +15,11 @@
       "proposedValue": "public-cloud",
       "citation": "The service will run on our public cloud tenancy",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence says the service will run on the public cloud tenancy.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -25,6 +30,11 @@
       "proposedValue": "eu-central",
       "citation": "in the EU Central region (eu-central)",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence names the EU Central region (eu-central).",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -35,6 +45,11 @@
       "proposedValue": "confidential",
       "citation": "classified confidential",
       "confidence": "HIGH",
+      "verification": {
+        "status": "VERIFIED",
+        "reason": "The sentence states that the data is classified confidential.",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -45,6 +60,11 @@
       "proposedValue": "false",
       "citation": "The service does not process personal data",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -55,6 +75,11 @@
       "proposedValue": "true",
       "citation": "in a managed database with encryption enabled",
       "confidence": "MEDIUM",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null
@@ -65,6 +90,11 @@
       "proposedValue": "VND-017",
       "citation": "external provider (VND-017)",
       "confidence": "HIGH",
+      "verification": {
+        "status": "NOT_CHECKED",
+        "reason": "Not a key field",
+        "contradiction": null
+      },
       "status": "PROPOSED",
       "finalValue": null,
       "reviewer": null

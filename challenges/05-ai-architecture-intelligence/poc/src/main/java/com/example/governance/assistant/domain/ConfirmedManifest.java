@@ -12,12 +12,18 @@ import java.util.Map;
  * they produce insufficient-information, never pass (Challenge 3).
  */
 public record ConfirmedManifest(String documentName, String documentSha256, Map<ManifestField, String> values,
-                                Map<ManifestField, FieldSource> sources, ModelProvenance modelProvenance,
-                                String confirmedBy, Instant confirmedAt) {
+                                Map<ManifestField, FieldSource> sources,
+                                Map<ManifestField, Verification.Status> verification,
+                                ModelProvenance modelProvenance, String confirmedBy, Instant confirmedAt) {
 
+    /**
+     * @param verification second-check result for each AI-proposed key field that reached the manifest, so the
+     *                     evidence shows when a reviewer kept a value the check disputed
+     */
     public ConfirmedManifest {
         values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
         sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
+        verification = Collections.unmodifiableMap(new LinkedHashMap<>(verification));
     }
 
     /** Renders solution.yaml with a provenance block, in the shape shown in the Challenge 5 design. */

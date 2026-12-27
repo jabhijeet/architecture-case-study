@@ -37,7 +37,27 @@ class ManifestAssistantEndToEndTest {
                 .andExpect(jsonPath("$.falseNegatives").value(1))
                 .andExpect(jsonPath("$.unsupportedClaims").value(1))
                 .andExpect(jsonPath("$.precision").value(0.962))
-                .andExpect(jsonPath("$.recall").value(0.962));
+                .andExpect(jsonPath("$.recall").value(0.962))
+                .andExpect(jsonPath("$.verification.keyFieldsChecked").value(11))
+                .andExpect(jsonPath("$.verification.wrongValuesCaught").value(1))
+                .andExpect(jsonPath("$.verification.wrongValuesMissed").value(0))
+                .andExpect(jsonPath("$.verification.falseAlarms").value(0));
+    }
+
+    @Test
+    void secondCheckDisputesAClassificationItsQuoteDoesNotSupport() throws Exception {
+        mvc.perform(post("/api/v1/drafts").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"documentName\":\"market-data-ingest\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fields[?(@.field == 'data.classification')].proposedValue")
+                        .value(hasItem("confidential")))
+                .andExpect(jsonPath("$.fields[?(@.field == 'data.classification')].verification.status")
+                        .value(hasItem("DISPUTED")))
+                .andExpect(jsonPath("$.fields[?(@.field == 'data.classification')].verification.contradiction")
+                        .value(hasItem("Price data is classified internal.")))
+                .andExpect(jsonPath("$.fields[?(@.field == 'hosting.region')].verification.status")
+                        .value(hasItem("VERIFIED")))
+                .andExpect(jsonPath("$.openQuestions[*].source", hasItem("CITATION_CHECK")));
     }
 
     @Test

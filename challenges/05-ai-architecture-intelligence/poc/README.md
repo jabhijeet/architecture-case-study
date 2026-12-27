@@ -35,7 +35,7 @@ Commands run from the repository root. The application finds `examples/` relativ
 mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" clean verify
 ```
 
-There are 73 tests, all running in recorded mode with no network access, and the repository's CI workflow runs them on every pull request: 19 for drafting and review, 35 for the Design gate (rule evaluator including exception re-checks and rule lifecycle, YAML rule loading and bundle digest, and end-to-end runs that check the catalogue binding and compare the evidence record with `examples/outputs/portfolio-risk-service.design-gate-evidence.json`), and 19 for the MCP server (protocol handling in both protocol versions, every tool, the origin check, and an end-to-end run through Spring). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
+There are 83 tests, all running in recorded mode with no network access, and the repository's CI workflow runs them on every pull request: 29 for drafting and review (including the second check on key fields), 35 for the Design gate (rule evaluator including exception re-checks and rule lifecycle, YAML rule loading and bundle digest, and end-to-end runs that check the catalogue binding and compare the evidence record with `examples/outputs/portfolio-risk-service.design-gate-evidence.json`), and 19 for the MCP server (protocol handling in both protocol versions, every tool, the origin check, and an end-to-end run through Spring). The end-to-end tests assert the evaluation baseline below and the gate outcomes above. The gate tests fix the clock with `governance.clock`, so the exception expiry check is repeatable.
 
 ## Run the demo (recorded mode, default)
 
@@ -59,6 +59,7 @@ Suggested walkthrough (about 5 minutes):
 mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" spring-boot:run "-Dspring-boot.run.arguments=--governance.ai.mode=claude"
 ```
 
+- Key fields (`hosting.model`, `hosting.region`, `data.classification`) get a second check in a separate call (prompt `citation-verify@1.0.0`): does the cited sentence support the value? A dispute adds an open question and never changes the value. Switch it off with `--governance.ai.verification.enabled=false`; key fields then show "not checked".
 - The model is `claude-opus-5-5` (`governance.ai.claude.model`). Server-side fallback is enabled, so if the model declines a request another model can answer it. The model that actually answered is recorded in the draft provenance.
 - If the API fails (credentials, network, rate limit, refusal), the page shows the error (HTTP 503). There is no automatic switch to recorded responses. Restart in recorded mode to continue the demo.
 - Live results can differ from the recorded baseline. That is expected, and it is why evaluation exists. Run **Run evaluation** to measure them.
@@ -91,7 +92,7 @@ mvn -f "challenges\05-ai-architecture-intelligence\poc\pom.xml" spring-boot:run 
 | `examples/rules/` | Rule bundle `governance-rules@1.4.0`: SEC-001, DATA-002, TPR-003, RES-004 in the Challenge 2 format |
 | `examples/outputs/` | Captured outputs: drafts, a confirmed `solution.yaml`, the evaluation report, and a Design gate evidence record |
 
-Recorded-mode baseline: 25 true positives, 1 false positive, 1 false negative, precision 0.962, recall 0.962, 1 unsupported claim removed out of 27 proposals.
+Recorded-mode baseline: 25 true positives, 1 false positive, 1 false negative, precision 0.962, recall 0.962, 1 unsupported claim removed out of 27 proposals. Second check on key fields: 11 checked, 1 wrong value caught (the `market-data-ingest` classification), 0 missed, 0 false alarms.
 
 Read these figures as a check that the evaluation method works, not as a measure of model quality: with 4 documents and 27 proposals, a single extra error moves precision by about 4 points, and classification was right in only 3 of the 4 documents. Release thresholds (for example, at least 95% precision on classification and hosting fields) are set and tested on the 30 to 50 labelled documents planned for Phase 1.
 
@@ -110,6 +111,7 @@ The code follows hexagonal architecture (`com.example.governance.assistant`):
 - Drafts are kept in memory and lost on restart. There is no authentication; the reviewer name is free text, so the check that the reviewer is accountable for the solution is only as strong as that name. Production binds reviewers to enterprise identity.
 - The service listens on 127.0.0.1 only (`server.address` in `application.yml`), because neither the demo nor the MCP endpoint authenticates callers. Do not expose it on a network without an authenticating gateway.
 - The evaluation set has four documents. That shows the method but is not statistically meaningful. The design calls for 30 to 50.
+- The second check's numbers come from recorded verdicts. The live verifier has to be measured on the larger set, with deliberately wrong values seeded in, before its catch rate and false-alarm rate mean anything.
 - Prompt-injection resistance is shown with a recorded response only. It must be re-tested against the live model.
 - Only the Design gate is built. Evidence records are unsigned and kept in memory (Challenge 4 designs the signed, append-only store).
 - Production needs an enterprise-approved, in-region model endpoint, identity-bound reviewers, an append-only evidence store, and monitoring. See the Challenge 5 design, Path to Implementation.

@@ -1,0 +1,22 @@
+{
+  "verdicts": [
+    {
+      "field": "hosting.model",
+      "verdict": "entailed",
+      "reason": "The sentence says the service will run on the public cloud tenancy.",
+      "contradiction": ""
+    },
+    {
+      "field": "hosting.region",
+      "verdict": "entailed",
+      "reason": "The sentence names the EU Central region (eu-central).",
+      "contradiction": ""
+    },
+    {
+      "field": "data.classification",
+      "verdict": "entailed",
+      "reason": "The sentence states that the data is classified confidential.",
+      "contradiction": ""
+    }
+  ]
+}

@@ -13,32 +13,38 @@ import com.example.governance.assistant.domain.ManifestField;
 import com.example.governance.assistant.domain.ModelDraft;
 import com.example.governance.assistant.domain.OpenQuestion;
 import com.example.governance.assistant.domain.OpenQuestion.Source;
+import com.example.governance.assistant.domain.Verification;
 
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Model proposes, guardrails verify, deterministic checks add the questions the model missed,
- * and the result is stored for human review. No step here confirms anything on the reviewer's behalf.
+ * Model proposes, guardrails verify, a second check tests each key field's citation, deterministic checks add the
+ * questions the model missed, and the result is stored for human review. No step here confirms anything on the
+ * reviewer's behalf, and no step changes a proposed value.
  */
 public class DraftManifestService implements DraftManifestUseCase {
 
     private final ManifestDraftingModel model;
     private final DraftGuardrails guardrails;
+    private final KeyFieldVerification verification;
     private final VendorRegister vendorRegister;
     private final DraftRepository repository;
     private final Clock clock;
     private final Supplier<String> idGenerator;
 
-    public DraftManifestService(ManifestDraftingModel model, DraftGuardrails guardrails, VendorRegister vendorRegister,
+    public DraftManifestService(ManifestDraftingModel model, DraftGuardrails guardrails,
+                                KeyFieldVerification verification, VendorRegister vendorRegister,
                                 DraftRepository repository, Clock clock, Supplier<String> idGenerator) {
         this.model = model;
         this.guardrails = guardrails;
+        this.verification = verification;
         this.vendorRegister = vendorRegister;
         this.repository = repository;
         this.clock = clock;
@@ -49,16 +55,34 @@ public class DraftManifestService implements DraftManifestUseCase {
     public ManifestDraft draft(DesignDocument document) {
         ModelDraft modelDraft = model.draft(document);
         GuardrailResult checked = guardrails.apply(document, modelDraft.fields());
+        Map<ManifestField, Verification> verified = verification.verify(document, checked.accepted());
 
         List<OpenQuestion> questions = new ArrayList<>();
         modelDraft.openQuestions().forEach(q -> questions.add(new OpenQuestion(Source.MODEL, q)));
         questions.addAll(completenessQuestions(checked.accepted()));
         questions.addAll(vendorQuestions(checked.accepted()));
+        questions.addAll(citationQuestions(checked.accepted(), verified));
 
         ManifestDraft draft = new ManifestDraft(idGenerator.get(), document, clock.instant(), modelDraft.provenance(),
-                checked.accepted(), checked.discarded(), questions);
+                checked.accepted(), verified, checked.discarded(), questions);
         repository.save(draft);
         return draft;
+    }
+
+    private static List<OpenQuestion> citationQuestions(List<AcceptedField> accepted,
+                                                        Map<ManifestField, Verification> verified) {
+        return accepted.stream()
+                .filter(a -> verified.containsKey(a.field())
+                        && verified.get(a.field()).status() == Verification.Status.DISPUTED)
+                .map(a -> {
+                    Verification v = verified.get(a.field());
+                    String contradiction = v.contradiction() == null ? ""
+                            : " The document also says: \"" + v.contradiction() + "\"";
+                    return new OpenQuestion(Source.CITATION_CHECK, "The second check does not confirm "
+                            + a.field().key() + " = " + a.value() + ": " + v.reason() + contradiction
+                            + " Confirm only if you are sure, otherwise edit the value.");
+                })
+                .toList();
     }
 
     private static List<OpenQuestion> completenessQuestions(List<AcceptedField> accepted) {

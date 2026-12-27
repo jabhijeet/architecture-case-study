@@ -1,19 +1,20 @@
 package com.example.governance.assistant.domain;
 
 /**
- * A field and its review state. Keeps the model's proposal and citation next to the reviewer's decision,
- * so evidence shows both what the AI said and what a human accepted.
+ * A field and its review state. Keeps the model's proposal, its citation and the second check's result next to the
+ * reviewer's decision, so evidence shows what the AI said, whether it held up, and what a human accepted.
  */
 public record ReviewedField(ManifestField field, String proposedValue, String citation, Confidence confidence,
-                            ReviewStatus status, String finalValue, String reviewer) {
+                            Verification verification, ReviewStatus status, String finalValue, String reviewer) {
 
-    static ReviewedField proposed(AcceptedField accepted) {
+    static ReviewedField proposed(AcceptedField accepted, Verification verification) {
         return new ReviewedField(accepted.field(), accepted.value(), accepted.citation(), accepted.confidence(),
-                ReviewStatus.PROPOSED, null, null);
+                verification, ReviewStatus.PROPOSED, null, null);
     }
 
     static ReviewedField addedByHuman(ManifestField field, String value, String reviewer) {
-        return new ReviewedField(field, null, null, null, ReviewStatus.ADDED, value, reviewer);
+        return new ReviewedField(field, null, null, null, Verification.notChecked("Entered by a reviewer"),
+                ReviewStatus.ADDED, value, reviewer);
     }
 
     ReviewedField confirmedBy(String reviewer) {
@@ -21,16 +22,18 @@ public record ReviewedField(ManifestField field, String proposedValue, String ci
             // A human-added field has nothing to confirm; it is already a human decision.
             return this;
         }
-        return new ReviewedField(field, proposedValue, citation, confidence, ReviewStatus.CONFIRMED, proposedValue, reviewer);
+        return new ReviewedField(field, proposedValue, citation, confidence, verification, ReviewStatus.CONFIRMED,
+                proposedValue, reviewer);
     }
 
     ReviewedField editedBy(String value, String reviewer) {
         ReviewStatus newStatus = proposedValue == null ? ReviewStatus.ADDED : ReviewStatus.EDITED;
-        return new ReviewedField(field, proposedValue, citation, confidence, newStatus, value, reviewer);
+        return new ReviewedField(field, proposedValue, citation, confidence, verification, newStatus, value, reviewer);
     }
 
     ReviewedField rejectedBy(String reviewer) {
-        return new ReviewedField(field, proposedValue, citation, confidence, ReviewStatus.REJECTED, null, reviewer);
+        return new ReviewedField(field, proposedValue, citation, confidence, verification, ReviewStatus.REJECTED, null,
+                reviewer);
     }
 
     FieldSource source() {

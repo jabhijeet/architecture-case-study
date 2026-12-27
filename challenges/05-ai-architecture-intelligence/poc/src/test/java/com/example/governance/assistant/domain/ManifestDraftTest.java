@@ -78,4 +78,27 @@ class ManifestDraftTest {
         assertThatThrownBy(() -> draft.confirm(ManifestField.HOSTING_MODEL, "a"))
                 .isInstanceOf(DraftAlreadyFinalizedException.class);
     }
+
+    @Test
+    void evidenceShowsWhenAReviewerKeptAValueTheSecondCheckDisputed() {
+        ManifestDraft draft = new ManifestDraft("DRAFT-0002", new DesignDocument("doc", "text"), NOW,
+                new ModelProvenance("recorded", "recorded-response", "manifest-extract@1.0.0"),
+                List.of(new AcceptedField(ManifestField.HOSTING_MODEL, "public-cloud", "public cloud", Confidence.HIGH),
+                        new AcceptedField(ManifestField.DATA_CLASSIFICATION, "confidential", "confidential", Confidence.MEDIUM),
+                        new AcceptedField(ManifestField.PERSONAL_DATA, "false", "no personal data", Confidence.HIGH)),
+                java.util.Map.of(
+                        ManifestField.HOSTING_MODEL, new Verification(Verification.Status.VERIFIED, "supported", null),
+                        ManifestField.DATA_CLASSIFICATION, new Verification(Verification.Status.DISPUTED,
+                                "describes the contract", "Price data is classified internal.")),
+                List.of(), List.of());
+        draft.confirm(ManifestField.HOSTING_MODEL, "architect.a");
+        draft.confirm(ManifestField.DATA_CLASSIFICATION, "architect.a");
+        draft.confirm(ManifestField.PERSONAL_DATA, "architect.a");
+
+        ConfirmedManifest manifest = draft.finalizeReview("architect.a", NOW);
+
+        assertThat(manifest.verification()).containsEntry(ManifestField.HOSTING_MODEL, Verification.Status.VERIFIED)
+                .containsEntry(ManifestField.DATA_CLASSIFICATION, Verification.Status.DISPUTED)
+                .doesNotContainKey(ManifestField.PERSONAL_DATA);
+    }
 }

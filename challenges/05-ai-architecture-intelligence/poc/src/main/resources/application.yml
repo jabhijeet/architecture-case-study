@@ -6,6 +6,10 @@ governance:
     mode: recorded
     claude:
       model: claude-opus-5-5
+    # Second check on key fields (does the cited sentence support the value?). The kill switch: false marks key
+    # fields "not checked" and leaves drafting and the gate unchanged.
+    verification:
+      enabled: true
   # Relative to the working directory; the README runs the app from the poc folder via -f, so pass an absolute path if needed.
   examples-dir: ${GOVERNANCE_EXAMPLES_DIR:examples}
 
